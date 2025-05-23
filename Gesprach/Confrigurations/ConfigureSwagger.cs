@@ -33,7 +33,7 @@ namespace Gesprach.Confrigurations
             services.AddSwaggerGen(options =>
             {
                 // 基本資訊
-                options.SwaggerDoc(SwaggerConst.HuaPengDocs, new OpenApiInfo
+                options.SwaggerDoc(SwaggerConst.GesprachDocs, new OpenApiInfo
                 {
                     Version = Version,
                     Title = Assembly.GetExecutingAssembly().GetName().Name + " v1",
@@ -118,7 +118,7 @@ namespace Gesprach.Confrigurations
 
     public static class SwaggerConst
     {
-        public const string HuaPengDocs = "HuaPeng";
+        public const string GesprachDocs = "Gesprach";
         public const string WebPage = "WebPage";
     }
 

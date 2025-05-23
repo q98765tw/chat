@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Gesprach.Controllers
 {
-    [ApiExplorerSettings(GroupName = SwaggerConst.HuaPengDocs)]
+    [ApiExplorerSettings(GroupName = SwaggerConst.GesprachDocs)]
     [Route("api/[controller]")]
     [ApiController]
     public class WeatherForecastController : ControllerBase

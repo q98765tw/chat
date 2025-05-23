@@ -83,7 +83,7 @@ namespace Gesprach
                 app.UseSwagger();
                 app.UseSwaggerUI(options =>
                 {
-                    options.SwaggerEndpoint($"/swagger/{SwaggerConst.HuaPengDocs}/swagger.json",
+                    options.SwaggerEndpoint($"/swagger/{SwaggerConst.GesprachDocs}/swagger.json",
                         ".WebApi v1");
                     options.SwaggerEndpoint($"/swagger/{SwaggerConst.WebPage}/swagger.json",
                         ".WebApi v1_Web");
