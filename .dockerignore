@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+Dockerfile.*
+*.user
+*.suo
+*.git
+.gitignore
+*.md
+*.zip
+*.log
+.env

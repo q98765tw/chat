@@ -1,0 +1,10 @@
+services:
+
+  mysql:
+    image: mysql:8.0.40-debian
+
+  gesprach:
+    image: ${DOCKER_REGISTRY-}gesprach
+    build:
+      context: .
+      dockerfile: Gesprach/Dockerfile

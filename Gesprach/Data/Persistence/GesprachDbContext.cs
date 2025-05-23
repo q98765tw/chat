@@ -1,0 +1,221 @@
+﻿using Gesprach.Data.Entities;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
+using System.Data;
+using static Gesprach.Common.AuthConstants;
+using Permission = Gesprach.Data.Entities.Permission;
+
+namespace Gesprach.Data.Persistence
+{
+    public partial class GesprachDbContext : DbContext, IDataProtectionKeyContext
+    {
+        public GesprachDbContext()
+        {
+        }
+
+        public GesprachDbContext(DbContextOptions<GesprachDbContext> options) : base(options)
+        {
+        }
+
+        public virtual DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
+
+        // 管理員相關
+        public virtual DbSet<Admin> Admins { get; set; }
+        public virtual DbSet<Role> Roles { get; set; }
+        public virtual DbSet<Permission> Permissions { get; set; }
+        public virtual DbSet<RolePermission> RolePermissions { get; set; }
+        public virtual DbSet<User> Users { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // 指定資料庫的定序與字符集 ~ Unicode 9.0、不區分重音符號、不區分大小寫
+            modelBuilder.UseCollation("utf8mb4_0900_ai_ci")
+                .HasCharSet("utf8mb4");
+            OnModelCreatingPartial(modelBuilder);
+
+            // 管理員相關
+
+            modelBuilder.Entity<Admin>(entity =>
+            {
+                entity.Property(e => e.Account)
+                    .HasMaxLength(40)
+                    .IsRequired();
+
+                entity.Property(e => e.Password)
+                    .HasMaxLength(256)
+                    .IsRequired();
+
+                entity.Property(e => e.NickName)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+
+                entity.Property(e => e.ImageUrl)
+                    .HasMaxLength(1000);
+
+                entity.Property(e => e.LastLoginIp)
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.LastLoggingTime)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+
+                entity.Property(e => e.Remark)
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.IsEnabled)
+                    .IsRequired()
+                    .HasDefaultValue(true);
+
+                entity.Property(e => e.AdminGuid);
+
+                entity.HasOne(a => a.Role)
+                    .WithMany(r => r.Admins)
+                    .HasForeignKey(a => a.RoleId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Admins_Roles_RoleId");
+            });
+
+            modelBuilder.Entity<Role>(entity =>
+            {
+                entity.Property(e => e.Name)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(e => e.ModifiedBy)
+                    .HasMaxLength(40);
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
+            modelBuilder.Entity<Permission>(entity =>
+            {
+                entity.Property(e => e.Name)
+                    .HasMaxLength(50)
+                    .IsRequired();
+
+                entity.Property(e => e.Description)
+                    .HasMaxLength(50)
+                    .IsRequired();
+            });
+
+            modelBuilder.Entity<RolePermission>(entity =>
+            {
+                entity.HasIndex(e => e.RoleId, "IX_RolePermissions_RoleId");
+
+                entity.HasIndex(e => e.PermissionId, "IX_RolePermissions_PermissionId");
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+
+                entity.HasOne(rp => rp.Role)
+                    .WithMany(r => r.RolePermissions)
+                    .HasForeignKey(rp => rp.RoleId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_RolePermissions_Roles_RoleId");
+
+                entity.HasOne(rp => rp.Permission)
+                    .WithMany(p => p.RolePermissions)
+                    .HasForeignKey(rp => rp.PermissionId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_RolePermissions_Permissions_PermissionId");
+            });
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.Property(e => e.Avatar)
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.Account)
+                     .HasMaxLength(40)
+                     .IsRequired();
+
+                entity.Property(e => e.Password)
+                    .HasMaxLength(256)
+                    .IsRequired();
+
+                entity.Property(e => e.NickName)
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.LastLoginIP)
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.LastLoginTime)
+                    .HasMaxLength(20);
+
+                entity.Property(e => e.Note)
+                    .HasMaxLength(200);
+
+                entity.Property(e => e.LoginGuid);
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+        }
+
+        partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                string connectionString = "Server=mysql;User ID=root;Password=P@ssw0rd;Database=HuaPeng;TreatTinyAsBoolean=False";
+
+                ServerVersion serverVersion = ServerVersion.AutoDetect(connectionString);
+
+                optionsBuilder.UseMySql(connectionString, serverVersion,
+                    op =>
+                    {
+                        op.DefaultDataTypeMappings(m => m.WithClrBoolean(MySqlBooleanType.Bit1));
+                        op.DefaultDataTypeMappings(m => m.WithClrDateTime(MySqlDateTimeType.Timestamp6));
+                    });
+            }
+        }
+    }
+}

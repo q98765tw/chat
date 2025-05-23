@@ -1,0 +1,21 @@
+services:
+
+  mysql:
+    ports:
+      - "7113:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=P@ssw0rd
+
+  gesprach:
+    env_file:
+      - compose.local.env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:5047
+    ports:
+      - "5048:5047"
+    volumes:
+      - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
+      - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
+    depends_on:
+      - mysql
