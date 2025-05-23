@@ -5,7 +5,7 @@ namespace Gesprach.Common
 {
     [Produces(ConstKey.JsonContentTypeWithCharset)]
     [ApiController]
-    public class BaseApiController
+    public class BaseApiController : ControllerBase
     {
         protected ILogger Logger { get; }
 
