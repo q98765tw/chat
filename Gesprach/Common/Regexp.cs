@@ -42,5 +42,24 @@ namespace Gesprach.Common
 
         [GeneratedRegex(AdminNickNamePattern)]
         public static partial Regex AdminNickName();
+
+        // lang=regex
+        /// <summary>
+        /// 角色名稱
+        /// <para>最少1位數最高10位數,僅限輸入中文、半形英數字</para>
+        /// </summary>
+        public const string RoleNamePattern = @"^[\u4e00-\u9fffa-zA-Z0-9]{1,10}$";
+
+        [GeneratedRegex(RoleNamePattern)]
+        public static partial Regex RoleName();
+
+        // lang=regex
+        /// <summary>
+        /// 權限代碼
+        /// </summary>
+        public const string PermissionCodePattern = @"^[A-Z_]+$";
+
+        [GeneratedRegex(PermissionCodePattern)]
+        public static partial Regex PermissionCode();
     }
 }

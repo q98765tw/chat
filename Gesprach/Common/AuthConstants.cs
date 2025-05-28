@@ -60,64 +60,29 @@
         public static class Permission
         {
             /// <summary>
-            /// 帳號管理-檢視
+            /// 帳號管理-檢視內容
             /// </summary>
             public const string ViewAccount = "VIEW_ACCOUNT";
 
             /// <summary>
-            /// 帳號管理-操作
+            /// 帳號管理-新增編輯
             /// </summary>
             public const string EditAccount = "EDIT_ACCOUNT";
 
             /// <summary>
-            /// 客戶資料管理-檢視
+            /// 帳號管理-凍結解凍
             /// </summary>
-            public const string ViewCustomer = "VIEW_CUSTOMER";
+            public const string ThawAccount = "THAW_ACCOUNT";
 
             /// <summary>
-            /// 客戶資料管理-操作
+            /// 角色管理-檢視內容
             /// </summary>
-            public const string EditCustomer = "EDIT_CUSTOMER";
+            public const string ViewRole = "VIEW_ROLE";
 
             /// <summary>
-            /// 客戶庫存管理-檢視
+            /// 角色管理-新增編輯
             /// </summary>
-            public const string ViewInventory = "VIEW_INVENTORY";
-
-            /// <summary>
-            /// 客戶庫存管理-操作
-            /// </summary>
-            public const string EditInventory = "EDIT_INVENTORY";
-
-            /// <summary>
-            /// 客戶出貨管理-檢視
-            /// </summary>
-            public const string ViewShipment = "VIEW_SHIPMENT";
-
-            /// <summary>
-            /// 客戶出貨管理-操作
-            /// </summary>
-            public const string EditShipment = "EDIT_SHIPMENT";
-
-            /// <summary>
-            /// 權限管理 檢視
-            /// </summary>
-            public const string ViewPermission = "VIEW_PERMISSION";
-
-            /// <summary>
-            /// 權限管理 操作
-            /// </summary>
-            public const string EditPermission = "EDIT_PERMISSION";
-
-            /// <summary>
-            /// 系統維護 檢視
-            /// </summary>
-            public const string ViewSystem = "VIEW_SYSTEM";
-
-            /// <summary>
-            /// 系統維護 操作
-            /// </summary>
-            public const string EditSystem = "EDIT_SYSTEM";
+            public const string EditRole = "EDIT_ROLE";
         }
     }
 }

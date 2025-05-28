@@ -328,20 +328,6 @@ namespace Gesprach.Services.Auth
             return new(ResponseCode.SUCCESS);
         }
 
-        public async Task<ResponseDataModel<List<RoleItemResponse>>> GetRoleList()
-        {
-            List<RoleItemResponse> roleList = await _dbContext.Roles
-                .AsNoTracking()
-                .Select(x => new RoleItemResponse
-                {
-                    Id = x.Id,
-                    Name = x.Name
-                })
-                .ToListAsync();
-
-            return new(roleList);
-        }
-
         public async Task<ResponseDataModel<AdminDetailResponse>> Get(int id)
         {
             var adminDetailResponse = await _dbContext.Admins

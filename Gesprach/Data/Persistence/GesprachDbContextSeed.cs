@@ -61,18 +61,11 @@ namespace Gesprach.Data.Persistence
         {
             return new List<Permission>
             {
-                new() { Id = 1, Name = "VIEW_ACCOUNT", Description = "帳號管理-檢視"},
-                new() { Id = 2, Name = "EDIT_ACCOUNT", Description = "帳號管理-操作" },
-                new() { Id = 3, Name = "VIEW_CUSTOMER", Description = "客戶資料管理-檢視" },
-                new() { Id = 4, Name = "EDIT_CUSTOMER", Description = "客戶資料管理-操作" },
-                new() { Id = 5, Name = "VIEW_INVENTORY", Description = "客戶庫存管理-檢視" },
-                new() { Id = 6, Name = "EDIT_INVENTORY", Description = "客戶庫存管理-操作" },
-                new() { Id = 7, Name = "VIEW_SHIPMENT", Description = "客戶出貨管理-檢視" },
-                new() { Id = 8, Name = "EDIT_SHIPMENT", Description = "客戶出貨管理-操作" },
-                new() { Id = 9, Name = "VIEW_PERMISSION", Description = "權限管理-檢視" },
-                new() { Id = 10, Name = "EDIT_PERMISSION", Description = "權限管理-操作" },
-                new() { Id = 11, Name = "VIEW_SYSTEM", Description = "系統維護-檢視" },
-                new() { Id = 12, Name = "EDIT_SYSTEM", Description = "系統維護-操作" }
+                new() { Id = 1, Name = "VIEW_ACCOUNT", Description = "帳號管理-檢視內容"},
+                new() { Id = 2, Name = "EDIT_ACCOUNT", Description = "帳號管理-新增編輯" },
+                new() { Id = 3, Name = "THAW_CACCOUNT", Description = "帳號管理-凍結解凍" },
+                new() { Id = 4, Name = "VIEW_ROLE", Description = "角色管理-檢視內容" },
+                new() { Id = 5, Name = "EDIT_ROLE", Description = "角色管理-新增編輯" },
             };
         }
 
@@ -81,7 +74,7 @@ namespace Gesprach.Data.Persistence
             return new List<Role>
             {
                 new() { Id = 1, Name = "系統管理員",ModifiedBy = "System" , Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 2, Name = "內部員工",ModifiedBy = "System" , Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
+                new() { Id = 2, Name = "大老闆",ModifiedBy = "System" , Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
             };
         }
 
@@ -94,19 +87,11 @@ namespace Gesprach.Data.Persistence
                 new() { Id = 3, RoleId = 1, PermissionId = 3, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
                 new() { Id = 4, RoleId = 1, PermissionId = 4, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
                 new() { Id = 5, RoleId = 1, PermissionId = 5, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 6, RoleId = 1, PermissionId = 6, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 7, RoleId = 1, PermissionId = 7, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 8, RoleId = 1, PermissionId = 8, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 9, RoleId = 2, PermissionId = 3, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
+                new() { Id = 6, RoleId = 2, PermissionId = 1, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
+                new() { Id = 7, RoleId = 2, PermissionId = 2, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
+                new() { Id = 8, RoleId = 2, PermissionId = 3, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
                 new() { Id = 10, RoleId = 2, PermissionId = 4, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
                 new() { Id = 11, RoleId = 2, PermissionId = 5, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 12, RoleId = 2, PermissionId = 6, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 13, RoleId = 2, PermissionId = 7, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 14, RoleId = 2, PermissionId = 8, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 15, RoleId = 1, PermissionId = 9, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 16, RoleId = 1, PermissionId = 10, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 17, RoleId = 1, PermissionId = 11, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) },
-                new() { Id = 18, RoleId = 1, PermissionId = 12, Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local) }
             };
         }
         private static IEnumerable<Admin> GetPreconfiguredAdmins()

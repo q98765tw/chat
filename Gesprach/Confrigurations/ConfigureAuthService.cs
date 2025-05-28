@@ -104,17 +104,14 @@ namespace Gesprach.Confrigurations
             // 授權聲明
             services.AddAuthorization(options =>
             {
-                options.AddPolicy(AuthConstants.Permission.ViewPermission, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewPermission));
+                options.AddPolicy(AuthConstants.Permission.ViewRole, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewRole));
 
-                options.AddPolicy(AuthConstants.Permission.EditPermission, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditPermission));
+                options.AddPolicy(AuthConstants.Permission.EditRole, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditRole));
 
-                options.AddPolicy(AuthConstants.Permission.ViewSystem, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewSystem));
-
-                options.AddPolicy(AuthConstants.Permission.EditSystem, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditSystem));
+                options.AddPolicy(AuthConstants.Permission.ThawAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ThawAccount));
 
                 options.AddPolicy(AuthConstants.Permission.ViewAccount, policy =>
                     policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewAccount));

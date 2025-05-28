@@ -13,7 +13,7 @@ using System.Net.Mime;
 
 namespace Gesprach.Controllers.Auth
 {
-    [Tags("後台帳號管理")]
+    [Tags("後台-帳號管理-帳號管理")]
     [Route("api/admin")]
     [ApiExplorerSettings(GroupName = SwaggerConst.GesprachDocs)]
     [Produces(MediaTypeNames.Application.Json)]
@@ -51,17 +51,6 @@ namespace Gesprach.Controllers.Auth
             )
         {
             return await _adminService.GetPageList(keyword, isEnabled, createDateStartRange, createDateEndRange, GetAdminId().Value);
-        }
-
-        /// <summary>
-        /// (取得角色列表)
-        /// </summary>
-        /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.ViewAccount)]
-        [HttpGet("get/rolelist")]
-        public async Task<ActionResult<ResponseDataModel<List<RoleItemResponse>>>> GetRoleList()
-        {
-            return await _adminService.GetRoleList();
         }
 
         /// <summary>
@@ -136,12 +125,12 @@ namespace Gesprach.Controllers.Auth
         }
 
         /// <summary>
-        /// 啟用/停用帳號
+        /// 解凍/凍結帳號
         /// </summary>
         /// <param name="id">Admin ID</param>
-        /// <param name="isEnabled">啟用/停用</param>
+        /// <param name="isEnabled">解凍/凍結</param>
         /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.EditAccount)]
+        [Authorize(Policy = AuthConstants.Permission.ThawAccount)]
         [HttpPost("toggle")]
         public async Task<ActionResult<ResponseModel>> Toggle(
             [FromForm][Required][Range(1, int.MaxValue)] int id,
