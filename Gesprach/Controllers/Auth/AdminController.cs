@@ -12,7 +12,7 @@ using System.Net.Mime;
 
 namespace Gesprach.Controllers.Auth
 {
-    [Tags("個人中心")]
+    [Tags("登入/個人中心/令牌設置")]
     [Route("api/admin")]
     [ApiExplorerSettings(GroupName = SwaggerConst.GesprachDocs)]
     [Produces(MediaTypeNames.Application.Json)]
@@ -55,7 +55,7 @@ namespace Gesprach.Controllers.Auth
         [HttpGet("info")]
         public async Task<ActionResult<ResponseDataModel<InformationResponse>>> GetInformation()
         {
-            return await _adminService.GetInformation(GetAdminId().Value);
+            return await _adminService.GetInformation(GetAdminId().Value, HttpContext);
         }
 
         /// <summary>

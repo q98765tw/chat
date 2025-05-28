@@ -110,32 +110,77 @@ namespace Gesprach.Services.Auth
             return result == PasswordVerificationResult.Success;
         }
 
-        public async Task<ResponseDataModel<InformationResponse>> GetInformation(int adminId)
+        /// <summary>
+        /// 取得個人資料
+        /// </summary>
+        /// <param name="adminId"></param>
+        /// <param name="httpContext"></param>
+        /// <returns></returns>
+        public async Task<ResponseDataModel<InformationResponse>> GetInformation(int adminId, HttpContext httpContext)
         {
             Admin admin = await _dbContext.Admins.FindAsync(adminId);
             if (admin == null)
             {
                 return new(ResponseCode.ADMIN_NOT_FOUND);
             }
+
             Role role = await _dbContext.Roles.FirstOrDefaultAsync(x => x.Id == admin.RoleId);
+
+            string ip = httpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "Unknown";
+
+            // 呼叫第三方 API 查 IP 地理位置（例：ip-api、ipinfo、ipdata）
+            string location = await GetLocationByIpAsync(ip); 
 
             InformationResponse response = new()
             {
                 Account = admin.Account,
                 NickName = admin.NickName,
                 ImageUrl = FoldName + admin.ImageUrl,
-                RoleName = role?.Name
+                RoleName = role?.Name,
+                Permissions = await _dbContext.RolePermissions
+                    .AsNoTracking()
+                    .Where(x => x.RoleId == admin.RoleId)
+                    .Select(x => x.Permission.Name)
+                    .ToListAsync(),
+                IpAddress = ip,
+                Location = location
             };
 
-            List<string> permissions = await _dbContext.RolePermissions
-                .AsNoTracking()
-                .Where(x => x.RoleId == admin.RoleId)
-                .Select(x => x.Permission.Name)
-                .ToListAsync();
-
-            response.Permissions = permissions;
-
             return new(response);
+        }
+
+        /// <summary>
+        /// 查詢地址
+        /// </summary>
+        /// <param name="ip"></param>
+        /// <returns></returns>
+        private async Task<string> GetLocationByIpAsync(string ip)
+        {
+            try
+            {
+                using var http = new HttpClient();
+                var url = $"http://ip-api.com/json/{ip}?fields=status,country,regionName,city";
+                var res = await http.GetFromJsonAsync<IpLocationResponse>(url);
+
+                if (res?.Status == "success")
+                {
+                    return $"{res.City}, {res.RegionName}, {res.Country}";
+                }
+
+                return "未知地點";
+            }
+            catch
+            {
+                return "未知地點";
+            }
+        }
+
+        private class IpLocationResponse
+        {
+            public string Status { get; set; }
+            public string Country { get; set; }
+            public string RegionName { get; set; }
+            public string City { get; set; }
         }
 
         public async Task<ResponseDataModel<FailedAttemptResponse>> ChangePassword(int adminId, string oldPassword, string newPassword, string passwordConfirm)

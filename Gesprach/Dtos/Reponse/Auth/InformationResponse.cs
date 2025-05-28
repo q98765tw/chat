@@ -26,5 +26,15 @@
         /// 權限代碼陣列
         /// </summary>
         public List<string> Permissions { get; set; }
+
+        /// <summary>
+        /// 目前 IP 位址
+        /// </summary>
+        public string IpAddress { get; set; }
+
+        /// <summary>
+        /// IP 對應地址（城市、國家）
+        /// </summary>
+        public string? Location { get; set; }
     }
 }
