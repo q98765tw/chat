@@ -31,7 +31,7 @@ namespace Gesprach.Services.Auth
         }
 
         //預設頭貼圖片
-        string preventImage = "ae90a728-a4fd-4973-ab43-c965a8927924.jpg";
+        string preventImage = "SampleAvatar.png";
         string FoldName = "uploads/";
         public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, HttpContext httpContext, string? otpAuthCode = null)
         {
