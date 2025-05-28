@@ -268,8 +268,8 @@ namespace Gesprach.Services.Auth
                     LastModified = a.LastLoggingTime,
                     LastLoginIp = a.LastLoginIp,
                     IsEnabled = a.IsEnabled
-                })
-                .Where(x => x.Id != AdminId);//排除自己的資料 預防管理員把自己的帳號改成內部員工的情況
+                });
+                //.Where(x => x.Id != AdminId);//排除自己的資料 預防管理員把自己的帳號改成內部員工的情況
 
             if (!string.IsNullOrEmpty(keyword))
             {
