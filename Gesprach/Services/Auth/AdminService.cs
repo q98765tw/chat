@@ -191,9 +191,10 @@ namespace Gesprach.Services.Auth
                 return new(ResponseCode.ADMIN_NOT_FOUND);
             }
 
+            var response = new FailedAttemptResponse();
+
             if (!VertifyPassword(admin.Password, oldPassword))
             {
-                var response = new FailedAttemptResponse();
                 admin.FailedLoginAttempts += 1;
                 response.FailedAttempts = admin.FailedLoginAttempts;
                 if (admin.FailedLoginAttempts == 5)
@@ -202,6 +203,7 @@ namespace Gesprach.Services.Auth
                     await _dbContext.SaveChangesAsync();
                     return new(response, ResponseCode.ACCOUNT_BANNED);
                 }
+
                 await _dbContext.SaveChangesAsync();
                 return new(response, ResponseCode.PASSWORD_ERROR);
             }
@@ -211,10 +213,25 @@ namespace Gesprach.Services.Auth
                 return new(ResponseCode.PASSWORD_NOT_MATCH);
             }
 
+            // 🚫 檢查新密碼是否與帳號相同
+            if (newPassword.Equals(admin.Account, StringComparison.OrdinalIgnoreCase))
+            {
+                return new(ResponseCode.PASSWORD_TOO_SIMPLE, "密碼為白癡組合或與帳號相同");
+            }
+
+            // 🚫 檢查新密碼是否為常見弱密碼
+            var weakPasswords = new HashSet<string> { "111111", "123456", "123123", "654321" };
+            if (weakPasswords.Contains(newPassword))
+            {
+                return new(ResponseCode.PASSWORD_TOO_SIMPLE, "密碼為白癡組合或與帳號相同");
+            }
+
+            // ✅ 通過驗證，儲存新密碼
             admin.FailedLoginAttempts = 0;
             admin.Password = HashPassword(newPassword);
             admin.SetLastModified();
             await _dbContext.SaveChangesAsync();
+
             return new(ResponseCode.SUCCESS);
         }
 

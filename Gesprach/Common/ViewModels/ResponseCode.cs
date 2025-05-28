@@ -135,6 +135,11 @@
         NOT_BOUND = -1016,
 
         /// <summary>
+        /// 密碼為白癡組合或與帳號相同
+        /// </summary>
+        PASSWORD_TOO_SIMPLE = -1017,
+
+        /// <summary>
         /// 供應商不存在
         /// </summary>
         SUPPLIER_NOT_FOUND = -2001,
