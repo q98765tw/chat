@@ -123,7 +123,8 @@ namespace Gesprach.Data.Persistence
                     NickName = "系統管理員",
                     IsEnabled = true,
                     Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local),
-                    ImageUrl = "%E9%A0%90%E8%A8%AD%E5%9C%96%E7%89%87.png"
+                    ImageUrl = "%E9%A0%90%E8%A8%AD%E5%9C%96%E7%89%87.png",
+                    IsGoogleAuthEnabled = false,
                 },
                 new()
                 {
@@ -134,7 +135,8 @@ namespace Gesprach.Data.Persistence
                     NickName = "內部員工測試帳號",
                     IsEnabled = true,
                     Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local),
-                    ImageUrl = "%E9%A0%90%E8%A8%AD%E5%9C%96%E7%89%87.png"
+                    ImageUrl = "%E9%A0%90%E8%A8%AD%E5%9C%96%E7%89%87.png",
+                    IsGoogleAuthEnabled = false,
                 }
             };
         }

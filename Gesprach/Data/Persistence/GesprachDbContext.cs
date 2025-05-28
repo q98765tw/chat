@@ -85,6 +85,11 @@ namespace Gesprach.Data.Persistence
 
                 entity.Property(e => e.AdminGuid);
 
+                entity.Property(e => e.IsGoogleAuthEnabled)
+                    .IsRequired();
+
+                entity.Property(e => e.GoogleAuthKey);
+
                 entity.HasOne(a => a.Role)
                     .WithMany(r => r.Admins)
                     .HasForeignKey(a => a.RoleId)

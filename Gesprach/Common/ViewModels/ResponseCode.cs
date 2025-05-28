@@ -115,6 +115,26 @@
         ADMINGUID_MISMATCH = -1012,
 
         /// <summary>
+        /// 需要提供驗證碼
+        /// </summary>
+        OTP_REQUIRED = -1013,
+
+        /// <summary>
+        /// 驗證碼錯誤
+        /// </summary>
+        OTP_INVALID = -1014,
+
+        /// <summary>
+        /// 尚未建立 Google Auth
+        /// </summary>
+        NOT_INITIALIZED = -1015,
+
+        /// <summary>
+        /// 尚未綁定
+        /// </summary>
+        NOT_BOUND = -1016,
+
+        /// <summary>
         /// 供應商不存在
         /// </summary>
         SUPPLIER_NOT_FOUND = -2001,

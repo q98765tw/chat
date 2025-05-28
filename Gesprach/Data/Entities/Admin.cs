@@ -63,6 +63,17 @@ namespace Gesprach.Data.Entities
         /// </summary>
         public Guid? AdminGuid { get; set; }
 
+        /// <summary>
+        /// 是否綁定 Google Auth 驗證器
+        /// </summary>
+        public bool IsGoogleAuthEnabled { get; set; } = false;
+
+        /// <summary>
+        /// Google Auth 秘鑰（密鑰）
+        /// </summary>
+        public string? GoogleAuthKey { get; set; }
+
+
         public virtual Role Role { get; set; }
     }
 }

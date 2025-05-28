@@ -29,6 +29,12 @@ namespace Gesprach.Common
 
         // lang=regex
         /// <summary>
+        /// Google Auth 驗證碼
+        /// </summary>
+        public const string GoogleAuthPattern = @"^\d{6,6}$";
+
+        // lang=regex
+        /// <summary>
         /// 暱稱
         /// <para>最少1位數最高10位數,僅限輸入中文、半形英數字或半形符號</para>
         /// </summary>

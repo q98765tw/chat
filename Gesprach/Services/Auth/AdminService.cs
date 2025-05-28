@@ -2,8 +2,10 @@
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
+using Gesprach.GoogleOtp;
 using Gesprach.Services.Utility;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gesprach.Services.Auth
@@ -31,7 +33,7 @@ namespace Gesprach.Services.Auth
         //預設頭貼圖片
         string preventImage = "ae90a728-a4fd-4973-ab43-c965a8927924.jpg";
         string FoldName = "uploads/";
-        public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, HttpContext httpContext)
+        public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, HttpContext httpContext, string? otpAuthCode = null)
         {
             Admin admin = await _dbContext.Admins.FirstOrDefaultAsync(x => x.Account == account);
             if (admin == null)
@@ -43,31 +45,45 @@ namespace Gesprach.Services.Auth
 
             if (!admin.IsEnabled)
             {
-                // 5次登入失敗 --> 帳號被停用
                 if (admin.FailedLoginAttempts == 5)
                 {
                     response.LoginFailedAttempts = admin.FailedLoginAttempts;
                     return new(response, ResponseCode.ACCOUNT_BANNED);
                 }
-
-                // Other 原因 --> 帳號被後台停用
                 return new(ResponseCode.ACCOUNT_BANNED);
             }
 
-            // 密碼錯誤
             if (!VertifyPassword(admin.Password, password))
             {
                 admin.FailedLoginAttempts += 1;
                 response.LoginFailedAttempts = admin.FailedLoginAttempts;
+
                 if (admin.FailedLoginAttempts == 5)
                 {
                     admin.IsEnabled = false;
                     await _dbContext.SaveChangesAsync();
                     return new(response, ResponseCode.ACCOUNT_BANNED);
                 }
+
                 await _dbContext.SaveChangesAsync();
                 return new(response, ResponseCode.PASSWORD_ERROR);
             }
+
+            // Google Authenticator 驗證碼驗證
+            if (admin.IsGoogleAuthEnabled)
+            {
+                if (string.IsNullOrEmpty(otpAuthCode))
+                {
+                    return new(ResponseCode.OTP_REQUIRED, "需要提供驗證碼");
+                }
+
+                bool otpValid = GoogleOtpHelper.VerifyOtpCode(admin.GoogleAuthKey, otpAuthCode);
+                if (!otpValid)
+                {
+                    return new(ResponseCode.OTP_INVALID, "驗證碼錯誤");
+                }
+            }
+
             string ip = httpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString();
             admin.LastLoginIp = ip;
             admin.FailedLoginAttempts = 0;
@@ -81,6 +97,7 @@ namespace Gesprach.Services.Auth
             return new(response);
         }
 
+
         /// <summary>
         /// 驗證密碼
         /// </summary>
@@ -92,5 +109,341 @@ namespace Gesprach.Services.Auth
             var result = _passwordHasher.VerifyHashedPassword(null, hashedPassword, providedPassword);
             return result == PasswordVerificationResult.Success;
         }
+
+        public async Task<ResponseDataModel<InformationResponse>> GetInformation(int adminId)
+        {
+            Admin admin = await _dbContext.Admins.FindAsync(adminId);
+            if (admin == null)
+            {
+                return new(ResponseCode.ADMIN_NOT_FOUND);
+            }
+            Role role = await _dbContext.Roles.FirstOrDefaultAsync(x => x.Id == admin.RoleId);
+
+            InformationResponse response = new()
+            {
+                Account = admin.Account,
+                NickName = admin.NickName,
+                ImageUrl = FoldName + admin.ImageUrl,
+                RoleName = role?.Name
+            };
+
+            List<string> permissions = await _dbContext.RolePermissions
+                .AsNoTracking()
+                .Where(x => x.RoleId == admin.RoleId)
+                .Select(x => x.Permission.Name)
+                .ToListAsync();
+
+            response.Permissions = permissions;
+
+            return new(response);
+        }
+
+        public async Task<ResponseDataModel<FailedAttemptResponse>> ChangePassword(int adminId, string oldPassword, string newPassword, string passwordConfirm)
+        {
+            var admin = await _dbContext.Admins.FindAsync(adminId);
+            if (admin == null)
+            {
+                return new(ResponseCode.ADMIN_NOT_FOUND);
+            }
+
+            if (!VertifyPassword(admin.Password, oldPassword))
+            {
+                var response = new FailedAttemptResponse();
+                admin.FailedLoginAttempts += 1;
+                response.FailedAttempts = admin.FailedLoginAttempts;
+                if (admin.FailedLoginAttempts == 5)
+                {
+                    admin.IsEnabled = false;
+                    await _dbContext.SaveChangesAsync();
+                    return new(response, ResponseCode.ACCOUNT_BANNED);
+                }
+                await _dbContext.SaveChangesAsync();
+                return new(response, ResponseCode.PASSWORD_ERROR);
+            }
+
+            if (!string.Equals(newPassword, passwordConfirm))
+            {
+                return new(ResponseCode.PASSWORD_NOT_MATCH);
+            }
+
+            admin.FailedLoginAttempts = 0;
+            admin.Password = HashPassword(newPassword);
+            admin.SetLastModified();
+            await _dbContext.SaveChangesAsync();
+            return new(ResponseCode.SUCCESS);
+        }
+
+        public async Task<ResponseModel> ChangeImageUrl(string? imageUrl, int? adminId)
+        {
+            var admin = await _dbContext.Admins.FindAsync(adminId);
+            if (admin == null)
+            {
+                return new(ResponseCode.ADMIN_NOT_FOUND);
+            }
+
+            //刪除舊頭貼
+            if (admin.ImageUrl != imageUrl && imageUrl != preventImage && admin.ImageUrl != null)
+            {
+                _fileService.DeleteAdminFile(admin.ImageUrl);
+            }
+            admin.ImageUrl = imageUrl;
+            admin.SetLastModified();
+            await _dbContext.SaveChangesAsync();
+
+            return new ResponseModel(ResponseCode.SUCCESS);
+        }
+
+        public async Task<ResponseDataModel<List<AdminPageItemResponse>>> GetPageList(string? keyword, bool? isEnabled, DateTime? createDateStartRange, DateTime? createDateEndRange, int? AdminId)
+        {
+            IQueryable<AdminPageItemResponse> query = _dbContext.Admins
+                .Select(a => new AdminPageItemResponse
+                {
+                    Id = a.Id,
+                    Account = a.Account,
+                    NickName = a.NickName,
+                    Role = a.Role.Name,
+                    Create = a.Create,
+                    LastModified = a.LastLoggingTime,
+                    LastLoginIp = a.LastLoginIp,
+                    IsEnabled = a.IsEnabled
+                })
+                .Where(x => x.Id != AdminId);//排除自己的資料 預防管理員把自己的帳號改成內部員工的情況
+
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                query = query.Where(x => x.Account.Contains(keyword) || x.NickName.Contains(keyword));
+            }
+
+            if (isEnabled.HasValue)
+            {
+                query = query.Where(x => x.IsEnabled == isEnabled.Value);
+            }
+
+            if (createDateStartRange != null && createDateEndRange != null)
+            {
+                query = query.Where(x => x.Create >= createDateStartRange && x.Create <= createDateEndRange);
+            }
+
+            List<AdminPageItemResponse> pageData = await query
+                .AsNoTracking()
+                .OrderByDescending(x => x.Id)
+                .ToListAsync();
+
+            return new(pageData);
+        }
+
+        public async Task<ResponseModel> Add(string? imageUrl, string nickName, string account, string password, string passwordConfirm, int roleId, bool? isEnable, string? remark, HttpContext httpContext)
+        {
+            if (await _dbContext.Admins.AnyAsync(x => x.Account == account))
+            {
+                return new(ResponseCode.ACCOUNT_EXIST);
+            }
+
+            if (!string.Equals(password, passwordConfirm))
+            {
+                return new(ResponseCode.PASSWORD_NOT_MATCH);
+            }
+
+            if (!await _dbContext.Roles.AnyAsync(x => x.Id == roleId))
+            {
+                return new(ResponseCode.ROLE_NOT_FOUND);
+            }
+
+            Admin admin = new()
+            {
+                ImageUrl = imageUrl ?? preventImage,
+                Account = account,
+                Password = HashPassword(password),
+                NickName = nickName,
+                RoleId = roleId,
+                IsEnabled = isEnable ?? true,
+                Remark = remark
+            };
+
+            await _dbContext.Admins.AddAsync(admin);
+            await _dbContext.SaveChangesAsync();
+
+            return new(ResponseCode.SUCCESS);
+        }
+
+        public async Task<ResponseDataModel<List<RoleItemResponse>>> GetRoleList()
+        {
+            List<RoleItemResponse> roleList = await _dbContext.Roles
+                .AsNoTracking()
+                .Select(x => new RoleItemResponse
+                {
+                    Id = x.Id,
+                    Name = x.Name
+                })
+                .ToListAsync();
+
+            return new(roleList);
+        }
+
+        public async Task<ResponseDataModel<AdminDetailResponse>> Get(int id)
+        {
+            var adminDetailResponse = await _dbContext.Admins
+                .AsNoTracking()
+                .Where(x => x.Id == id)
+                .Select(x => new AdminDetailResponse
+                {
+                    ImageUrl = FoldName + x.ImageUrl,
+                    Id = x.Id,
+                    Account = x.Account,
+                    NickName = x.NickName,
+                    RoleId = x.RoleId,
+                    IsEnabled = x.IsEnabled,
+                    Remark = x.Remark,
+                })
+                .FirstOrDefaultAsync();
+
+            if (adminDetailResponse == null)
+            {
+                return new(ResponseCode.ADMIN_NOT_FOUND);
+            }
+
+            return new(adminDetailResponse);
+        }
+
+        public async Task<ResponseModel> Update(string? imageUrl, int adminId, string nickName, string? password, string? passwordConfirm, int roleId, bool? isEnabled, string? remark)
+        {
+            Admin admin = await _dbContext.Admins.FindAsync(adminId);
+            if (admin == null)
+            {
+                return new(ResponseCode.ADMIN_NOT_FOUND);
+            }
+
+            // 不可異動系統管理員
+            if (admin.Id == 1)
+            {
+                return new(ResponseCode.ADMINISTRATOR_CANNOT_EDIT);
+            }
+
+            // 檢查密碼是否相同
+            if (!string.IsNullOrEmpty(password))
+            {
+                if (string.Equals(password, passwordConfirm))
+                {
+                    admin.Password = HashPassword(password);
+                }
+                else
+                {
+                    return new(ResponseCode.PASSWORD_NOT_MATCH);
+                }
+            }
+
+            // 檢查角色是否存在
+            if (!await _dbContext.Roles.AnyAsync(x => x.Id == roleId))
+            {
+                return new(ResponseCode.ROLE_NOT_FOUND);
+            }
+
+            //刪除舊頭貼
+            if (admin.ImageUrl != imageUrl && imageUrl != preventImage && admin.ImageUrl != null)
+            {
+                _fileService.DeleteAdminFile(admin.ImageUrl);
+                admin.ImageUrl = imageUrl;
+            }
+
+            admin.NickName = nickName;
+            admin.RoleId = roleId;
+            if (isEnabled.HasValue)
+            {
+                admin.IsEnabled = isEnabled.Value;
+            }
+            admin.SetLastModified();
+            admin.Remark = remark;
+            await _dbContext.SaveChangesAsync();
+
+            return new(ResponseCode.SUCCESS);
+        }
+
+        public async Task<ResponseModel> Toggle(int id, bool isEnabled)
+        {
+            Admin admin = await _dbContext.Admins.FindAsync(id);
+            if (admin == null)
+            {
+                return new(ResponseCode.ADMIN_NOT_FOUND);
+            }
+
+            if (isEnabled)
+            {
+                admin.FailedLoginAttempts = 0;
+            }
+            else
+            {
+                // 不可停用系統管理員
+                if (admin.Id == 1)
+                {
+                    return new(ResponseCode.ADMINISTRATOR_CANNOT_EDIT);
+                }
+            }
+
+            admin.IsEnabled = isEnabled;
+            admin.SetLastModified();
+            await _dbContext.SaveChangesAsync();
+            return new(ResponseCode.SUCCESS);
+        }
+
+        /// <summary>
+        /// PKBDF2 密碼雜湊加密
+        /// </summary>
+        /// <param name="password">原始密碼</param>
+        /// <returns></returns>
+        private static string HashPassword(string password)
+        {
+            return _passwordHasher.HashPassword(null, password);
+        }
+
+        public async Task<string> GenerateGoogleSecretAsync(int adminId)
+        {
+            var admin = await _dbContext.Admins.FirstOrDefaultAsync(a => a.Id == adminId)
+                ?? throw new UnauthorizedAccessException("找不到管理員");
+
+            var secret = GoogleOtpHelper.GenerateSecretKey();
+            admin.GoogleAuthKey = secret;
+            admin.IsGoogleAuthEnabled = false;
+
+            await _dbContext.SaveChangesAsync();
+
+            string issuer = "Gesprach"; // 自訂你的系統名稱
+            return GoogleOtpHelper.GenerateQrCodeSvgBase64(secret, admin.Account, issuer);
+        }
+
+        public async Task<bool> BindGoogleAuthAsync(int adminId, string code)
+        {
+            var admin = await _dbContext.Admins.FirstOrDefaultAsync(a => a.Id == adminId)
+                ?? throw new UnauthorizedAccessException("找不到管理員");
+
+            if (string.IsNullOrEmpty(admin.GoogleAuthKey))
+                throw new InvalidOperationException("尚未產生 Google 驗證密鑰");
+
+            bool isValid = GoogleOtpHelper.VerifyOtpCode(admin.GoogleAuthKey, code);
+            if (!isValid)
+                return false;
+
+            admin.IsGoogleAuthEnabled = true;
+            await _dbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteGoogleAuthAsync(int adminId, string code)
+        {
+            var admin = await _dbContext.Admins.FirstOrDefaultAsync(a => a.Id == adminId)
+                ?? throw new UnauthorizedAccessException("找不到管理員");
+
+            if (string.IsNullOrEmpty(admin.GoogleAuthKey) || !admin.IsGoogleAuthEnabled)
+                throw new InvalidOperationException("尚未綁定 Google Auth");
+
+            bool isValid = GoogleOtpHelper.VerifyOtpCode(admin.GoogleAuthKey, code);
+            if (!isValid)
+                return false;
+
+            admin.GoogleAuthKey = null;
+            admin.IsGoogleAuthEnabled = false;
+            await _dbContext.SaveChangesAsync();
+            return true;
+        }
+
     }
 }
