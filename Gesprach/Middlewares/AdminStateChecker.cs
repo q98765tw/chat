@@ -134,7 +134,6 @@ namespace Gesprach.Middlewares
             }
             else
             {
-                // 若既沒有有效的 AdminId 也沒有 UserId，算admin的
                 await HandleStateAsync(context, ResponseCode.ADMIN_NOT_FOUND);
                 return;
             }
