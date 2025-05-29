@@ -1,4 +1,5 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 
 namespace Gesprach.Data.Entities
 {
@@ -9,15 +10,6 @@ namespace Gesprach.Data.Entities
         /// </summary>
         public string Avatar { get; set; }
 
-        /// <summary>
-        /// 公司ID
-        /// </summary>
-        public int CustomerID { get; set; }
-
-        /// <summary>
-        /// 部門ID
-        /// </summary>
-        public int DeptID { get; set; }
         /// <summary>
         /// 帳號
         /// </summary>
@@ -32,6 +24,26 @@ namespace Gesprach.Data.Entities
         /// 暱稱
         /// </summary>
         public string? NickName { get; set; }
+
+        /// <summary>
+        /// 好友數量
+        /// </summary>
+        public int FriendNumber { get; set; } = 0;
+
+        /// <summary>
+        /// 性別
+        /// </summary>
+        public Gender Gender { get; set; }
+
+        /// <summary>
+        /// 國碼
+        /// </summary>
+        public CountryCode? CountryCode { get; set; }
+
+        /// <summary>
+        /// 手機號碼
+        /// </summary>
+        public string? PhoneNumber { get; set; }
 
         /// <summary>
         /// 啟用/停用

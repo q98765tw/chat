@@ -118,26 +118,14 @@ namespace Gesprach.Middlewares
                     return;
                 }
 
-                // 檢查使用者 DeptId 是否正確
-                var deptClaimValue = context.User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.DeptId)?.Value;
-                if (!int.TryParse(deptClaimValue, out int deptId))
-                {
-                    await HandleStateAsync(context, ResponseCode.DEPT_NOT_FOUND);
-                    return;
-                }
-                if (user.DeptID != deptId)
-                {
-                    await HandleStateAsync(context, ResponseCode.DEPT_IS_MODIFIED);
-                    return;
-                }
-
-                //檢查使用者LoginGuid 是否一致
+                // ✅ 檢查使用者 LoginGuid 是否一致
                 var GuidClaimValue = context.User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.UserGuid)?.Value;
                 if (!Guid.TryParse(GuidClaimValue, out Guid loginGuid))
                 {
                     await HandleStateAsync(context, ResponseCode.GUID_NOT_FOUND);
                     return;
                 }
+
                 if (user.LoginGuid != loginGuid)
                 {
                     await HandleStateAsync(context, ResponseCode.GUID_NOT_MATCH);

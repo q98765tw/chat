@@ -59,12 +59,11 @@ namespace Gesprach.Services.Utility
         public async Task<string> GenerateUserToken(User user, Guid guid)
         {
             var claims = new List<Claim>
-            {
-                new Claim(AuthConstants.Claim.UserId, user.Id.ToString()),
-                new Claim(AuthConstants.Claim.CustomerId, user.CustomerID.ToString()),
-                new Claim(AuthConstants.Claim.DeptId, user.DeptID.ToString()),
-                new Claim(AuthConstants.Claim.UserGuid, guid.ToString()),
-            };
+    {
+        new Claim(AuthConstants.Claim.UserId, user.Id.ToString()),
+        new Claim(AuthConstants.Claim.UserGuid, guid.ToString())
+    };
+
             var tokenHandler = new JwtSecurityTokenHandler();
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -72,11 +71,15 @@ namespace Gesprach.Services.Utility
                 Expires = DateTimeHelper.PrunedUtcNow().AddHours(6),
                 Issuer = _issuer,
                 Audience = _audience,
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(_key), SecurityAlgorithms.HmacSha256Signature)
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(_key),
+                    SecurityAlgorithms.HmacSha256Signature
+                )
             };
 
             SecurityToken token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
     }
 }

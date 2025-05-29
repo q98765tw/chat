@@ -178,6 +178,9 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.NickName)
                     .HasMaxLength(50);
 
+                entity.Property(e => e.PhoneNumber)
+                    .HasMaxLength(20);
+
                 entity.Property(e => e.LastLoginIP)
                     .HasMaxLength(50);
 
