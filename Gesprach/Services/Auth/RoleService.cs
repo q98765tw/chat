@@ -245,22 +245,33 @@ namespace Gesprach.Services.Auth
                 return new(ResponseCode.ROLE_NOT_FOUND);
             }
 
-            // 不可異動系統管理員
+            // 不可異動系統管理員本身
             if (role.Id == 1)
             {
                 return new(ResponseCode.ADMINISTRATOR_CANNOT_EDIT);
             }
 
-            if (await _dbContext.Admins.AnyAsync(x => x.RoleId == roleId))
+            // 取得預設系統管理員角色（假設為 RoleId = 1）
+            Role defaultRole = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == 1);
+
+            // 找出目前使用這個角色的 Admin 並轉為預設角色
+            var adminsToUpdate = await _dbContext.Admins
+                .Where(a => a.RoleId == roleId)
+                .ToListAsync();
+
+            foreach (var admin in adminsToUpdate)
             {
-                return new(ResponseCode.ROLE_IN_USE);
+                admin.RoleId = defaultRole.Id;
+                admin.SetLastModified(); // 如你有審計欄位更新
             }
 
+            // 刪除 RolePermissions 與角色本身
             IQueryable<RolePermission> rolePermissions = _dbContext.RolePermissions
                 .Where(x => x.RoleId == roleId);
 
             _dbContext.RolePermissions.RemoveRange(rolePermissions);
             _dbContext.Roles.Remove(role);
+
             await _dbContext.SaveChangesAsync();
             return new(ResponseCode.SUCCESS);
         }
