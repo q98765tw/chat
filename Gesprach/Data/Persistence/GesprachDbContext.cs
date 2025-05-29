@@ -184,6 +184,9 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.LastLoginIP)
                     .HasMaxLength(50);
 
+                entity.Property(e => e.LockoutEnd)
+                    .HasMaxLength(20);
+
                 entity.Property(e => e.LastLoginTime)
                     .HasMaxLength(20);
 

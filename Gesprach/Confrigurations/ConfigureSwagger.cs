@@ -39,7 +39,7 @@ namespace Gesprach.Confrigurations
                     Title = Assembly.GetExecutingAssembly().GetName().Name + " v1",
                     Description = DocsDescription,
                 });
-                options.SwaggerDoc(SwaggerConst.WebPage, new OpenApiInfo
+                options.SwaggerDoc(SwaggerConst.APP, new OpenApiInfo
                 {
                     Version = Version,
                     Title = Assembly.GetExecutingAssembly().GetName().Name + " v1 for web",
@@ -119,7 +119,7 @@ namespace Gesprach.Confrigurations
     public static class SwaggerConst
     {
         public const string GesprachDocs = "Gesprach";
-        public const string WebPage = "WebPage";
+        public const string APP = "APP";
     }
 
     public class RemoveExampleValueOperationFilter : IOperationFilter

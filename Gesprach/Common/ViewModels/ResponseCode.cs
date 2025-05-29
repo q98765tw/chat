@@ -139,21 +139,6 @@
         /// </summary>
         PASSWORD_TOO_SIMPLE = -1017,
 
-        /// <summary>
-        /// 供應商不存在
-        /// </summary>
-        SUPPLIER_NOT_FOUND = -2001,
-
-        /// <summary>
-        /// 新增成功，統一編號已存在
-        /// </summary>
-        SUPPLIER_COMPILED_EXISTS = -2002,
-
-        /// <summary>
-        /// 料件不存在
-        /// </summary>
-        MATERIAL_NOT_FOUND = -2003,
-
         //User Login Guid
 
         /// <summary>
@@ -167,31 +152,6 @@
         GUID_NOT_MATCH = -2005,
 
         //Backpage 後台
-
-        /// <summary>
-        /// 統編已存在
-        /// </summary>
-        TAXID_EXIST = -3001,
-
-        /// <summary>
-        /// 客戶不存在
-        /// </summary>
-        CUSTOMER_NOT_FOUND = -3002,
-
-        /// <summary>
-        /// 客戶凍結
-        /// </summary>
-        CUSTOMER_BANNED = -3003,
-
-        /// <summary>
-        /// 部門異動
-        /// </summary>
-        DEPT_IS_MODIFIED = -3004,
-
-        /// <summary>
-        /// 部門不存在
-        /// </summary>
-        DEPT_NOT_FOUND = -3005,
 
         /// <summary>
         /// 用戶不存在
@@ -218,25 +178,6 @@
         /// </summary>
         TYPE_DISABLE = -3010,
 
-        /// <summary>
-        /// 產品不足
-        /// </summary>
-        PRODUCT_NOT_ENOUGH = -3011,
-
-        /// <summary>
-        /// 此部門是系統管理員
-        /// </summary>
-        DEPT_IS_ADMIN = -3012,
-
-        /// <summary>
-        /// 出貨單不存在
-        /// </summary>
-        SHIPPING_ORDER_NOT_FOUND = -3013,
-
-        /// <summary>
-        /// 出貨單 已確認
-        /// </summary>
-        SHIPPING_ORDER_ISCHECKED = -3014,
         // file
 
         /// <summary>

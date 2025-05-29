@@ -85,8 +85,8 @@ namespace Gesprach
                 {
                     options.SwaggerEndpoint($"/swagger/{SwaggerConst.GesprachDocs}/swagger.json",
                         ".WebApi v1");
-                    options.SwaggerEndpoint($"/swagger/{SwaggerConst.WebPage}/swagger.json",
-                        ".WebApi v1_Web");
+                    options.SwaggerEndpoint($"/swagger/{SwaggerConst.APP}/swagger.json",
+                        ".WebApi v1_APP");
                 });
             }
 

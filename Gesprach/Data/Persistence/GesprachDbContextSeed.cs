@@ -142,14 +142,15 @@ namespace Gesprach.Data.Persistence
                     CountryCode = Common.Enums.CountryCode.Taiwan,
                     PhoneNumber = "0912345678",
                     IsEnabled = true,
+                    IsManuallyDisabled = false,
                     FailedLoginAttempts = 0,
-                    NickName ="Ryan測試User帳號",
+                    NickName ="測試User帳號",
                     Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local)
                 },
                 new()
                 {
                     Id = 2,
-                    Account = "admin2",
+                    Account = "user2",
                     Password = hasher.HashPassword(null, "qwe123"),
                     Avatar = "SampleAvatar.png",
                     FriendNumber = 3,
@@ -157,8 +158,9 @@ namespace Gesprach.Data.Persistence
                     CountryCode = Common.Enums.CountryCode.China,
                     PhoneNumber = "0987654321",
                     IsEnabled = true,
+                    IsManuallyDisabled = false,
                     FailedLoginAttempts = 0,
-                    NickName ="Ryan測試User帳號2",
+                    NickName ="測試User帳號2",
                     Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local)
                 },
             };

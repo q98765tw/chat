@@ -51,9 +51,20 @@ namespace Gesprach.Data.Entities
         public bool IsEnabled { get; set; }
 
         /// <summary>
+        /// 是否為後台手動凍結
+        /// </summary>
+        public bool IsManuallyDisabled { get; set; } = false;
+
+
+        /// <summary>
         /// 失敗登入次數
         /// </summary>
         public int FailedLoginAttempts { get; set; } = 0;
+
+        /// <summary>
+        /// 帳號鎖定結束時間
+        /// </summary>
+        public DateTime? LockoutEnd { get; set; } = null;
 
         /// <summary>
         /// 最後登入時間

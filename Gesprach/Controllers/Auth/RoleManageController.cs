@@ -1,5 +1,6 @@
 ﻿using Gesprach.Common;
 using Gesprach.Common.ViewModels;
+using Gesprach.Confrigurations;
 using Gesprach.Controllers.Base;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
@@ -13,6 +14,7 @@ namespace Gesprach.Controllers.Auth
 {
     [Tags("後台-帳號管理-角色管理")]
     [Route("api/role")]
+    [ApiExplorerSettings(GroupName = SwaggerConst.GesprachDocs)]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
     public class RoleManageController : WebController
