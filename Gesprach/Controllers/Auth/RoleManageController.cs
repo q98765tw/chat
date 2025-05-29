@@ -31,6 +31,8 @@ namespace Gesprach.Controllers.Auth
         /// 後台角色管理列表
         /// </summary>
         /// <param name="keyword">關鍵字</param>
+        /// <param name="createDateStartRange">查詢建立時間開始範圍</param>
+        /// <param name="createDateEndRange">查詢建立時間結束範圍</param>
         /// <param name="pageIndex">頁數</param>
         /// <param name="pageSize">筆數</param>
         /// <returns></returns>
@@ -38,11 +40,13 @@ namespace Gesprach.Controllers.Auth
         [HttpGet("get/all")]
         public async Task<ActionResult<ResponsePagingDataModel<RolePageItemResponse>>> GetPageList(
             [FromQuery][StringLength(10)] string? keyword,
+            [FromQuery] DateTime? createDateStartRange,
+            [FromQuery] DateTime? createDateEndRange,
             [FromQuery][Required][Range(1, 999999)] int? pageIndex,
             [FromQuery][Required][Range(1, 100)] int? pageSize
             )
         {
-            return await _roleService.GetPageList(keyword, pageIndex.Value, pageSize.Value);
+            return await _roleService.GetPageList(keyword, pageIndex.Value, pageSize.Value, createDateStartRange, createDateEndRange);
         }
 
         /// <summary>

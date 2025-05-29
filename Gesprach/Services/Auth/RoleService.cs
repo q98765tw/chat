@@ -21,7 +21,12 @@ namespace Gesprach.Services.Auth
             _logger = logger;
         }
 
-        public async Task<ResponsePagingDataModel<RolePageItemResponse>> GetPageList(string? keyword, int pageIndex, int pageSize)
+        public async Task<ResponsePagingDataModel<RolePageItemResponse>> GetPageList(
+            string? keyword,
+            int pageIndex,
+            int pageSize,
+            DateTime? createDateStartRange = null,
+            DateTime? createDateEndRange = null)
         {
             IQueryable<RolePageItemResponse> query = _dbContext.Roles
                 .Select(x => new RolePageItemResponse
@@ -35,6 +40,11 @@ namespace Gesprach.Services.Auth
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 query = query.Where(x => x.Name.Contains(keyword));
+            }
+
+            if (createDateStartRange != null && createDateEndRange != null)
+            {
+                query = query.Where(x => x.Create >= createDateStartRange && x.Create <= createDateEndRange);
             }
 
             int count = await query.CountAsync();
