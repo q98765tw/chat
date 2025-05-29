@@ -92,18 +92,11 @@ namespace Gesprach.Controllers.Auth
         /// </summary>
         /// <remarks>
         /// <para>權限代碼:</para>
-        /// <pre>- VIEW_PURCHASE     進貨管理 檢視</pre>
-        /// <pre>- EDIT_PURCHASE     進貨管理 操作</pre>
-        /// <pre>- VIEW_SALE         銷貨管理 檢視</pre>
-        /// <pre>- EDIT_SALE         銷貨管理 操作</pre>
-        /// <pre>- VIEW_FINANCE      財務管理 檢視</pre>
-        /// <pre>- EDIT_FINANCE      財務管理 操作</pre>
-        /// <pre>- VIEW_PERMISSION   權限管理 檢視</pre>
-        /// <pre>- EDIT_PERMISSION   權限管理 操作</pre>
-        /// <pre>- WRITEOFF_SALE     銷貨管理-核銷</pre>
-        /// <pre>- WRITEOFF_FINANCE  財務管理-核銷</pre>
-        /// <pre>- VIEW_SYSTEM       系統維護-檢視</pre>
-        /// <pre>- EDIT_SYSTEM       系統維護-操作</pre>
+        /// <pre>- VIEW_ACCOUNT      帳號管理-檢視內容</pre>
+        /// <pre>- EDIT_ACCOUNT      帳號管理-新增編輯</pre>
+        /// <pre>- THAW_CACCOUNT     帳號管理-凍結解凍</pre>
+        /// <pre>- VIEW_ROLE         角色管理-檢視內容</pre>
+        /// <pre>- EDIT_ROLE         角色管理-新增編輯</pre>
         /// </remarks>
         /// <param name="id">角色ID</param>
         /// <param name="name">角色名稱</param>
