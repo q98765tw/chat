@@ -1,4 +1,5 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -32,39 +33,38 @@ namespace Gesprach.Services.Utility
 
         public async Task<string> GenerateAdminToken(Admin admin)
         {
-            string databaseTime = (await _dbContext.Roles.Where(x => x.Id == admin.RoleId).Select(x => x.LastModified).FirstOrDefaultAsync())?.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture) ?? "";
+            string databaseTime = (await _dbContext.Roles
+                .Where(x => x.Id == admin.RoleId)
+                .Select(x => x.LastModified)
+                .FirstOrDefaultAsync())?.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture) ?? "";
 
             var claims = new List<Claim>
-            {
-                new Claim(AuthConstants.Claim.AdminId, admin.Id.ToString()),
-                new Claim(AuthConstants.Claim.RoleId, admin.RoleId.ToString()),
-                new Claim(AuthConstants.Claim.RoleModifiedTime, databaseTime),
-                new Claim(AuthConstants.Claim.AdminGuid, admin.AdminGuid.ToString()??"")
-            };
+        {
+            new Claim(AuthConstants.Claim.AdminId, admin.Id.ToString()),
+            new Claim(AuthConstants.Claim.RoleId, admin.RoleId.ToString()),
+            new Claim(AuthConstants.Claim.RoleModifiedTime, databaseTime),
+            new Claim(AuthConstants.Claim.AdminGuid, admin.AdminGuid?.ToString() ?? "")
+        };
 
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(claims),
-                Expires = DateTimeHelper.PrunedUtcNow().AddHours(6),
-                Issuer = _issuer,
-                Audience = _audience,
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(_key), SecurityAlgorithms.HmacSha256Signature)
-            };
-
-            SecurityToken token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
+            return GenerateToken(claims);
         }
 
-        public async Task<string> GenerateUserToken(User user, Guid guid)
+        public Task<string> GenerateUserToken(User user, Guid guid, UserPlatform platform)
         {
             var claims = new List<Claim>
-    {
-        new Claim(AuthConstants.Claim.UserId, user.Id.ToString()),
-        new Claim(AuthConstants.Claim.UserGuid, guid.ToString())
-    };
+            {
+                new Claim(AuthConstants.Claim.UserId, user.Id.ToString()),
+                new Claim(AuthConstants.Claim.UserGuid, guid.ToString()),
+                new Claim(AuthConstants.Claim.UserPlatform, platform.ToString().ToLower()) // "web" 或 "app"
+            };
 
+            return Task.FromResult(GenerateToken(claims));
+        }
+
+        private string GenerateToken(List<Claim> claims)
+        {
             var tokenHandler = new JwtSecurityTokenHandler();
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
@@ -73,13 +73,12 @@ namespace Gesprach.Services.Utility
                 Audience = _audience,
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(_key),
-                    SecurityAlgorithms.HmacSha256Signature
-                )
+                    SecurityAlgorithms.HmacSha256Signature)
             };
 
             SecurityToken token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
-
     }
+
 }

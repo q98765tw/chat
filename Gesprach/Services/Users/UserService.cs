@@ -1,4 +1,5 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
@@ -34,27 +35,21 @@ namespace Gesprach.Services.Users
             _logger = logger;
         }
 
-        public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password)
+        public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, UserPlatform platform)
         {
-            User user = await _dbContext.Users.FirstOrDefaultAsync(o => o.Account == account);
+            var user = await _dbContext.Users.FirstOrDefaultAsync(o => o.Account == account);
             if (user == null)
-            {
                 return new(ResponseCode.ACCOUNT_NOT_FOUND);
-            }
 
-            LoginResponse response = new LoginResponse();
-
+            var response = new LoginResponse();
             var now = DateTimeHelper.PrunedUtcNow();
 
-            // 檢查帳號是否在鎖定狀態
-            if (user.LockoutEnd.HasValue && user.LockoutEnd.Value > now)
-            {
-                response.LoginFailedAttempts = user.FailedLoginAttempts;
+            // 鎖定檢查
+            if (user.LockoutEnd.HasValue && user.LockoutEnd > now)
                 return new(response, ResponseCode.ACCOUNT_BANNED);
-            }
 
-            // 若鎖定時間已過，自動解除鎖定與啟用
-            if (user.LockoutEnd.HasValue && user.LockoutEnd.Value <= now)
+            // 自動解鎖
+            if (user.LockoutEnd.HasValue && user.LockoutEnd <= now)
             {
                 user.LockoutEnd = null;
                 user.FailedLoginAttempts = 0;
@@ -62,12 +57,10 @@ namespace Gesprach.Services.Users
                 await _dbContext.SaveChangesAsync();
             }
 
-            // 檢查密碼
+            // 密碼錯誤處理
             if (!VertifyPassword(user.Password, password))
             {
-                user.FailedLoginAttempts += 1;
-                response.LoginFailedAttempts = user.FailedLoginAttempts;
-
+                user.FailedLoginAttempts++;
                 if (user.FailedLoginAttempts >= 5)
                 {
                     user.LockoutEnd = now.AddMinutes(20);
@@ -78,17 +71,32 @@ namespace Gesprach.Services.Users
                 return new(response, ResponseCode.PASSWORD_ERROR);
             }
 
-            // 成功登入：重置錯誤與鎖定狀態
+            // 正確登入
             user.FailedLoginAttempts = 0;
             user.LockoutEnd = null;
             user.IsEnabled = true;
             user.LastLoginTime = now;
             user.LastLoginIP = _ipAddressHelper.GetIpAddress();
-            user.LoginGuid = Guid.NewGuid();
+
+            var loginGuid = Guid.NewGuid();
+
+            // 設定對應平台的 LoginGuid
+            switch (platform)
+            {
+                case UserPlatform.Web:
+                    user.WebLoginGuid = loginGuid;
+                    break;
+                case UserPlatform.App:
+                    user.AppLoginGuid = loginGuid;
+                    break;
+                default:
+                    return new(response, ResponseCode.INVALID_PLATFORM);
+            }
 
             await _dbContext.SaveChangesAsync();
-            response.Token = await _tokenService.GenerateUserToken(user, user.LoginGuid.Value);
 
+            // 傳 token 含 platform 和對應 GUID
+            response.Token = await _tokenService.GenerateUserToken(user, loginGuid, platform);
             return new(response);
         }
 

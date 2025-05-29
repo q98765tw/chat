@@ -78,6 +78,11 @@ namespace Gesprach.Data.Entities
         /// 備註
         /// </summary>
         public string? Note { get; set; }
-        public Guid? LoginGuid { get; set; }
+
+        // 登入識別碼（網頁端）
+        public Guid? WebLoginGuid { get; set; }
+
+        // 登入識別碼（App端）
+        public Guid? AppLoginGuid { get; set; }
     }
 }

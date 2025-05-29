@@ -1,4 +1,5 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Confrigurations;
 using Gesprach.Controllers.Base;
@@ -34,10 +35,25 @@ namespace Gesprach.Controllers.User
         [AllowAnonymous]
         public async Task<ActionResult<ResponseDataModel<LoginResponse>>> Login(
             [FromForm][Required][RegularExpression(Regexp.AdminAccountPattern)] string account,
-            [FromForm][Required][RegularExpression(Regexp.PasswordPattern)] string password
-            )
+            [FromForm][Required][RegularExpression(Regexp.PasswordPattern)] string password,
+            [FromForm][Required] UserPlatform platform)
         {
-            return await _userService.Login(account, password);
+            return await _userService.Login(account, password, platform);
         }
+
+        [Authorize] // 這樣會驗證 JWT 是否有效
+        [HttpGet("test-auth")]
+        public ActionResult<string> TestUserAuth()
+        {
+            // 這裡可額外驗證是否為 User 身份
+            var userId = User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.UserId)?.Value;
+            if (userId == null)
+            {
+                return Unauthorized("不是 User 身份，拒絕存取");
+            }
+
+            return $"驗證成功，歡迎使用者 {userId}！";
+        }
+
     }
 }

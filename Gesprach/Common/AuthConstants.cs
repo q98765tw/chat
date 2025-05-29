@@ -38,6 +38,11 @@
             /// 用戶 登入GUID
             /// </summary>
             public const string UserGuid = "UserGuid";
+
+            /// <summary>
+            /// "web" or "app"
+            /// </summary>
+            public const string UserPlatform = "UserPlatform";
             /// <summary>
             /// 角色修改時間
             /// </summary>

@@ -142,6 +142,11 @@
         //User Login Guid
 
         /// <summary>
+        /// 無效的登入平台
+        /// </summary>
+        INVALID_PLATFORM = -2001,
+
+        /// <summary>
         /// Login Guid不存在
         /// </summary>
         GUID_NOT_FOUND = -2004,

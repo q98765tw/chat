@@ -1,4 +1,5 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
@@ -96,7 +97,6 @@ namespace Gesprach.Middlewares
             // 否則判斷是否為一般使用者登入流程
             else if (int.TryParse(userClaimValue, out int userId))
             {
-                // 一次性取得使用者資料
                 var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
                 if (user == null)
                 {
@@ -104,39 +104,53 @@ namespace Gesprach.Middlewares
                     return;
                 }
 
-                // 檢查使用者帳號是否被凍結
+                // ✅ 檢查是否被凍結（永久封禁）
                 if (!user.IsEnabled)
                 {
                     if (user.FailedLoginAttempts >= 5)
-                    {
                         await HandleStateAsync(context, ResponseCode.ACCOUNT_BANNED, 5);
-                    }
                     else
-                    {
                         await HandleStateAsync(context, ResponseCode.ACCOUNT_BANNED);
-                    }
                     return;
                 }
 
-                // ✅ 檢查使用者 LoginGuid 是否一致
-                var GuidClaimValue = context.User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.UserGuid)?.Value;
-                if (!Guid.TryParse(GuidClaimValue, out Guid loginGuid))
+                // ✅ 嘗試從 Claim 取得平台類型
+                var platformClaimValue = context.User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.UserPlatform)?.Value;
+
+                if (!Enum.TryParse<UserPlatform>(platformClaimValue, true, out var platform))
+                {
+                    await HandleStateAsync(context, ResponseCode.INVALID_PLATFORM);
+                    return;
+                }
+
+                var guidClaimValue = context.User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.UserGuid)?.Value;
+                if (!Guid.TryParse(guidClaimValue, out Guid loginGuid))
                 {
                     await HandleStateAsync(context, ResponseCode.GUID_NOT_FOUND);
                     return;
                 }
 
-                if (user.LoginGuid != loginGuid)
+                // ✅ 根據平台檢查 GUID 是否正確
+                bool isValidGuid = platform switch
+                {
+                    UserPlatform.Web => user.WebLoginGuid == loginGuid,
+                    UserPlatform.App => user.AppLoginGuid == loginGuid,
+                    _ => false
+                };
+
+                if (!isValidGuid)
                 {
                     await HandleStateAsync(context, ResponseCode.GUID_NOT_MATCH);
                     return;
                 }
             }
+            // 若既沒有有效的 AdminId 也沒有 UserId，算admin的
             else
             {
                 await HandleStateAsync(context, ResponseCode.ADMIN_NOT_FOUND);
                 return;
             }
+
 
             //// 檢查 Customer 狀態 (若有提供 CustomerId)
             //var customerClaimValue = context.User.Claims.FirstOrDefault(c => c.Type == AuthConstants.Claim.CustomerId)?.Value;

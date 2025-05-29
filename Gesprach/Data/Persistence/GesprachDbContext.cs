@@ -193,7 +193,9 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.Note)
                     .HasMaxLength(200);
 
-                entity.Property(e => e.LoginGuid);
+                entity.Property(e => e.WebLoginGuid);
+
+                entity.Property(e => e.AppLoginGuid);
 
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
