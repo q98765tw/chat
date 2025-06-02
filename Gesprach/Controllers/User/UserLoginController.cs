@@ -5,7 +5,9 @@ using Gesprach.Confrigurations;
 using Gesprach.Controllers.Base;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
+using Gesprach.Dtos.Reponse.User;
 using Gesprach.Dtos.Request.User;
+using Gesprach.Services.Auth;
 using Gesprach.Services.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -73,6 +75,17 @@ namespace Gesprach.Controllers.User
         public async Task<ActionResult<ResponseModel>> Register([FromBody] UserRegisterRequest request)
         {
             return await _userService.Register(request);
+        }
+
+        /// <summary>
+        /// 取得個人資料
+        /// </summary>
+        /// <returns></returns>
+        [Authorize]
+        [HttpGet("info")]
+        public async Task<ActionResult<ResponseDataModel<UserInformationResponse>>> GetInformation()
+        {
+            return await _userService.GetInformation(GetUserId().Value, HttpContext);
         }
     }
 }

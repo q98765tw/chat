@@ -55,7 +55,6 @@ namespace Gesprach.Data.Entities
         /// </summary>
         public bool IsManuallyDisabled { get; set; } = false;
 
-
         /// <summary>
         /// 失敗登入次數
         /// </summary>

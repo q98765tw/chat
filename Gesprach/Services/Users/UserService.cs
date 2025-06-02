@@ -4,6 +4,7 @@ using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
+using Gesprach.Dtos.Reponse.User;
 using Gesprach.Dtos.Request.User;
 using Gesprach.Services.Auth;
 using Gesprach.Services.Utility;
@@ -154,5 +155,33 @@ namespace Gesprach.Services.Users
             return _passwordHasher.HashPassword(null, password);
         }
 
+        /// <summary>
+        /// 取得個人資料
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="httpContext"></param>
+        /// <returns></returns>
+        public async Task<ResponseDataModel<UserInformationResponse>> GetInformation(int userId, HttpContext httpContext)
+        {
+            User user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            UserInformationResponse response = new()
+            {
+                Account = user.Account,
+                NickName = user.NickName,
+                Avatar = FoldName + user.Avatar,
+                FriendNumber = user.FriendNumber,
+                Gender = user.Gender,
+                CountryCode = user.CountryCode,
+                PhoneNumber = user.PhoneNumber,
+                IsEnabled = user.IsEnabled
+            };
+
+            return new(response);
+        }
     }
 }
