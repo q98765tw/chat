@@ -101,5 +101,17 @@ namespace Gesprach.Controllers.User
         {
             return await _userService.ChangeImageUrl(imageUrl, GetUserId().Value);
         }
+
+        /// <summary>
+        /// 更改暱稱
+        /// </summary>
+        /// <param name="nickname">新暱稱</param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("changenickname")]
+        public async Task<ResponseModel> ChangeNickName([FromForm][Required][RegularExpression(Regexp.NickNamePattern)] string? nickname)
+        {
+            return await _userService.ChangeNickName(nickname, GetUserId().Value);
+        }
     }
 }

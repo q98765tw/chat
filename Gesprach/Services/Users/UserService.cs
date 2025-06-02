@@ -209,5 +209,20 @@ namespace Gesprach.Services.Users
 
             return new ResponseModel(ResponseCode.SUCCESS);
         }
+
+        public async Task<ResponseModel> ChangeNickName(string? nickname, int? userId)
+        {
+            var user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            user.NickName = nickname;
+            user.SetLastModified();
+            await _dbContext.SaveChangesAsync();
+
+            return new ResponseModel(ResponseCode.SUCCESS);
+        }
     }
 }
