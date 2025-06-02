@@ -183,5 +183,31 @@ namespace Gesprach.Services.Users
 
             return new(response);
         }
+
+        /// <summary>
+        /// 換頭貼
+        /// </summary>
+        /// <param name="imageUrl"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel> ChangeImageUrl(string? imageUrl, int? userId)
+        {
+            var user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            //刪除舊頭貼
+            if (user.Avatar != imageUrl && imageUrl != preventImage && user.Avatar != null)
+            {
+                _fileService.DeleteAdminFile(user.Avatar);
+            }
+            user.Avatar = imageUrl;
+            user.SetLastModified();
+            await _dbContext.SaveChangesAsync();
+
+            return new ResponseModel(ResponseCode.SUCCESS);
+        }
     }
 }

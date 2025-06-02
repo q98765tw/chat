@@ -16,7 +16,7 @@ using System.Net.Mime;
 
 namespace Gesprach.Controllers.User
 {
-    [Tags("APP-登入")]
+    [Tags("APP-登入/註冊/個人")]
     [Route("api/user")]
     [ApiExplorerSettings(GroupName = SwaggerConst.APP)]
     [Produces(MediaTypeNames.Application.Json)]
@@ -86,6 +86,20 @@ namespace Gesprach.Controllers.User
         public async Task<ActionResult<ResponseDataModel<UserInformationResponse>>> GetInformation()
         {
             return await _userService.GetInformation(GetUserId().Value, HttpContext);
+        }
+
+        /// <summary>
+        /// 修改頭貼
+        /// </summary>
+        /// <param name="imageUrl">頭貼url</param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("changeimageurl")]
+        public async Task<ActionResult<ResponseModel>> ChangeImageUrl(
+            [FromForm][Required] string? imageUrl
+            )
+        {
+            return await _userService.ChangeImageUrl(imageUrl, GetUserId().Value);
         }
     }
 }
