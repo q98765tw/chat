@@ -176,7 +176,8 @@ namespace Gesprach.Data.Persistence
                     .IsRequired();
 
                 entity.Property(e => e.NickName)
-                    .HasMaxLength(50);
+                    .HasMaxLength(50)
+                    .IsRequired();
 
                 entity.Property(e => e.PhoneNumber)
                     .HasMaxLength(20);

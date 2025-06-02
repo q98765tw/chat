@@ -50,7 +50,11 @@ namespace Gesprach.Dtos.Request.User
         /// <summary>
         /// 電話號碼
         /// </summary>
-        [Phone]
         public string? PhoneNumber { get; set; }
+
+        /// <summary>
+        /// 備註
+        /// </summary>
+        public string? Note { get; set; } = null;
     }
 }

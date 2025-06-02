@@ -115,7 +115,7 @@ namespace Gesprach.Services.Users
             return result == PasswordVerificationResult.Success;
         }
 
-        public async Task<ActionResult<ResponseModel>> Register([FromBody] UserRegisterRequest request)
+        public async Task<ActionResult<ResponseModel>> Register(UserRegisterRequest request)
         {
             if (await _dbContext.Users.AnyAsync(u => u.Account == request.Account))
                 return new ResponseModel(ResponseCode.ACCOUNT_EXIST);
@@ -159,9 +159,8 @@ namespace Gesprach.Services.Users
         /// 取得個人資料
         /// </summary>
         /// <param name="userId"></param>
-        /// <param name="httpContext"></param>
         /// <returns></returns>
-        public async Task<ResponseDataModel<UserInformationResponse>> GetInformation(int userId, HttpContext httpContext)
+        public async Task<ResponseDataModel<UserInformationResponse>> GetInformation(int userId)
         {
             User user = await _dbContext.Users.FindAsync(userId);
             if (user == null)

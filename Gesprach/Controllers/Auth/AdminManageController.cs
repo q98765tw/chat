@@ -50,7 +50,7 @@ namespace Gesprach.Controllers.Auth
             [FromQuery] DateTime? createDateEndRange
             )
         {
-            return await _adminService.GetPageList(keyword, isEnabled, createDateStartRange, createDateEndRange, GetAdminId().Value);
+            return await _adminService.GetPageList(keyword, isEnabled, createDateStartRange, createDateEndRange);
         }
 
         /// <summary>

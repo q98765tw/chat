@@ -255,7 +255,7 @@ namespace Gesprach.Services.Auth
             return new ResponseModel(ResponseCode.SUCCESS);
         }
 
-        public async Task<ResponseDataModel<List<AdminPageItemResponse>>> GetPageList(string? keyword, bool? isEnabled, DateTime? createDateStartRange, DateTime? createDateEndRange, int? AdminId)
+        public async Task<ResponseDataModel<List<AdminPageItemResponse>>> GetPageList(string? keyword, bool? isEnabled, DateTime? createDateStartRange, DateTime? createDateEndRange)
         {
             IQueryable<AdminPageItemResponse> query = _dbContext.Admins
                 .Select(a => new AdminPageItemResponse

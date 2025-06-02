@@ -23,7 +23,7 @@ namespace Gesprach.Data.Entities
         /// <summary>
         /// 暱稱
         /// </summary>
-        public string? NickName { get; set; }
+        public string NickName { get; set; }
 
         /// <summary>
         /// 好友數量

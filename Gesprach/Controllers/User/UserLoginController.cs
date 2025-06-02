@@ -85,7 +85,7 @@ namespace Gesprach.Controllers.User
         [HttpGet("info")]
         public async Task<ActionResult<ResponseDataModel<UserInformationResponse>>> GetInformation()
         {
-            return await _userService.GetInformation(GetUserId().Value, HttpContext);
+            return await _userService.GetInformation(GetUserId().Value);
         }
 
         /// <summary>

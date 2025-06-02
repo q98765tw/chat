@@ -40,6 +40,11 @@ namespace Gesprach.Dtos.Reponse.User
         public string? PhoneNumber { get; set; }
 
         /// <summary>
+        /// 備註
+        /// </summary>
+        public string? Note { get; set; }
+
+        /// <summary>
         /// 啟用/停用
         /// </summary>
         public bool IsEnabled { get; set; }
