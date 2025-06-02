@@ -5,6 +5,7 @@ using Gesprach.Confrigurations;
 using Gesprach.Controllers.Base;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
+using Gesprach.Dtos.Request.User;
 using Gesprach.Services.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,6 +32,13 @@ namespace Gesprach.Controllers.User
             _userService = userService;
         }
 
+        /// <summary>
+        /// 登入
+        /// </summary>
+        /// <param name="account">帳號</param>
+        /// <param name="password">密碼</param>
+        /// <param name="platform">確認密碼</param>
+        /// <returns></returns>
         [HttpPost("login")]
         [AllowAnonymous]
         public async Task<ActionResult<ResponseDataModel<LoginResponse>>> Login(
@@ -41,7 +49,7 @@ namespace Gesprach.Controllers.User
             return await _userService.Login(account, password, platform);
         }
 
-        [Authorize] // 這樣會驗證 JWT 是否有效
+        [Authorize]
         [HttpGet("test-auth")]
         public ActionResult<string> TestUserAuth()
         {
@@ -55,5 +63,16 @@ namespace Gesprach.Controllers.User
             return $"驗證成功，歡迎使用者 {userId}！";
         }
 
+        /// <summary>
+        /// 註冊
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("register")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ResponseModel>> Register([FromBody] UserRegisterRequest request)
+        {
+            return await _userService.Register(request);
+        }
     }
 }

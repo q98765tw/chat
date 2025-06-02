@@ -45,6 +45,16 @@ namespace Gesprach.Common
 
         // lang=regex
         /// <summary>
+        /// 暱稱
+        /// <para>最少1位數最高16位數,僅限輸入中文、半形英數字或半形符號</para>
+        /// </summary>
+        public const string NickNamePattern = @"^[\u4e00-\u9fffa-zA-Z0-9!“”""#$%&'()*+,./:;<=>?@\\^_`{|}~-]{1,16}$";
+
+        [GeneratedRegex(NickNamePattern)]
+        public static partial Regex NickName();
+
+        // lang=regex
+        /// <summary>
         /// 角色名稱
         /// <para>最少1位數最高10位數,僅限輸入中文、半形英數字</para>
         /// </summary>

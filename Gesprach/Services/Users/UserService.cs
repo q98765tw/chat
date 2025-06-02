@@ -4,10 +4,14 @@ using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
+using Gesprach.Dtos.Request.User;
 using Gesprach.Services.Auth;
 using Gesprach.Services.Utility;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Gesprach.Services.Users
 {
@@ -34,6 +38,10 @@ namespace Gesprach.Services.Users
             _fileFormatCheckHelper = fileFormatCheckHelper;
             _logger = logger;
         }
+
+        //預設頭貼圖片
+        string preventImage = "SampleAvatar.png";
+        string FoldName = "uploads/";
 
         public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, UserPlatform platform)
         {
@@ -105,5 +113,46 @@ namespace Gesprach.Services.Users
             var result = _passwordHasher.VerifyHashedPassword(null, hashedPassword, providedPassword);
             return result == PasswordVerificationResult.Success;
         }
+
+        public async Task<ActionResult<ResponseModel>> Register([FromBody] UserRegisterRequest request)
+        {
+            if (await _dbContext.Users.AnyAsync(u => u.Account == request.Account))
+                return new ResponseModel(ResponseCode.ACCOUNT_EXIST);
+
+            var user = new User
+            {
+                Avatar = preventImage,
+                NickName = request.NickName,
+                Account = request.Account,
+                Password = HashPassword(request.Password),
+                Gender = request.Gender,
+                CountryCode = request.CountryCode,
+                PhoneNumber = request.PhoneNumber,
+                IsEnabled = true,
+                IsManuallyDisabled = false,
+                FailedLoginAttempts = 0,
+                LockoutEnd = null,
+                LastLoginTime = null,
+                FriendNumber = 0,
+                WebLoginGuid = null,
+                AppLoginGuid = null
+            };
+
+            _dbContext.Users.Add(user);
+            await _dbContext.SaveChangesAsync();
+
+            return new ResponseModel(ResponseCode.SUCCESS);
+        }
+
+        /// <summary>
+        /// PKBDF2 密碼雜湊加密
+        /// </summary>
+        /// <param name="password">原始密碼</param>
+        /// <returns></returns>
+        private static string HashPassword(string password)
+        {
+            return _passwordHasher.HashPassword(null, password);
+        }
+
     }
 }
