@@ -5,7 +5,7 @@ VisualStudioVersion = 17.14.36109.1
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gesprach", "Gesprach\Gesprach.csproj", "{AA62F2BE-C65B-4CCF-B529-D1A0737C6230}"
 EndProject
-Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose.gesprach.final", "docker-compose.gesprach.final.dcproj", "{CE750836-0784-4A0F-B6C8-C29AB8DD8DBE}"
+Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{CE750836-0784-4A0F-B6C8-C29AB8DD8DBE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

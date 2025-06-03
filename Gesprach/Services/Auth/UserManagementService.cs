@@ -167,6 +167,9 @@ namespace Gesprach.Services.Auth
 
             user.NickName = request.NickName;
             user.SetLastModified();
+            user.Gender = request.Gender;
+            user.CountryCode = request.CountryCode;
+            user.PhoneNumber = request.PhoneNumber;
             user.Note = request.Note;
             await _dbContext.SaveChangesAsync();
 

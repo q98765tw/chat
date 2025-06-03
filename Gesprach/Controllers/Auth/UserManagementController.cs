@@ -4,6 +4,9 @@ using Gesprach.Confrigurations;
 using Gesprach.Controllers.Base;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
+using Gesprach.Dtos.Reponse.User;
+using Gesprach.Dtos.Request.Auth;
+using Gesprach.Dtos.Request.User;
 using Gesprach.Services.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -50,6 +53,42 @@ namespace Gesprach.Controllers.Auth
             )
         {
             return await _userManagementService.GetPageList(keyword, isEnabled, createDateStartRange, createDateEndRange);
+        }
+
+        /// <summary>
+        /// 取得單一用戶資料
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpGet("get")]
+        public async Task<ResponseDataModel<UserInformationResponse>> GetInformation(int userId)
+        {
+            return await _userManagementService.GetInformation(userId);
+        }
+
+        /// <summary>
+        /// 新增用戶
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("add")]
+        public async Task<ActionResult<ResponseModel>> Add(UserRegisterRequest request)
+        {
+            return await _userManagementService.Add(request);
+        }
+
+        /// <summary>
+        /// 編輯用戶
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("update")]
+        public async Task<ResponseModel> Update(UpdateUserRequest request)
+        {
+            return await _userManagementService.Update(request);
         }
     }
 }
