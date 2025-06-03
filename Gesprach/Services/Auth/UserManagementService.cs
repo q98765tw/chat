@@ -176,6 +176,19 @@ namespace Gesprach.Services.Auth
             return new(ResponseCode.SUCCESS);
         }
 
+        public async Task<ResponseModel> Freeze(int userId)
+        {
+            User user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            
+            user.IsEnabled = !user.IsEnabled;
+            await _dbContext.SaveChangesAsync();
+            return new(ResponseCode.SUCCESS);
+        }
+
         /// <summary>
         /// PKBDF2 密碼雜湊加密
         /// </summary>

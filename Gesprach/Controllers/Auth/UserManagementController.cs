@@ -90,5 +90,17 @@ namespace Gesprach.Controllers.Auth
         {
             return await _userManagementService.Update(request);
         }
+
+        /// <summary>
+        /// 凍結/解凍用戶
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("freeze")]
+        public async Task<ResponseModel> Freeze(int userId)
+        {
+            return await _userManagementService.Freeze(userId);
+        }
     }
 }
