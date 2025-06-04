@@ -2,8 +2,12 @@ bin/
 obj/
 .vs/
 Dockerfile.*
+**/bin/
+**/obj/
+**/C:/
 *.user
 *.suo
+.vscode/
 *.git
 .gitignore
 *.md

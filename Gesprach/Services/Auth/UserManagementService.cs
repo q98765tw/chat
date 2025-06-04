@@ -185,6 +185,7 @@ namespace Gesprach.Services.Auth
             }
             
             user.IsEnabled = !user.IsEnabled;
+            user.IsManuallyDisabled = !user.IsManuallyDisabled;
             await _dbContext.SaveChangesAsync();
             return new(ResponseCode.SUCCESS);
         }

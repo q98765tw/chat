@@ -53,6 +53,10 @@ namespace Gesprach.Services.Users
             var response = new LoginResponse();
             var now = DateTimeHelper.PrunedUtcNow();
 
+            // 是否為後台手動凍結
+            if (user.IsManuallyDisabled)
+                return new(response, ResponseCode.ACCOUNT_BANNED);
+
             // 鎖定檢查
             if (user.LockoutEnd.HasValue && user.LockoutEnd > now)
                 return new(response, ResponseCode.ACCOUNT_BANNED);
@@ -70,6 +74,7 @@ namespace Gesprach.Services.Users
             if (!VertifyPassword(user.Password, password))
             {
                 user.FailedLoginAttempts++;
+                response.LoginFailedAttempts = user.FailedLoginAttempts;
                 if (user.FailedLoginAttempts >= 5)
                 {
                     user.LockoutEnd = now.AddMinutes(20);
