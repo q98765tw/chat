@@ -34,17 +34,20 @@ namespace Gesprach.Controllers.Auth
         /// </summary>
         /// <param name="account">帳號</param>
         /// <param name="password">密碼</param>
+        /// <param name="otpAuthCode">Google 驗證器驗證碼</param>
+        /// <param name="loginAddress">登入地址</param>
         /// <returns></returns>
         [AllowAnonymous]
         [HttpPost("login")]
         public async Task<ActionResult<ResponseDataModel<LoginResponse>>> Login(
             [FromForm][Required][RegularExpression(Regexp.AdminAccountPattern)] string account,
             [FromForm][Required][RegularExpression(Regexp.PasswordPattern)] string password,
-            [FromForm][RegularExpression(Regexp.GoogleAuthPattern)] string? otpAuthCode
+            [FromForm][RegularExpression(Regexp.GoogleAuthPattern)] string? otpAuthCode,
+            [FromForm] string? loginAddress = null
             )
         {
             var httpContext = HttpContext;
-            return await _adminService.Login(account, password, httpContext, otpAuthCode);
+            return await _adminService.Login(account, password, httpContext, otpAuthCode, loginAddress);
         }
 
         /// <summary>

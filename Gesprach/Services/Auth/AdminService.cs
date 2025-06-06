@@ -33,7 +33,7 @@ namespace Gesprach.Services.Auth
         //預設頭貼圖片
         string preventImage = "SampleAvatar.png";
         string FoldName = "uploads/";
-        public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, HttpContext httpContext, string? otpAuthCode = null)
+        public async Task<ResponseDataModel<LoginResponse>> Login(string account, string password, HttpContext httpContext, string? otpAuthCode = null, string? loginAddress = null)
         {
             Admin admin = await _dbContext.Admins.FirstOrDefaultAsync(x => x.Account == account);
             if (admin == null)
@@ -86,6 +86,7 @@ namespace Gesprach.Services.Auth
 
             string ip = httpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString();
             admin.LastLoginIp = ip;
+            admin.LastLoginAddress = loginAddress;
             admin.FailedLoginAttempts = 0;
             admin.SetLastModified();
             admin.LastLoggingTime = admin.LastModified;
@@ -126,10 +127,7 @@ namespace Gesprach.Services.Auth
 
             Role role = await _dbContext.Roles.FirstOrDefaultAsync(x => x.Id == admin.RoleId);
 
-            string ip = httpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "Unknown";
-
-            // 呼叫第三方 API 查 IP 地理位置（例：ip-api、ipinfo、ipdata）
-            string location = await GetLocationByIpAsync(ip); 
+            string ip = httpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "Unknown"; 
 
             InformationResponse response = new()
             {
@@ -143,36 +141,10 @@ namespace Gesprach.Services.Auth
                     .Select(x => x.Permission.Name)
                     .ToListAsync(),
                 IpAddress = ip,
-                Location = location
+                Location = admin.LastLoginAddress
             };
 
             return new(response);
-        }
-
-        /// <summary>
-        /// 查詢地址
-        /// </summary>
-        /// <param name="ip"></param>
-        /// <returns></returns>
-        private async Task<string> GetLocationByIpAsync(string ip)
-        {
-            try
-            {
-                using var http = new HttpClient();
-                var url = $"http://ip-api.com/json/{ip}?fields=status,country,regionName,city";
-                var res = await http.GetFromJsonAsync<IpLocationResponse>(url);
-
-                if (res?.Status == "success")
-                {
-                    return $"{res.City}, {res.RegionName}, {res.Country}";
-                }
-
-                return "未知地點";
-            }
-            catch
-            {
-                return "未知地點";
-            }
         }
 
         private class IpLocationResponse

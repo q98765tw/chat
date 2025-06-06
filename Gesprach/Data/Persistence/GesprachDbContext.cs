@@ -76,6 +76,9 @@ namespace Gesprach.Data.Persistence
                         e => e,
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
 
+                entity.Property(e => e.LastLoginAddress)
+                    .HasMaxLength(50);
+
                 entity.Property(e => e.Remark)
                     .HasMaxLength(50);
 

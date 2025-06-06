@@ -54,6 +54,11 @@ namespace Gesprach.Data.Entities
         public DateTime? LastLoggingTime { get; set; }
 
         /// <summary>
+        /// 地址
+        /// </summary>
+        public string? LastLoginAddress { get; set; }
+
+        /// <summary>
         /// 備註
         /// </summary>
         public string? Remark { get; set; }
