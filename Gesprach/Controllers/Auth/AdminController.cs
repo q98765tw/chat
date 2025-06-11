@@ -97,13 +97,20 @@ namespace Gesprach.Controllers.Auth
         /// 產生 QR Code (SVG Base64) 並儲存密鑰
         /// </summary>
         [HttpPost("create")]
-        public async Task<ActionResult<ResponseDataModel<string>>> Create()
+        public async Task<ActionResult<ResponseDataModel<GoogleAuthSetupResponse>>> Create()
         {
             var adminId = GetAdminId();
             if (adminId == null) return Unauthorized();
 
-            var qrCodeSvg = await _adminService.GenerateGoogleSecretAsync(adminId.Value);
-            return new ResponseDataModel<string>(qrCodeSvg);
+            var (qrCodeSvg, secret) = await _adminService.GenerateGoogleSecretAsync(adminId.Value);
+
+            var result = new GoogleAuthSetupResponse
+            {
+                QrCodeSvgBase64 = qrCodeSvg,
+                SecretKey = secret
+            };
+
+            return new ResponseDataModel<GoogleAuthSetupResponse>(result);
         }
 
         /// <summary>

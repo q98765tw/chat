@@ -415,7 +415,7 @@ namespace Gesprach.Services.Auth
             return _passwordHasher.HashPassword(null, password);
         }
 
-        public async Task<string> GenerateGoogleSecretAsync(int adminId)
+        public async Task<(string qrCodeSvg, string secret)> GenerateGoogleSecretAsync(int adminId)
         {
             var admin = await _dbContext.Admins.FirstOrDefaultAsync(a => a.Id == adminId)
                 ?? throw new UnauthorizedAccessException("找不到管理員");
@@ -426,8 +426,10 @@ namespace Gesprach.Services.Auth
 
             await _dbContext.SaveChangesAsync();
 
-            string issuer = "Gesprach"; // 自訂你的系統名稱
-            return GoogleOtpHelper.GenerateQrCodeSvgBase64(secret, admin.Account, issuer);
+            string issuer = "Gesprach";
+            string qrCodeSvg = GoogleOtpHelper.GenerateQrCodeSvgBase64(secret, admin.Account, issuer);
+
+            return (qrCodeSvg, secret);
         }
 
         public async Task<bool> BindGoogleAuthAsync(int adminId, string code)
