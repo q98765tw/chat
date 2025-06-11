@@ -33,7 +33,12 @@
         public string IpAddress { get; set; }
 
         /// <summary>
-        /// IP 對應地址（城市、國家）
+        /// 是否綁定google驗證器
+        /// </summary>
+        public bool IsGoogleAuthEnabled { get; set; }
+
+        /// <summary>
+        /// 地址（城市、國家）
         /// </summary>
         public string? Location { get; set; }
     }

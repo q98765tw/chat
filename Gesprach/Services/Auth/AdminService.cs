@@ -141,6 +141,7 @@ namespace Gesprach.Services.Auth
                     .Select(x => x.Permission.Name)
                     .ToListAsync(),
                 IpAddress = ip,
+                IsGoogleAuthEnabled = admin.IsGoogleAuthEnabled,
                 Location = admin.LastLoginAddress
             };
 
