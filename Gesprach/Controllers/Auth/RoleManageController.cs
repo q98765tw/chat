@@ -58,7 +58,7 @@ namespace Gesprach.Controllers.Auth
         /// <para>權限代碼:</para>
         /// <pre>- VIEW_ACCOUNT      帳號管理-檢視內容</pre>
         /// <pre>- EDIT_ACCOUNT      帳號管理-新增編輯</pre>
-        /// <pre>- THAW_CACCOUNT     帳號管理-凍結解凍</pre>
+        /// <pre>- THAW_ACCOUNT     帳號管理-凍結解凍</pre>
         /// <pre>- VIEW_ROLE         角色管理-檢視內容</pre>
         /// <pre>- EDIT_ROLE         角色管理-新增編輯</pre>
         /// </remarks>
@@ -96,7 +96,7 @@ namespace Gesprach.Controllers.Auth
         /// <para>權限代碼:</para>
         /// <pre>- VIEW_ACCOUNT      帳號管理-檢視內容</pre>
         /// <pre>- EDIT_ACCOUNT      帳號管理-新增編輯</pre>
-        /// <pre>- THAW_CACCOUNT     帳號管理-凍結解凍</pre>
+        /// <pre>- THAW_ACCOUNT     帳號管理-凍結解凍</pre>
         /// <pre>- VIEW_ROLE         角色管理-檢視內容</pre>
         /// <pre>- EDIT_ROLE         角色管理-新增編輯</pre>
         /// </remarks>

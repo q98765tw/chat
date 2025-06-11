@@ -41,7 +41,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="createDateStartRange">查詢建立時間開始範圍</param>
         /// <param name="createDateEndRange">查詢建立時間結束範圍</param>
         /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.ViewAccount)]
+        [Authorize(Policy = AuthConstants.Permission.ViewAdminAccount)]
         [HttpGet("get/all")]
         public async Task<ActionResult<ResponseDataModel<List<AdminPageItemResponse>>>> GetPageList(
             [FromQuery][StringLength(20)] string? keyword,
@@ -65,7 +65,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="isEnabled">狀態 啟用/停用</param>
         /// <param name="remark">備註</param>
         /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.EditAccount)]
+        [Authorize(Policy = AuthConstants.Permission.EditAdminAccount)]
         [HttpPost("add")]
         public async Task<ActionResult<ResponseModel>> Add(
             [FromForm] string? imageUrl,
@@ -87,7 +87,7 @@ namespace Gesprach.Controllers.Auth
         /// </summary>
         /// <param name="id">Admin ID</param>
         /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.ViewAccount)]
+        [Authorize(Policy = AuthConstants.Permission.ViewAdminAccount)]
         [HttpGet("get")]
         public async Task<ActionResult<ResponseDataModel<AdminDetailResponse>>> Get(
             [FromQuery][Required][Range(1, int.MaxValue)] int id
@@ -108,7 +108,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="isEnabled">狀態 啟用/停用</param>
         /// <param name="remark">備註</param>
         /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.EditAccount)]
+        [Authorize(Policy = AuthConstants.Permission.EditAdminAccount)]
         [HttpPost("update")]
         public async Task<ActionResult<ResponseModel>> Update(
             [FromForm] string? imageUrl,
@@ -130,7 +130,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="id">Admin ID</param>
         /// <param name="isEnabled">解凍/凍結</param>
         /// <returns></returns>
-        [Authorize(Policy = AuthConstants.Permission.ThawAccount)]
+        [Authorize(Policy = AuthConstants.Permission.ThawAdminAccount)]
         [HttpPost("toggle")]
         public async Task<ActionResult<ResponseModel>> Toggle(
             [FromForm][Required][Range(1, int.MaxValue)] int id,

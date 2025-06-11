@@ -44,6 +44,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="createDateEndRange">查詢建立時間結束範圍</param>
         /// <returns></returns>
         [Authorize]
+        [Authorize(Policy = AuthConstants.Permission.ViewUserAccount)]
         [HttpGet("get/all")]
         public async Task<ActionResult<ResponseDataModel<List<UserPageItemResponse>>>> GetPageList(
             [FromQuery][StringLength(20)] string? keyword,
@@ -61,6 +62,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="userId"></param>
         /// <returns></returns>
         [Authorize]
+        [Authorize(Policy = AuthConstants.Permission.ViewUserAccount)]
         [HttpGet("get")]
         public async Task<ResponseDataModel<UserInformationResponse>> GetInformation(int userId)
         {
@@ -73,6 +75,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="request"></param>
         /// <returns></returns>
         [Authorize]
+        [Authorize(Policy = AuthConstants.Permission.EditUserAccount)]
         [HttpPost("add")]
         public async Task<ActionResult<ResponseModel>> Add(UserRegisterRequest request)
         {
@@ -85,6 +88,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="request"></param>
         /// <returns></returns>
         [Authorize]
+        [Authorize(Policy = AuthConstants.Permission.EditUserAccount)]
         [HttpPost("update")]
         public async Task<ResponseModel> Update(UpdateUserRequest request)
         {
@@ -97,6 +101,7 @@ namespace Gesprach.Controllers.Auth
         /// <param name="userId"></param>
         /// <returns></returns>
         [Authorize]
+        [Authorize(Policy = AuthConstants.Permission.ThawUserAccount)]
         [HttpPost("freeze")]
         public async Task<ResponseModel> Freeze(int userId)
         {

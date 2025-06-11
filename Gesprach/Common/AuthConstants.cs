@@ -65,19 +65,34 @@
         public static class Permission
         {
             /// <summary>
-            /// 帳號管理-檢視內容
+            /// 管理員帳號管理-檢視內容
             /// </summary>
-            public const string ViewAccount = "VIEW_ACCOUNT";
+            public const string ViewAdminAccount = "VIEW_ADMIN_ACCOUNT";
 
             /// <summary>
-            /// 帳號管理-新增編輯
+            /// 管理員帳號管理-新增編輯
             /// </summary>
-            public const string EditAccount = "EDIT_ACCOUNT";
+            public const string EditAdminAccount = "EDIT_ADMIN_ACCOUNT";
 
             /// <summary>
-            /// 帳號管理-凍結解凍
+            /// 管理員帳號管理-凍結解凍
             /// </summary>
-            public const string ThawAccount = "THAW_ACCOUNT";
+            public const string ThawAdminAccount = "THAW_ADMIN_ACCOUNT";
+
+            /// <summary>
+            /// 用戶帳號管理-檢視內容
+            /// </summary>
+            public const string ViewUserAccount = "VIEW_USER_ACCOUNT";
+
+            /// <summary>
+            /// 用戶帳號管理-新增編輯
+            /// </summary>
+            public const string EditUserAccount = "EDIT_USER_ACCOUNT";
+
+            /// <summary>
+            /// 用戶帳號管理-凍結解凍
+            /// </summary>
+            public const string ThawUserAccount = "THAW_USER_ACCOUNT";
 
             /// <summary>
             /// 角色管理-檢視內容

@@ -110,14 +110,23 @@ namespace Gesprach.Confrigurations
                 options.AddPolicy(AuthConstants.Permission.EditRole, policy =>
                     policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditRole));
 
-                options.AddPolicy(AuthConstants.Permission.ThawAccount, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ThawAccount));
+                options.AddPolicy(AuthConstants.Permission.EditAdminAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditAdminAccount));
 
-                options.AddPolicy(AuthConstants.Permission.ViewAccount, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewAccount));
+                options.AddPolicy(AuthConstants.Permission.ViewAdminAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewAdminAccount));
 
-                options.AddPolicy(AuthConstants.Permission.EditAccount, policy =>
-                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditAccount));
+                options.AddPolicy(AuthConstants.Permission.ThawAdminAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ThawAdminAccount));
+
+                options.AddPolicy(AuthConstants.Permission.ViewUserAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ViewUserAccount));
+
+                options.AddPolicy(AuthConstants.Permission.EditUserAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.EditUserAccount));
+
+                options.AddPolicy(AuthConstants.Permission.ThawUserAccount, policy =>
+                    policy.RequireClaim(AuthConstants.Claim.Permission, AuthConstants.Permission.ThawUserAccount));
             });
 
             return services;
