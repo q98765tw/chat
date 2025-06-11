@@ -56,11 +56,14 @@ namespace Gesprach.Controllers.Auth
         /// </summary>
         /// <remarks>
         /// <para>權限代碼:</para>
-        /// <pre>- VIEW_ACCOUNT      帳號管理-檢視內容</pre>
-        /// <pre>- EDIT_ACCOUNT      帳號管理-新增編輯</pre>
-        /// <pre>- THAW_ACCOUNT     帳號管理-凍結解凍</pre>
-        /// <pre>- VIEW_ROLE         角色管理-檢視內容</pre>
-        /// <pre>- EDIT_ROLE         角色管理-新增編輯</pre>
+        /// <pre>- VIEW_ADMIN_ACCOUNT    管理員帳號管理-檢視內容</pre>
+        /// <pre>- EDIT_ADMIN_ACCOUNT    管理員帳號管理-新增編輯</pre>
+        /// <pre>- THAW_ADMIN_ACCOUNT    管理員帳號管理-凍結解凍</pre>
+        /// <pre>- VIEW_ROLE             角色管理-檢視內容</pre>
+        /// <pre>- EDIT_ROLE             角色管理-新增編輯</pre>
+        /// <pre>- VIEW_USER_ACCOUNT     用戶帳號管理-檢視內容</pre>
+        /// <pre>- EDIT_USER_ACCOUNT     用戶帳號管理-新增編輯</pre>
+        /// <pre>- THAW_USER_ACCOUNT     用戶帳號管理-凍結解凍</pre>
         /// </remarks>
         /// <param name="name">角色名稱</param>
         /// <param name="permissions">權限代碼陣列</param>
@@ -94,11 +97,14 @@ namespace Gesprach.Controllers.Auth
         /// </summary>
         /// <remarks>
         /// <para>權限代碼:</para>
-        /// <pre>- VIEW_ACCOUNT      帳號管理-檢視內容</pre>
-        /// <pre>- EDIT_ACCOUNT      帳號管理-新增編輯</pre>
-        /// <pre>- THAW_ACCOUNT     帳號管理-凍結解凍</pre>
-        /// <pre>- VIEW_ROLE         角色管理-檢視內容</pre>
-        /// <pre>- EDIT_ROLE         角色管理-新增編輯</pre>
+        /// <pre>- VIEW_ADMIN_ACCOUNT    管理員帳號管理-檢視內容</pre>
+        /// <pre>- EDIT_ADMIN_ACCOUNT    管理員帳號管理-新增編輯</pre>
+        /// <pre>- THAW_ADMIN_ACCOUNT    管理員帳號管理-凍結解凍</pre>
+        /// <pre>- VIEW_ROLE             角色管理-檢視內容</pre>
+        /// <pre>- EDIT_ROLE             角色管理-新增編輯</pre>
+        /// <pre>- VIEW_USER_ACCOUNT     用戶帳號管理-檢視內容</pre>
+        /// <pre>- EDIT_USER_ACCOUNT     用戶帳號管理-新增編輯</pre>
+        /// <pre>- THAW_USER_ACCOUNT     用戶帳號管理-凍結解凍</pre>
         /// </remarks>
         /// <param name="id">角色ID</param>
         /// <param name="name">角色名稱</param>
