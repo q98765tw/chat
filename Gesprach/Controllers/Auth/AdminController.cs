@@ -96,6 +96,7 @@ namespace Gesprach.Controllers.Auth
         /// <summary>
         /// 產生 QR Code (SVG Base64) 並儲存密鑰
         /// </summary>
+        [Authorize]
         [HttpPost("create")]
         public async Task<ActionResult<ResponseDataModel<GoogleAuthSetupResponse>>> Create()
         {
@@ -116,6 +117,7 @@ namespace Gesprach.Controllers.Auth
         /// <summary>
         /// 綁定 Google 驗證器
         /// </summary>
+        [Authorize]
         [HttpPost("bind")]
         public async Task<ActionResult<ResponseModel>> Bind([FromForm] string code)
         {
@@ -129,6 +131,7 @@ namespace Gesprach.Controllers.Auth
         /// <summary>
         /// 刪除 Google 驗證器
         /// </summary>
+        [Authorize]
         [HttpPost("delete")]
         public async Task<ActionResult<ResponseModel>> Delete([FromForm] string code)
         {
