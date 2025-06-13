@@ -228,7 +228,13 @@ namespace Gesprach.Services.Auth
             return new ResponseModel(ResponseCode.SUCCESS);
         }
 
-        public async Task<ResponseDataModel<List<AdminPageItemResponse>>> GetPageList(string? keyword, bool? isEnabled, DateTime? createDateStartRange, DateTime? createDateEndRange)
+        public async Task<ResponsePagingDataModel<AdminPageItemResponse>> GetPageList(
+            string? keyword,
+            bool? isEnabled,
+            DateTime? createDateStartRange,
+            DateTime? createDateEndRange,
+            int pageIndex,
+            int pageSize)
         {
             IQueryable<AdminPageItemResponse> query = _dbContext.Admins
                 .Select(a => new AdminPageItemResponse
@@ -242,30 +248,41 @@ namespace Gesprach.Services.Auth
                     LastLoginIp = a.LastLoginIp,
                     IsEnabled = a.IsEnabled
                 });
-                //.Where(x => x.Id != AdminId);//排除自己的資料 預防管理員把自己的帳號改成內部員工的情況
 
+            // 關鍵字查詢
             if (!string.IsNullOrEmpty(keyword))
             {
                 query = query.Where(x => x.Account.Contains(keyword) || x.NickName.Contains(keyword));
             }
 
+            // 是否啟用
             if (isEnabled.HasValue)
             {
                 query = query.Where(x => x.IsEnabled == isEnabled.Value);
             }
 
+            // 建立日期範圍
             if (createDateStartRange != null && createDateEndRange != null)
             {
                 query = query.Where(x => x.Create >= createDateStartRange && x.Create <= createDateEndRange);
             }
 
+            // 總筆數
+            int count = await query.CountAsync();
+
+            // 分頁
+            var skip = (pageIndex - 1) * pageSize;
+
             List<AdminPageItemResponse> pageData = await query
                 .AsNoTracking()
                 .OrderByDescending(x => x.Id)
+                .Skip(skip)
+                .Take(pageSize)
                 .ToListAsync();
 
-            return new(pageData);
+            return new(count, pageData);
         }
+
 
         public async Task<ResponseModel> Add(string? imageUrl, string nickName, string account, string password, string passwordConfirm, int roleId, bool? isEnable, string? remark, HttpContext httpContext)
         {
