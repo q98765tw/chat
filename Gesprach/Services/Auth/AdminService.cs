@@ -244,7 +244,7 @@ namespace Gesprach.Services.Auth
                     NickName = a.NickName,
                     Role = a.Role.Name,
                     Create = a.Create,
-                    LastModified = a.LastLoggingTime,
+                    LastLoginTime = a.LastLoggingTime,
                     LastLoginIp = a.LastLoginIp,
                     IsEnabled = a.IsEnabled
                 });

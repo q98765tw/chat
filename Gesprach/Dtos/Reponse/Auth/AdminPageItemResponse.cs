@@ -28,9 +28,9 @@
         public DateTime Create { get; set; }
 
         /// <summary>
-        /// 最後修改時間
+        /// 最後登入時間
         /// </summary>
-        public DateTime? LastModified { get; set; }
+        public DateTime? LastLoginTime { get; set; }
 
         /// <summary>
         /// 最後登入IP
