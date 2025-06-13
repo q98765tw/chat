@@ -42,18 +42,22 @@ namespace Gesprach.Controllers.Auth
         /// <param name="isEnabled">狀態 啟用/停用</param>
         /// <param name="createDateStartRange">查詢建立時間開始範圍</param>
         /// <param name="createDateEndRange">查詢建立時間結束範圍</param>
+        /// <param name="pageIndex">頁數</param>
+        /// <param name="pageSize">筆數</param>
         /// <returns></returns>
         [Authorize]
         [Authorize(Policy = AuthConstants.Permission.ViewUserAccount)]
         [HttpGet("get/all")]
-        public async Task<ActionResult<ResponseDataModel<List<UserPageItemResponse>>>> GetPageList(
+        public async Task<ActionResult<ResponsePagingDataModel<UserPageItemResponse>>> GetPageList(
             [FromQuery][StringLength(20)] string? keyword,
             [FromQuery] bool? isEnabled,
             [FromQuery] DateTime? createDateStartRange,
-            [FromQuery] DateTime? createDateEndRange
+            [FromQuery] DateTime? createDateEndRange,
+            [FromQuery][Required][Range(1, 999999)] int? pageIndex,
+            [FromQuery][Required][Range(1, 100)] int? pageSize
             )
         {
-            return await _userManagementService.GetPageList(keyword, isEnabled, createDateStartRange, createDateEndRange);
+            return await _userManagementService.GetPageList(keyword, isEnabled, createDateStartRange, createDateEndRange, pageIndex.Value, pageSize.Value);
         }
 
         /// <summary>

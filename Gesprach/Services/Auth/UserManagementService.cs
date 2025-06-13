@@ -37,7 +37,13 @@ namespace Gesprach.Services.Auth
         string preventImage = "SampleAvatar.png";
         string FoldName = "uploads/";
 
-        public async Task<ResponseDataModel<List<UserPageItemResponse>>> GetPageList(string? keyword, bool? isEnabled, DateTime? createDateStartRange, DateTime? createDateEndRange)
+        public async Task<ResponsePagingDataModel<UserPageItemResponse>> GetPageList(
+            string? keyword,
+            bool? isEnabled,
+            DateTime? createDateStartRange,
+            DateTime? createDateEndRange,
+            int pageIndex,
+            int pageSize)
         {
             IQueryable<UserPageItemResponse> query = _dbContext.Users
                 .Select(a => new UserPageItemResponse
@@ -54,27 +60,36 @@ namespace Gesprach.Services.Auth
                     IsEnabled = a.IsEnabled
                 });
 
+            // 關鍵字搜尋
             if (!string.IsNullOrEmpty(keyword))
             {
                 query = query.Where(x => x.Account.Contains(keyword) || x.NickName.Contains(keyword));
             }
 
+            // 啟用狀態篩選
             if (isEnabled.HasValue)
             {
                 query = query.Where(x => x.IsEnabled == isEnabled.Value);
             }
 
+            // 建立時間區間
             if (createDateStartRange != null && createDateEndRange != null)
             {
                 query = query.Where(x => x.Create >= createDateStartRange && x.Create <= createDateEndRange);
             }
 
+            int count = await query.CountAsync();
+
+            var skip = (pageIndex - 1) * pageSize;
+
             List<UserPageItemResponse> pageData = await query
                 .AsNoTracking()
                 .OrderByDescending(x => x.Id)
+                .Skip(skip)
+                .Take(pageSize)
                 .ToListAsync();
 
-            return new(pageData);
+            return new(count, pageData);
         }
 
         /// <summary>
