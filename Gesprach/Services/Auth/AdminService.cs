@@ -343,6 +343,20 @@ namespace Gesprach.Services.Auth
             return new(adminDetailResponse);
         }
 
+        public async Task<ResponseDataModel<List<RoleItemResponse>>> GetRoleList()
+        {
+            List<RoleItemResponse> roleList = await _dbContext.Roles
+                .AsNoTracking()
+                .Select(x => new RoleItemResponse
+                {
+                    Id = x.Id,
+                    Name = x.Name
+                })
+                .ToListAsync();
+
+            return new(roleList);
+        }
+
         public async Task<ResponseModel> Update(string? imageUrl, int adminId, string nickName, string? password, string? passwordConfirm, int roleId, bool? isEnabled, string? remark)
         {
             Admin admin = await _dbContext.Admins.FindAsync(adminId);

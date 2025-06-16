@@ -101,6 +101,17 @@ namespace Gesprach.Controllers.Auth
         }
 
         /// <summary>
+        /// 取得角色列表
+        /// </summary>
+        /// <returns></returns>
+        [Authorize(Policy = AuthConstants.Permission.ViewAdminAccount)]
+        [HttpGet("get/rolelist")]
+        public async Task<ActionResult<ResponseDataModel<List<RoleItemResponse>>>> GetRoleList()
+        {
+            return await _adminService.GetRoleList();
+        }
+
+        /// <summary>
         /// 編輯後台帳號
         /// </summary>
         /// <param name="imageUrl">頭貼URL</param>
