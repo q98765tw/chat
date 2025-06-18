@@ -141,6 +141,6 @@ namespace Gesprach.Controllers.Auth
             var result = await _adminService.DeleteGoogleAuthAsync(adminId.Value, code);
             return result ? new ResponseModel(ResponseCode.SUCCESS) : new ResponseModel(ResponseCode.OTP_INVALID, "驗證碼錯誤");
         }
-        //改個測試
+        
     }
 }
