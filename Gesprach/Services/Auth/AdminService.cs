@@ -148,14 +148,6 @@ namespace Gesprach.Services.Auth
             return new(response);
         }
 
-        private class IpLocationResponse
-        {
-            public string Status { get; set; }
-            public string Country { get; set; }
-            public string RegionName { get; set; }
-            public string City { get; set; }
-        }
-
         public async Task<ResponseDataModel<FailedAttemptResponse>> ChangePassword(int adminId, string oldPassword, string newPassword, string passwordConfirm)
         {
             var admin = await _dbContext.Admins.FindAsync(adminId);
