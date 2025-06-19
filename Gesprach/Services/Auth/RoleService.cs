@@ -237,7 +237,7 @@ namespace Gesprach.Services.Auth
             return new(ResponseCode.SUCCESS);
         }
 
-        public async Task<ResponseModel> Remove(int roleId)
+        public async Task<ResponseDataModel<List<int>>> Remove(int roleId)
         {
             Role role = await _dbContext.Roles.FindAsync(roleId);
             if (role == null)
@@ -251,29 +251,40 @@ namespace Gesprach.Services.Auth
                 return new(ResponseCode.ADMINISTRATOR_CANNOT_EDIT);
             }
 
-            // 取得預設系統管理員角色（假設為 RoleId = 1）
-            Role defaultRole = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == 1);
-
-            // 找出目前使用這個角色的 Admin 並轉為預設角色
+            // 找出目前使用這個角色的 Admin
             var adminsToUpdate = await _dbContext.Admins
                 .Where(a => a.RoleId == roleId)
                 .ToListAsync();
 
+            // 取得預設系統管理員角色（RoleId = 1）
+            Role defaultRole = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == 1);
+
+            // 將使用該角色的帳號轉為預設角色
             foreach (var admin in adminsToUpdate)
             {
                 admin.RoleId = defaultRole.Id;
-                admin.SetLastModified(); // 如你有審計欄位更新
+                admin.SetLastModified(); // 審計欄位
             }
 
-            // 刪除 RolePermissions 與角色本身
-            IQueryable<RolePermission> rolePermissions = _dbContext.RolePermissions
+            // 刪除角色與其對應的權限
+            var rolePermissions = _dbContext.RolePermissions
                 .Where(x => x.RoleId == roleId);
 
             _dbContext.RolePermissions.RemoveRange(rolePermissions);
             _dbContext.Roles.Remove(role);
 
             await _dbContext.SaveChangesAsync();
-            return new(ResponseCode.SUCCESS);
+
+            var affectedAdminIds = adminsToUpdate.Select(a => a.Id).ToList();
+
+            string message = affectedAdminIds.Any()
+                ? "確認刪除，目前使用該角色的帳號將切換為預設角色。"
+                : "角色已成功刪除。";
+
+            return new ResponseDataModel<List<int>>(affectedAdminIds, ResponseCode.SUCCESS)
+            {
+                Message = message
+            };
         }
     }
 }
