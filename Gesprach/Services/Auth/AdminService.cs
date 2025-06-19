@@ -276,7 +276,9 @@ namespace Gesprach.Services.Auth
         }
 
 
-        public async Task<ResponseModel> Add(string? imageUrl, string nickName, string account, string password, string passwordConfirm, int roleId, bool? isEnable, string? remark, HttpContext httpContext)
+        public async Task<ResponseModel> Add(string? imageUrl,string nickName,
+            string account,string password,string passwordConfirm,int roleId,
+            bool? isEnable,string? remark,HttpContext httpContext)
         {
             if (await _dbContext.Admins.AnyAsync(x => x.Account == account))
             {
@@ -291,6 +293,18 @@ namespace Gesprach.Services.Auth
             if (!await _dbContext.Roles.AnyAsync(x => x.Id == roleId))
             {
                 return new(ResponseCode.ROLE_NOT_FOUND);
+            }
+
+            // 檢查密碼強度
+            if (string.Equals(password, account, StringComparison.OrdinalIgnoreCase))
+            {
+                return new(ResponseCode.PASSWORD_TOO_SIMPLE, "密碼為白癡組合或與帳號相同"); // 密碼不能與帳號相同
+            }
+
+            string[] weakPasswords = new[] { "111111", "123456", "123123", "654321" };
+            if (weakPasswords.Contains(password))
+            {
+                return new(ResponseCode.PASSWORD_TOO_SIMPLE, "密碼為白癡組合或與帳號相同"); // 密碼過於簡單
             }
 
             Admin admin = new()
