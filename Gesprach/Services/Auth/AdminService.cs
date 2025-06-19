@@ -396,10 +396,16 @@ namespace Gesprach.Services.Auth
                 return new(ResponseCode.ROLE_NOT_FOUND);
             }
 
-            //刪除舊頭貼
-            if (admin.ImageUrl != imageUrl && imageUrl != preventImage && admin.ImageUrl != null)
+            // 頭貼處理（避免刪除預設圖，空圖不更新）
+            if (!string.IsNullOrEmpty(imageUrl) && admin.ImageUrl != imageUrl)
             {
-                _fileService.DeleteAdminFile(admin.ImageUrl);
+                // 刪除舊圖（前提是舊圖存在且不是預設圖）
+                if (!string.IsNullOrEmpty(admin.ImageUrl) && admin.ImageUrl != preventImage)
+                {
+                    _fileService.DeleteAdminFile(admin.ImageUrl);
+                }
+
+                // 設定新圖
                 admin.ImageUrl = imageUrl;
             }
 
