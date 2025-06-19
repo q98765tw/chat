@@ -25,16 +25,14 @@ namespace Gesprach.Dtos.Request.Auth
         /// <summary>
         /// 密碼
         /// </summary>
-        [Required]
         [RegularExpression(Regexp.PasswordPattern)]
-        public string Password { get; set; }
+        public string? Password { get; set; }
 
         /// <summary>
         /// 確認密碼
         /// </summary>
-        [Required]
         [Compare("Password", ErrorMessage = "密碼與確認密碼不一致")]
-        public string ConfirmPassword { get; set; }
+        public string? ConfirmPassword { get; set; }
 
         /// <summary>
         /// 性別
