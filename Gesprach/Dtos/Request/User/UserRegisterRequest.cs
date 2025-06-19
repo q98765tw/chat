@@ -7,6 +7,11 @@ namespace Gesprach.Dtos.Request.User
     public class UserRegisterRequest
     {
         /// <summary>
+        /// 頭貼URL
+        /// </summary>
+        public string? Avatar { get; set; } = null;
+
+        /// <summary>
         /// 暱稱
         /// </summary>
         [Required]

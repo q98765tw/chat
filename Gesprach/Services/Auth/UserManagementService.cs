@@ -128,7 +128,7 @@ namespace Gesprach.Services.Auth
 
             var user = new User
             {
-                Avatar = preventImage,
+                Avatar = request.Avatar?? preventImage,
                 NickName = request.NickName,
                 Account = request.Account,
                 Password = HashPassword(request.Password),
