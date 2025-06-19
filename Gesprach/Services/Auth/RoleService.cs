@@ -237,7 +237,7 @@ namespace Gesprach.Services.Auth
             return new(ResponseCode.SUCCESS);
         }
 
-        public async Task<ResponseDataModel<List<int>>> Remove(int roleId)
+        public async Task<ResponseModel> Remove(int roleId)
         {
             Role role = await _dbContext.Roles.FindAsync(roleId);
             if (role == null)
@@ -251,23 +251,22 @@ namespace Gesprach.Services.Auth
                 return new(ResponseCode.ADMINISTRATOR_CANNOT_EDIT);
             }
 
-            // 找出目前使用這個角色的 Admin
+            // 取得預設系統管理員角色（假設為 RoleId = 1）
+            Role defaultRole = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == 1);
+
+            // 找出目前使用這個角色的 Admin 並轉為預設角色
             var adminsToUpdate = await _dbContext.Admins
                 .Where(a => a.RoleId == roleId)
                 .ToListAsync();
 
-            // 取得預設系統管理員角色（RoleId = 1）
-            Role defaultRole = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Id == 1);
-
-            // 將使用該角色的帳號轉為預設角色
             foreach (var admin in adminsToUpdate)
             {
                 admin.RoleId = defaultRole.Id;
                 admin.SetLastModified(); // 審計欄位
             }
 
-            // 刪除角色與其對應的權限
-            var rolePermissions = _dbContext.RolePermissions
+            // 刪除 RolePermissions 與角色本身
+            IQueryable<RolePermission> rolePermissions = _dbContext.RolePermissions
                 .Where(x => x.RoleId == roleId);
 
             _dbContext.RolePermissions.RemoveRange(rolePermissions);
@@ -275,16 +274,15 @@ namespace Gesprach.Services.Auth
 
             await _dbContext.SaveChangesAsync();
 
-            var affectedAdminIds = adminsToUpdate.Select(a => a.Id).ToList();
-
-            string message = affectedAdminIds.Any()
-                ? "確認刪除，目前使用該角色的帳號將切換為預設角色。"
-                : "角色已成功刪除。";
-
-            return new ResponseDataModel<List<int>>(affectedAdminIds, ResponseCode.SUCCESS)
+            // 根據是否有帳號被轉移，決定回傳哪個 ResponseCode
+            if (adminsToUpdate.Any())
             {
-                Message = message
-            };
+                return new(ResponseCode.ROLE_REMOVED_WITH_ACCOUNT_TRANSFER,
+                    "確認刪除，目前使用該角色的帳號將切換為預設角色。");
+            }
+
+            return new(ResponseCode.SUCCESS, "角色已成功刪除。");
         }
+
     }
 }

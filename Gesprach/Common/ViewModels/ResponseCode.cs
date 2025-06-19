@@ -8,6 +8,11 @@
         SUCCESS = 1,
 
         /// <summary>
+        /// 確認刪除，目前使用該角色的帳號將切換為預設角色
+        /// </summary>
+        ROLE_REMOVED_WITH_ACCOUNT_TRANSFER = 1000,
+
+        /// <summary>
         /// 非法參數
         /// </summary>
         BAD_PARAMS = -1,

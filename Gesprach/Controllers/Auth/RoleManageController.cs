@@ -128,7 +128,7 @@ namespace Gesprach.Controllers.Auth
         /// <returns></returns>
         [Authorize(Policy = AuthConstants.Permission.EditRole)]
         [HttpPost("remove")]
-        public async Task<ResponseDataModel<List<int>>> Remove(
+        public async Task<ResponseModel> Remove(
             [FromForm][Required][Range(1, int.MaxValue)] int id
             )
         {
