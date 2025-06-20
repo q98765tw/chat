@@ -202,12 +202,19 @@ namespace Gesprach.Services.Users
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
-            //刪除舊頭貼
-            if (user.Avatar != imageUrl && imageUrl != preventImage && user.Avatar != null)
+            // 如果新圖是有效的且與原圖不同，才進行處理
+            if (!string.IsNullOrEmpty(imageUrl) && user.Avatar != imageUrl)
             {
-                _fileService.DeleteAdminFile(user.Avatar);
+                // 若原圖存在且不是預設圖，則刪除原圖
+                if (!string.IsNullOrEmpty(user.Avatar) && user.Avatar != preventImage)
+                {
+                    _fileService.DeleteAdminFile(user.Avatar);
+                }
+
+                // 設定新頭貼
+                user.Avatar = imageUrl;
             }
-            user.Avatar = imageUrl;
+
             user.SetLastModified();
             await _dbContext.SaveChangesAsync();
 
