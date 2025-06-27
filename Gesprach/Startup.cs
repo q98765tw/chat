@@ -73,6 +73,8 @@ namespace Gesprach
 
             services.AddCoreServices();
 
+            services.AddWebSocket();
+
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)
@@ -100,7 +102,9 @@ namespace Gesprach
 
             app.UseSerilogRequestLogging();
 
+            app.UseWebSockets();
             app.UseMiddleware<GlobalErrorHandler>();
+            app.UseMiddleware<WebSocketMiddleware>();
 
             app.UseAuthentication();
             app.UseAuthorization();

@@ -1,0 +1,41 @@
+﻿using Gesprach.WebSockets.WsModels;
+
+namespace Gesprach.WebSockets.EventHandler
+{
+    public class RealtimeEventHandler
+    {
+        private readonly WebSocketConnectionManager _manager;
+        public RealtimeEventHandler(WebSocketConnectionManager manager)
+        {
+            _manager = manager;
+        }
+        public async Task KickByNewConnection(KickByNewConnectionEvent data, CancellationToken token)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => o.ConnectionId != data.NewConnectionId && o.UserId == data.UserId);
+
+            List<Task> tasks = new();
+
+            foreach (var pack in packs)
+            {
+                tasks.Add(KickOldConnectionAsync(pack));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "KickByNewConnection 發生錯誤");
+            }
+        }
+
+        private async Task KickOldConnectionAsync(WebSocketPack pack)
+        {
+            pack.Cancel();
+            await _manager.RemoveConnection(pack.ConnectionId, "newest connection");
+        }
+
+    }
+}

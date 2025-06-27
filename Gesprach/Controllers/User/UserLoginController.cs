@@ -3,12 +3,14 @@ using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Confrigurations;
 using Gesprach.Controllers.Base;
+using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
 using Gesprach.Dtos.Reponse.User;
 using Gesprach.Dtos.Request.User;
 using Gesprach.Services.Auth;
 using Gesprach.Services.Users;
+using Gesprach.Services.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -25,13 +27,16 @@ namespace Gesprach.Controllers.User
     public class UserLoginController : WebController
     {
         private readonly UserService _userService;
+        private readonly TokenService _tokenService;
         public UserLoginController(
             UserService userService,
+            TokenService tokenService,
             GesprachDbContext dbContext,
             ILogger<UserLoginController> logger
             ) : base(dbContext, logger)
         {
             _userService = userService;
+            _tokenService = tokenService;   
         }
 
         /// <summary>
@@ -112,6 +117,19 @@ namespace Gesprach.Controllers.User
         public async Task<ResponseModel> ChangeNickName([FromForm][Required][RegularExpression(Regexp.NickNamePattern)] string? nickname)
         {
             return await _userService.ChangeNickName(nickname, GetUserId().Value);
+        }
+
+        [Authorize]
+        [HttpPost("getwebsockettoken")]
+        public async Task<ActionResult<ResponseDataModel<string>>> GetWebSocketToken()
+        {
+            var user = HttpContext.User;
+            // 從 JWT claim 中解析資料
+            var userId = int.Parse(user.FindFirst(AuthConstants.Claim.UserId)?.Value ?? "0");
+            var userGuid = Guid.Parse(user.FindFirst(AuthConstants.Claim.UserGuid)?.Value ?? Guid.Empty.ToString());
+            var platform = user.FindFirst(AuthConstants.Claim.UserPlatform)?.Value ?? "web";
+
+            return await _tokenService.GenerateWebSocketToken(userId, userGuid, platform);
         }
     }
 }
