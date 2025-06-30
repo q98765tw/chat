@@ -2,6 +2,9 @@
 
 namespace Gesprach.WebSockets.EventHandler
 {
+    /// <summary>
+    /// WebSocket 處理和斷開連線
+    /// </summary>
     public class RealtimeEventHandler
     {
         private readonly WebSocketConnectionManager _manager;

@@ -6,10 +6,12 @@ namespace Gesprach.WebSockets.WsServices
     public class PingService : BackgroundService
     {
         private readonly WebSocketConnectionManager _connectionManager;
+        private readonly WebSocketHandler _handler;
 
-        public PingService(WebSocketConnectionManager connectionManager)
+        public PingService(WebSocketConnectionManager connectionManager, WebSocketHandler handler)
         {
             _connectionManager = connectionManager;
+            _handler = handler;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -18,17 +20,14 @@ namespace Gesprach.WebSockets.WsServices
             {
                 while (!stoppingToken.IsCancellationRequested)
                 {
-                    var pingBytes = Encoding.UTF8.GetBytes("ping");
-
                     foreach (var conn in _connectionManager.GetAllConnections())
                     {
                         if (conn.WebSocket.State == WebSocketState.Open)
                         {
                             Console.WriteLine($"送 ping to {conn.UserId}");
-
                             try
                             {
-                                await conn.WebSocket.SendAsync(new ArraySegment<byte>(pingBytes), WebSocketMessageType.Text, true, stoppingToken);
+                                await _handler.SendResponseAsync(conn.WebSocket,"ping","ping-ws");
                             }
                             catch (WebSocketException ex)
                             {

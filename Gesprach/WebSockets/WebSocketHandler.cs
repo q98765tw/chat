@@ -140,8 +140,7 @@ namespace Gesprach.WebSockets
                 Console.WriteLine($"收到 ping from {pack.UserId}");
                 var socket = pack.WebSocket;
                 pack.LastHeartbeat = DateTime.UtcNow;
-                await socket.SendAsync(new ArraySegment<byte>(Encoding.UTF8.GetBytes("pong")),
-                    WebSocketMessageType.Text, true, CancellationToken.None);
+                await SendResponseAsync(socket, "pong", request.WebSocketId);
             }
 
             if (request.Type == WebSocketTypeEnum.pong)
