@@ -80,13 +80,18 @@ namespace Gesprach.Middlewares
             // 從 JWT 抓資料
             int userId = int.Parse(principal.FindFirst(AuthConstants.Claim.UserId)?.Value ?? "0");
             Guid userGuid = Guid.Parse(principal.FindFirst(AuthConstants.Claim.UserGuid)?.Value ?? Guid.Empty.ToString());
-            string platform = principal.FindFirst(AuthConstants.Claim.UserPlatform)?.Value ?? "unknown";
+            string platformStr = principal.FindFirst(AuthConstants.Claim.UserPlatform)?.Value ?? "unknown";
+
+            if (!Enum.TryParse<UserPlatform>(platformStr, ignoreCase: true, out var platformEnum))
+            {
+                platformEnum = UserPlatform.unknown;
+            }
 
             // 組成連線資訊
             var socket = await context.WebSockets.AcceptWebSocketAsync();
             var connectionId = Guid.NewGuid().ToString();
 
-            var pack = new WebSocketPack(userId, userGuid, platform, token)
+            var pack = new WebSocketPack(userId, userGuid, platformEnum, token)
             {
                 ConnectionId = connectionId,
                 WebSocket = socket

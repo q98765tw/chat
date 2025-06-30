@@ -15,7 +15,8 @@ namespace Gesprach.WebSockets.EventHandler
         public async Task KickByNewConnection(KickByNewConnectionEvent data, CancellationToken token)
         {
             var packs = _manager.GetAllConnections()
-                .Where(o => o.ConnectionId != data.NewConnectionId && o.UserId == data.UserId);
+                .Where(o => o.ConnectionId != data.NewConnectionId && 
+                o.UserId == data.UserId && o.Platform == data.platform);
 
             List<Task> tasks = new();
 

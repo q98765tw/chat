@@ -1,11 +1,12 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using Gesprach.Common.Enums;
+using Newtonsoft.Json.Linq;
 using System.Net.WebSockets;
 
 namespace Gesprach.WebSockets
 {
     public class WebSocketPack
     {
-        public WebSocketPack(int userId, Guid userGuid, string platform, string token)
+        public WebSocketPack(int userId, Guid userGuid, UserPlatform platform, string token)
         {
             UserId = userId;
             UserGuid = userGuid;
@@ -18,15 +19,15 @@ namespace Gesprach.WebSockets
         /// <summary>
         /// 這條線的唯一連接ID
         /// </summary>
-        public string ConnectionId { get; init; }
+        public required string ConnectionId { get; init; }
         public int UserId { get; set; }
         public Guid UserGuid { get; init; }
-        public string Platform { get; init; }
+        public UserPlatform Platform { get; init; }
         public string Token { get; init; }
         /// <summary>
         /// 真正的連線
         /// </summary>
-        public WebSocket WebSocket { get; set; }
+        public required WebSocket WebSocket { get; set; }
         /// <summary>
         /// 最後活躍時間
         /// </summary>

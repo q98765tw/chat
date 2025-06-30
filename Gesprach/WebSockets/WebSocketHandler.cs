@@ -43,7 +43,8 @@ namespace Gesprach.WebSockets
                 new KickByNewConnectionEvent
                 {
                     NewConnectionId = pack.ConnectionId,
-                    UserId = pack.UserId
+                    UserId = pack.UserId,
+                    platform = pack.Platform
                 }, pack.CancellationToken)
                 .ConfigureAwait(false);
         }
