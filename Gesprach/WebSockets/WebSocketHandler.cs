@@ -6,6 +6,7 @@ using Gesprach.WebSockets;
 using Gesprach.WebSockets.EventHandler;
 using Gesprach.WebSockets.WsModels;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Text;
@@ -170,7 +171,7 @@ namespace Gesprach.WebSockets
             {
                 WebSocketId = websocketId,
                 Success = true,
-                Error = message
+                Data = JToken.FromObject(new { message }), // 將訊息包裝在 Data 中
             };
             var json = JsonConvert.SerializeObject(response);
             var bytes = Encoding.UTF8.GetBytes(json);
