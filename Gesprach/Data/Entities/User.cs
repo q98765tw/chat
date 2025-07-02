@@ -83,5 +83,18 @@ namespace Gesprach.Data.Entities
 
         // 登入識別碼（App端）
         public Guid? AppLoginGuid { get; set; }
+
+        // Friend 雙向關係（數字小A / 數字大B）
+        public virtual ICollection<Friend> FriendRelationsAsUserA { get; set; }
+        public virtual ICollection<Friend> FriendRelationsAsUserB { get; set; }
+
+        // FriendHistory 發起方 / 對象方
+        public virtual ICollection<FriendHistory> FriendActionsAsInitiator { get; set; }
+        public virtual ICollection<FriendHistory> FriendActionsAsTarget { get; set; }
+
+        // FriendRequest 發送 / 接收方
+        public virtual ICollection<FriendRequest> FriendRequestsSent { get; set; }
+        public virtual ICollection<FriendRequest> FriendRequestsReceived { get; set; }
+
     }
 }

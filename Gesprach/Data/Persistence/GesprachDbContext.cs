@@ -26,6 +26,9 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<Permission> Permissions { get; set; }
         public virtual DbSet<RolePermission> RolePermissions { get; set; }
         public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<Friend> Friends { get; set; }
+        public virtual DbSet<FriendHistory> FriendHistories { get; set; }
+        public virtual DbSet<FriendRequest> FriendRequests { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -165,6 +168,7 @@ namespace Gesprach.Data.Persistence
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_RolePermissions_Permissions_PermissionId");
             });
+            
             modelBuilder.Entity<User>(entity =>
             {
                 entity.Property(e => e.Avatar)
@@ -200,6 +204,110 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.WebLoginGuid);
 
                 entity.Property(e => e.AppLoginGuid);
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
+            modelBuilder.Entity<Friend>(entity =>
+            {
+                entity.Property(e => e.UserIdA)
+                    .IsRequired();
+
+                entity.Property(e => e.UserIdB)
+                    .IsRequired();
+
+                entity.Property(e => e.FriendStatus)
+                    .IsRequired();
+
+                entity.HasOne(d => d.UserA)
+                    .WithMany(p => p.FriendRelationsAsUserA)
+                    .HasForeignKey(d => d.UserIdA)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.UserB)
+                    .WithMany(p => p.FriendRelationsAsUserB)
+                    .HasForeignKey(d => d.UserIdB)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
+            modelBuilder.Entity<FriendHistory>(entity =>
+            {
+                entity.Property(e => e.UserId)
+                    .IsRequired();
+
+                entity.Property(e => e.TargetUserId)
+                    .IsRequired();
+
+                entity.Property(e => e.Action)
+                    .IsRequired();
+
+                entity.HasOne(d => d.User)
+                    .WithMany(p => p.FriendActionsAsInitiator)
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.TargetUser)
+                    .WithMany(p => p.FriendActionsAsTarget)
+                    .HasForeignKey(d => d.TargetUserId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+            modelBuilder.Entity<FriendRequest>(entity =>
+            {
+                entity.Property(e => e.SenderUserId)
+                    .IsRequired();
+
+                entity.Property(e => e.ReceiverUserId)
+                    .IsRequired();
+
+                entity.Property(e => e.InviteFriendType)
+                    .IsRequired();
+
+                entity.HasOne(d => d.SenderUser)
+                    .WithMany(p => p.FriendRequestsSent)
+                    .HasForeignKey(d => d.SenderUserId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.ReceiverUser)
+                    .WithMany(p => p.FriendRequestsReceived)
+                    .HasForeignKey(d => d.ReceiverUserId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
 
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
