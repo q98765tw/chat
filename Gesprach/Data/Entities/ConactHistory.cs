@@ -3,7 +3,7 @@ using static Gesprach.Common.Enums.FriendEnum;
 
 namespace Gesprach.Data.Entities
 {
-    public class FriendHistory : BaseAuditableEntity
+    public class ConactHistory : BaseAuditableEntity
     {
         public int UserId { get; set; }
         public int TargetUserId { get; set; }

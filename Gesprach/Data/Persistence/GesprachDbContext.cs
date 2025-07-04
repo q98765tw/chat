@@ -27,8 +27,10 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<RolePermission> RolePermissions { get; set; }
         public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<Friend> Friends { get; set; }
-        public virtual DbSet<FriendHistory> FriendHistories { get; set; }
+        public virtual DbSet<ConactHistory> ConactHistories { get; set; }
         public virtual DbSet<FriendRequest> FriendRequests { get; set; }
+        public virtual DbSet<Blacklist> Blacklists { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -240,6 +242,11 @@ namespace Gesprach.Data.Persistence
                     .HasForeignKey(d => d.UserIdB)
                     .OnDelete(DeleteBehavior.ClientSetNull);
 
+                // 加上索引
+                entity.HasIndex(e => e.UserIdA);
+                entity.HasIndex(e => e.UserIdB);
+                entity.HasIndex(e => new { e.UserIdA, e.UserIdB }).IsUnique();
+
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
                     .HasConversion(
@@ -254,7 +261,7 @@ namespace Gesprach.Data.Persistence
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
             });
 
-            modelBuilder.Entity<FriendHistory>(entity =>
+            modelBuilder.Entity<ConactHistory>(entity =>
             {
                 entity.Property(e => e.UserId)
                     .IsRequired();
@@ -266,14 +273,18 @@ namespace Gesprach.Data.Persistence
                     .IsRequired();
 
                 entity.HasOne(d => d.User)
-                    .WithMany(p => p.FriendActionsAsInitiator)
+                    .WithMany(p => p.ConactActionsAsInitiator)
                     .HasForeignKey(d => d.UserId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
 
                 entity.HasOne(d => d.TargetUser)
-                    .WithMany(p => p.FriendActionsAsTarget)
+                    .WithMany(p => p.ConactActionsAsTarget)
                     .HasForeignKey(d => d.TargetUserId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
+
+                // 加上索引
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.TargetUserId);
 
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
@@ -288,6 +299,7 @@ namespace Gesprach.Data.Persistence
                         e => e,
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
             });
+
             modelBuilder.Entity<FriendRequest>(entity =>
             {
                 entity.Property(e => e.SenderUserId)
@@ -309,6 +321,11 @@ namespace Gesprach.Data.Persistence
                     .HasForeignKey(d => d.ReceiverUserId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
 
+                // 加上索引
+                entity.HasIndex(e => e.SenderUserId);
+                entity.HasIndex(e => e.ReceiverUserId);
+                entity.HasIndex(e => new { e.SenderUserId, e.ReceiverUserId }).IsUnique();
+
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
                     .HasConversion(
@@ -321,6 +338,36 @@ namespace Gesprach.Data.Persistence
                         .HasConversion(
                         e => e,
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+            modelBuilder.Entity<Blacklist>(entity =>
+            {
+                entity.HasIndex(e => e.BlackUserId, "IX_Blacklists_BlackUserId");
+
+                entity.HasIndex(e => new { e.UserId, e.BlackUserId }, "IX_Blacklists_UserId_BlackUserId")
+                    .IsUnique();
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+
+                entity.HasOne(d => d.BlackUser)
+                    .WithMany(p => p.BlacklistBlackUsers)
+                    .HasForeignKey(d => d.BlackUserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.User)
+                    .WithMany(p => p.BlacklistUsers)
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
 

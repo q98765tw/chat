@@ -104,5 +104,13 @@
             /// </summary>
             public const string EditRole = "EDIT_ROLE";
         }
+
+        public static class Constant 
+        { 
+            /// <summary>
+            /// 好友人數上限
+            /// </summary>
+            public const int FriendMaxCount = 3000;
+        }
     }
 }

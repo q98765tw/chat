@@ -2,7 +2,37 @@
 {
     public enum WebSocketTypeEnum
     {
-        ping = 0, // 心跳包
-        pong = 1, // 心跳回應包
+        // 心跳包
+        ping = 0,
+        // 心跳回應包
+        pong = 1, 
+        /// <summary>
+        /// 搜尋帳號
+        /// </summary>
+        Search_Account = 2,
+        /// <summary>
+        /// 發出好友邀請
+        /// </summary>
+        Invite_friend_sent = 3,
+        /// <summary>
+        /// 接受好友邀請
+        /// </summary>
+        Invite_friend_accepted = 4,
+        /// <summary>
+        /// 拒絕好友邀請
+        /// </summary>
+        Invite_friend_rejected = 5,
+        /// <summary>
+        /// 移除好友
+        /// </summary>
+        Friend_removed = 6,
+        /// <summary>
+        /// 添加黑名單
+        /// </summary>
+        Blacklist_added = 7,
+        /// <summary>
+        /// 移除黑名單
+        /// </summary>
+        Blacklist_removed = 8, 
     }
 }

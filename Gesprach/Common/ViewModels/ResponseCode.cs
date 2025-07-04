@@ -52,6 +52,12 @@
         /// </summary>
         BAD_REQUEST = -8,
 
+        /// <summary>
+        /// 需求不存在
+        /// </summary>
+        REQUEST_NOT_FOUND = -9,
+
+
         // Auth
 
         /// <summary>
@@ -226,5 +232,26 @@
         /// 檔案格式不符合
         /// </summary>
         FILE_FORMAT_NOT_ALLOWED = -4007,
+
+        // 好友、黑名單相關
+
+        /// <summary>
+        /// 好友已存在
+        /// </summary>
+        FRIEND_EXIST = -5001,
+
+        /// <summary>
+        /// 好友不存在
+        /// </summary>
+        FRIEND_NOT_FOUND = -5002,
+        /// <summary>
+        /// 好友達上限
+        /// </summary>
+        FRIEND_MAX_COUNT = -5003,
+
+        /// <summary>
+        /// 黑名單不存在
+        /// </summary>
+        BLACKLIST_NOT_FOUND = -5004,
     }
 }

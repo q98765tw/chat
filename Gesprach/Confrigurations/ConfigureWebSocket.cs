@@ -12,8 +12,8 @@ namespace Gesprach.Confrigurations
             services.AddSingleton<WebSocketConnectionManager>();
             services.AddSingleton<RealtimeEventHandler>();
 
-            services.AddHostedService<HeartbeatMonitorService>();
-            services.AddHostedService<PingService>();
+            //services.AddHostedService<HeartbeatMonitorService>();
+            //services.AddHostedService<PingService>();
 
             return services;
         }

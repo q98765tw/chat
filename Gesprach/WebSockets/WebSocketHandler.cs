@@ -2,6 +2,7 @@
 using Gesprach.Common;
 using Gesprach.Common.Enums;
 using Gesprach.Data.Entities;
+using Gesprach.Services.Contacts;
 using Gesprach.WebSockets;
 using Gesprach.WebSockets.EventHandler;
 using Gesprach.WebSockets.WsModels;
@@ -17,14 +18,16 @@ namespace Gesprach.WebSockets
     {
         private readonly WebSocketConnectionManager _manager;
         private readonly RealtimeEventHandler _eventHandler;
+        private readonly IServiceScopeFactory _serviceScopeFactory;
         private readonly ILogger<WebSocketHandler> _logger;
-
         public WebSocketHandler(WebSocketConnectionManager manager,
             RealtimeEventHandler eventHandler,
+            IServiceScopeFactory serviceScopeFactory,
             ILogger<WebSocketHandler> logger)
         {
             _manager = manager;
             _eventHandler = eventHandler;
+            _serviceScopeFactory = serviceScopeFactory;
             _logger = logger;
         }
 
@@ -87,11 +90,19 @@ namespace Gesprach.WebSockets
 
                     if (result.MessageType == WebSocketMessageType.Text)
                     {
-                        var request = JsonConvert.DeserializeObject<WebSocketRequest>(serializedMessage);
-
-                        if (request == null || !Enum.IsDefined(typeof(WebSocketTypeEnum), request.Type))
+                        WebSocketRequest? request;
+                        try
                         {
-                            await SendErrorAsync(socket, "Invalid request format", request?.WebSocketId);
+                            request = JsonConvert.DeserializeObject<WebSocketRequest>(serializedMessage);
+                        }
+                        catch (JsonException ex)
+                        {
+                            await SendErrorAsync(socket, "Invalid JSON format", null);
+                            continue;
+                        }
+                        catch (Exception ex)
+                        {
+                            await SendErrorAsync(socket, "Unknown error while parsing request", null);
                             continue;
                         }
 
@@ -136,22 +147,134 @@ namespace Gesprach.WebSockets
         }
         public virtual async Task ReceiveAsync(WebSocketPack pack, WebSocketRequest request)
         {
-            // 處理不同類型的 WebSocket 請求
+            var socket = pack.WebSocket;
+
             if (request.Type == WebSocketTypeEnum.ping)
             {
                 Console.WriteLine($"收到 ping from {pack.UserId}");
-                var socket = pack.WebSocket;
                 pack.LastHeartbeat = DateTime.UtcNow;
-                await SendResponseAsync(socket, "pong", request.WebSocketId);
+                await SendResponseAsync(socket, "pong", request.WebSocketId, request.Type);
+                return;
             }
 
             if (request.Type == WebSocketTypeEnum.pong)
             {
                 pack.LastHeartbeat = DateTime.UtcNow;
                 Console.WriteLine($"收到 pong from {pack.UserId}");
+                return;
+            }
+
+            if (request.Type == WebSocketTypeEnum.Search_Account)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.SearchAccountAsync(
+                        userId: pack.UserId,
+                        account: request.Payload["account"]?.Value<string>(),
+                        phone: request.Payload["phone"]?.Value<string>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
+
+            if (request.Type == WebSocketTypeEnum.Invite_friend_sent)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.SendFriendRequestAsync(
+                        senderId: pack.UserId,
+                        receiverId: request.Payload["receiverId"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
+
+            if (request.Type == WebSocketTypeEnum.Invite_friend_accepted)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.AcceptFriendRequestAsync(
+                        ReceiverUserId: pack.UserId,
+                        SenderUserId: request.Payload["SenderUserId"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
+
+            if (request.Type == WebSocketTypeEnum.Invite_friend_rejected)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.RejectFriendRequestAsync(
+                        ReceiverUserId: pack.UserId,
+                        SenderUserId: request.Payload["SenderUserId"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
+
+            if (request.Type == WebSocketTypeEnum.Friend_removed)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.RemoveFriendAsync(
+                        userIdA: pack.UserId,
+                        userIdB: request.Payload["userIdB"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
+
+            if (request.Type == WebSocketTypeEnum.Blacklist_added)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.AddBlacklistAsync(
+                        userId: pack.UserId,
+                        blackUserId: request.Payload["blackUserId"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
+
+            if (request.Type == WebSocketTypeEnum.Blacklist_removed)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.RemoveBlacklistAsync(
+                        userId: pack.UserId,
+                        blackUserId: request.Payload["blackUserId"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
             }
         }
 
+        private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)
+        {
+            try
+            {
+                await handler();
+            }
+            catch (Exception ex)
+            {
+                await SendErrorAsync(socket, "Invalid request payload", webSocketId);
+            }
+        }
         public async Task SendErrorAsync(WebSocket socket, string errorMessage, string websocketId)
         {
             var response = new WebSocketResponse
@@ -166,7 +289,13 @@ namespace Gesprach.WebSockets
             await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
         }
 
-        public async Task SendResponseAsync(WebSocket socket, string message, string websocketId)
+        public async Task SendResponseAsync<T>(WebSocket socket, T json, string websocketId, WebSocketTypeEnum type)
+        {
+            string result = JsonConvert.SerializeObject(json);
+            await SendResponseAsync(socket, result, websocketId, type);
+        }
+
+        public async Task SendResponseAsync(WebSocket socket, string message, string websocketId, WebSocketTypeEnum type)
         {
             var response = new WebSocketResponse
             {

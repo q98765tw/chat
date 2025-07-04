@@ -88,13 +88,17 @@ namespace Gesprach.Data.Entities
         public virtual ICollection<Friend> FriendRelationsAsUserA { get; set; }
         public virtual ICollection<Friend> FriendRelationsAsUserB { get; set; }
 
-        // FriendHistory 發起方 / 對象方
-        public virtual ICollection<FriendHistory> FriendActionsAsInitiator { get; set; }
-        public virtual ICollection<FriendHistory> FriendActionsAsTarget { get; set; }
+        // ConactHistory 發起方 / 對象方
+        public virtual ICollection<ConactHistory> ConactActionsAsInitiator { get; set; }
+        public virtual ICollection<ConactHistory> ConactActionsAsTarget { get; set; }
 
         // FriendRequest 發送 / 接收方
         public virtual ICollection<FriendRequest> FriendRequestsSent { get; set; }
         public virtual ICollection<FriendRequest> FriendRequestsReceived { get; set; }
+
+        // Blacklist 黑名單（黑名單使用者 / 被黑名單使用者）
+        public virtual ICollection<Blacklist> BlacklistBlackUsers { get; set; }
+        public virtual ICollection<Blacklist> BlacklistUsers { get; set; }
 
     }
 }

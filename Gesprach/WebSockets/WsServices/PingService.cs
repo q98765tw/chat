@@ -1,4 +1,5 @@
-﻿using System.Net.WebSockets;
+﻿using Gesprach.Common.Enums;
+using System.Net.WebSockets;
 using System.Text;
 
 namespace Gesprach.WebSockets.WsServices
@@ -27,7 +28,7 @@ namespace Gesprach.WebSockets.WsServices
                             Console.WriteLine($"送 ping to {conn.UserId}");
                             try
                             {
-                                await _handler.SendResponseAsync(conn.WebSocket,"ping","ping-ws");
+                                await _handler.SendResponseAsync(conn.WebSocket,"ping","ping-ws", WebSocketTypeEnum.ping);
                             }
                             catch (WebSocketException ex)
                             {

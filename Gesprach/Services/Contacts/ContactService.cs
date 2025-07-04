@@ -1,0 +1,396 @@
+﻿using Gesprach.Common;
+using Gesprach.Common.ViewModels;
+using Gesprach.Data.Entities;
+using Gesprach.Data.Persistence;
+using Gesprach.Dtos.Reponse.Contact;
+using Microsoft.EntityFrameworkCore;
+using static Gesprach.Common.Enums.FriendEnum;
+
+namespace Gesprach.Services.Contacts
+{
+    public class ContactService : IContactService
+    {
+        private readonly GesprachDbContext _dbContext;
+        private readonly ILogger<ContactService> _logger;
+        public ContactService(
+            GesprachDbContext dbContext,
+            ILogger<ContactService> logger)
+        {
+            _dbContext = dbContext;
+            _logger = logger;
+        }
+        public async Task<ResponseDataModel<List<ConactHistoryResponse>>> SyncConactHistoryAsync(int userId, int historyId)
+        {
+            var history = await _dbContext.ConactHistories
+                .Where(o => o.UserId == userId || o.TargetUserId == userId)
+                .Where(o => o.Id > historyId)
+                .OrderBy(h => h.Id)
+                .Select(o => new ConactHistoryResponse
+                {
+                    UserId = o.UserId,
+                    TargetUserId = o.TargetUserId,
+                    Action = o.Action
+                })
+                .ToListAsync();
+
+            if (history == null || !history.Any())
+            {
+                return new(ResponseCode.SUCCESS);
+            }
+            return new(history);
+        }
+        public async Task<ResponseDataModel<SearchAccountResponse>> SearchAccountAsync(int userId, string account, string phone)
+        {
+            var user = _dbContext.Users.AsQueryable();
+            if (!string.IsNullOrWhiteSpace(account))
+            {
+                user = user.Where(u => u.Account == account);
+            }
+            if (!string.IsNullOrWhiteSpace(phone))
+            {
+                user = user.Where(u => u.PhoneNumber == phone);
+            }
+            var userData = await user
+                .Select(u => new SearchAccountResponse
+                {
+                    UserId = u.Id,
+                    Avatar = u.Avatar,
+                    NickName = u.NickName,
+                    Account = u.Account,
+                    InviteFriendType = InviteFriendType.pending // 預設為等待中
+                })
+                .FirstOrDefaultAsync();
+
+            if (user == null || userData == null)
+            {
+                return new(ResponseCode.ACCOUNT_NOT_FOUND);
+            }
+            // 檢查是否已經是好友
+            var isFriend = await _dbContext.Friends.AnyAsync(o =>
+                (o.UserIdA == Math.Min(userId, userData.UserId) &&
+                 o.UserIdB == Math.Max(userId, userData.UserId)));
+
+            if (isFriend)
+            {
+                userData.InviteFriendType = InviteFriendType.accepted; // 已經是好友
+            }
+            else
+            {
+                // 檢查是否已經發送過請求
+                var existingRequest = await _dbContext.FriendRequests
+                    .Where(fr => fr.SenderUserId == userId && fr.ReceiverUserId == userData.UserId)
+                    .FirstOrDefaultAsync();
+
+                if (existingRequest == null)
+                {
+                    userData.InviteFriendType = InviteFriendType.no_request; // 已經發送過請求
+                }
+                else
+                {
+                    userData.InviteFriendType = existingRequest.InviteFriendType; // 已經發送過請求
+                }
+            }
+            return new(userData);
+        }
+        public async Task<ResponseModel> SendFriendRequestAsync(int userIdA, int userIdB)
+        {
+            var sender = await _dbContext.Users.FindAsync(userIdA);
+            var receiver = await _dbContext.Users.FindAsync(userIdB);
+            if (sender == null || receiver == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            //檢查是否為好友
+            var isFriend = await _dbContext.Friends.AnyAsync(o =>
+                (o.UserIdA == Math.Min(userIdA, userIdB) &&
+                o.UserIdB == Math.Max(userIdA, userIdB)));
+            if (isFriend)
+            {
+                return new(ResponseCode.FRIEND_EXIST);
+            }
+            //檢查好友滿額
+            var receiverFriendCount = await _dbContext.Friends
+                .CountAsync(o => o.UserIdA == userIdB || o.UserIdB == userIdB);
+            if (receiverFriendCount >= AuthConstants.Constant.FriendMaxCount)
+            {
+                return new(ResponseCode.FRIEND_MAX_COUNT);
+            }
+            var existingRequest = await _dbContext.FriendRequests
+                .Where(fr => fr.SenderUserId == userIdA && fr.ReceiverUserId == userIdB)
+                .FirstOrDefaultAsync();
+            // 檢查是否已經是好友
+            if (existingRequest != null && existingRequest.InviteFriendType == InviteFriendType.accepted)
+            { 
+                return new(ResponseCode.FRIEND_EXIST);
+            }
+            // 檢查是否已經發送過請求
+            if (existingRequest != null && existingRequest.InviteFriendType == InviteFriendType.pending)
+            {
+                return new(ResponseCode.SUCCESS);
+            }
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                if (existingRequest == null)
+                {
+                    var friendRequest = new FriendRequest
+                    {
+                        SenderUserId = userIdA,
+                        ReceiverUserId = userIdB,
+                        InviteFriendType = InviteFriendType.pending // 預設為等待中
+                    };
+                    await _dbContext.FriendRequests.AddAsync(friendRequest);
+                }
+                else
+                {
+                    existingRequest.InviteFriendType = InviteFriendType.pending; // 更新為等待中
+                }
+                var friendHistory = new ConactHistory
+                {
+                    UserId = userIdA,
+                    TargetUserId = userIdB,
+                    Action = FriendHistoryAction.Invite_friend_sent,
+                };
+                await _dbContext.ConactHistories.AddAsync(friendHistory);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending friend request");
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR);
+            }
+        }
+        /// <summary>
+        /// 接受好友邀請
+        /// </summary>
+        /// <param name="userIdB">被發的人</param>
+        /// <param name="userIdA">發的人</param>
+        /// <returns></returns>
+        public async Task<ResponseModel> AcceptFriendRequestAsync(int ReceiverUserId, int SenderUserId)
+        {
+            var request = await _dbContext.FriendRequests
+                .Where(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId)
+                .FirstOrDefaultAsync();
+            if (request == null)
+            {
+                return new(ResponseCode.REQUEST_NOT_FOUND);
+            }
+            if (request.InviteFriendType != InviteFriendType.pending)
+            {
+                return new(ResponseCode.BAD_REQUEST);
+            }
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 更新好友請求狀態為已接受
+                request.InviteFriendType = InviteFriendType.accepted;
+                _dbContext.FriendRequests.Update(request);
+                // 新增好友關係
+                var friend = new Friend
+                {
+                    UserIdA = Math.Min(ReceiverUserId, SenderUserId),
+                    UserIdB = Math.Max(ReceiverUserId, SenderUserId)
+                };
+                await _dbContext.Friends.AddAsync(friend);
+                // 新增聯絡歷史紀錄
+                var history = new ConactHistory
+                {
+                    UserId = ReceiverUserId,
+                    TargetUserId = SenderUserId,
+                    Action = FriendHistoryAction.Invite_friend_accepted
+                };
+                await _dbContext.ConactHistories.AddAsync(history);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error accepting friend request");
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR);
+            }
+        }
+        /// <summary>
+        /// 拒絕好友邀請
+        /// </summary>
+        /// <param name="ReceiverUserId"></param>
+        /// <param name="SenderUserId"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel> RejectFriendRequestAsync(int ReceiverUserId, int SenderUserId)
+        {
+            var request = await _dbContext.FriendRequests
+                .Where(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId)
+                .FirstOrDefaultAsync();
+            if (request == null)
+            {
+                return new(ResponseCode.REQUEST_NOT_FOUND);
+            }
+            if (request.InviteFriendType != InviteFriendType.pending)
+            {
+                return new(ResponseCode.BAD_REQUEST);
+            }
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 更新好友請求狀態為已拒絕
+                request.InviteFriendType = InviteFriendType.no_request;
+                _dbContext.FriendRequests.Update(request);
+                // 新增聯絡歷史紀錄
+                var history = new ConactHistory
+                {
+                    UserId = ReceiverUserId,
+                    TargetUserId = SenderUserId,
+                    Action = FriendHistoryAction.Invite_friend_rejected
+                };
+                await _dbContext.ConactHistories.AddAsync(history);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error rejecting friend request");
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR);
+            }
+        }
+        /// <summary>
+        /// 移除好友
+        /// </summary>
+        /// <param name="userIdA"></param>
+        /// <param name="userIdB"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel> RemoveFriendAsync(int userIdA, int userIdB)
+        {
+            var sender = await _dbContext.Users.FindAsync(userIdA);
+            var receiver = await _dbContext.Users.FindAsync(userIdB);
+            if (sender == null || receiver == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            // 檢查是否為好友
+            var friend = await _dbContext.Friends
+                .Where(o => o.UserIdA == Math.Min(userIdA, userIdB) &&
+                            o.UserIdB == Math.Max(userIdA, userIdB))
+                .FirstOrDefaultAsync();
+            if (friend == null)
+            {
+                return new(ResponseCode.FRIEND_NOT_FOUND);
+            }
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                _dbContext.Friends.Remove(friend);
+                var friendRequest = await _dbContext.FriendRequests
+                    .Where(fr => (fr.SenderUserId == userIdA && fr.ReceiverUserId == userIdB) ||
+                                 (fr.SenderUserId == userIdB && fr.ReceiverUserId == userIdA))
+                    .FirstOrDefaultAsync();
+                if (friendRequest != null)
+                {
+                    _dbContext.FriendRequests.Remove(friendRequest);
+                }
+                var history = new ConactHistory
+                {
+                    UserId = userIdA,
+                    TargetUserId = userIdB,
+                    Action = FriendHistoryAction.Friend_removed
+                };
+                await _dbContext.ConactHistories.AddAsync(history);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error removing friend");
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR);
+            }
+        }
+        public async Task<ResponseModel> AddBlacklistAsync(int userId, int blackUserId)
+        {
+            var sender = await _dbContext.Users.FindAsync(userId);
+            var receiver = await _dbContext.Users.FindAsync(blackUserId);
+            if (sender == null || receiver == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            // 檢查是否已經在黑名單中
+            var isBlacklisted = await _dbContext.Blacklists.AnyAsync(o =>
+                (o.UserId == userId && o.BlackUserId == blackUserId));
+            if (isBlacklisted)
+            {
+                return new(ResponseCode.SUCCESS);
+            }
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                var blacklist = new Blacklist
+                {
+                    UserId = userId,
+                    BlackUserId = blackUserId
+                };
+                await _dbContext.Blacklists.AddAsync(blacklist);
+                var history = new ConactHistory
+                {
+                    UserId = userId,
+                    TargetUserId = blackUserId,
+                    Action = FriendHistoryAction.Blacklist_added
+                };
+                await _dbContext.ConactHistories.AddAsync(history);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error adding to blacklist");
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR);
+            }
+        }
+        public async Task<ResponseModel> RemoveBlacklistAsync(int userId, int blackUserId)
+        {
+            var sender = await _dbContext.Users.FindAsync(userId);
+            var receiver = await _dbContext.Users.FindAsync(blackUserId);
+            if (sender == null || receiver == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            // 檢查是否在黑名單中
+            var blacklist = await _dbContext.Blacklists
+                .Where(o => o.UserId == userId && o.BlackUserId == blackUserId)
+                .FirstOrDefaultAsync();
+            if (blacklist == null)
+            {
+                return new(ResponseCode.BLACKLIST_NOT_FOUND);
+            }
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                _dbContext.Blacklists.Remove(blacklist);
+                var history = new ConactHistory
+                {
+                    UserId = userId,
+                    TargetUserId = blackUserId,
+                    Action = FriendHistoryAction.Blacklist_removed
+                };
+                await _dbContext.ConactHistories.AddAsync(history);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error removing from blacklist");
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR);
+            }
+        }
+    }
+}
