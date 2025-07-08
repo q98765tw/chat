@@ -33,6 +33,10 @@
         /// <summary>
         /// 移除黑名單
         /// </summary>
-        Blacklist_removed = 8, 
+        Blacklist_removed = 8,
+        /// <summary>
+        /// 同步通訊錄
+        /// </summary>
+        SyncConactHistory = 9,
     }
 }

@@ -262,6 +262,20 @@ namespace Gesprach.WebSockets
                     await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
                 }, socket, request.WebSocketId, request.Type);
             }
+
+            if (request.Type == WebSocketTypeEnum.SyncConactHistory)
+            {
+                await HandleSafelyAsync(async () =>
+                {
+                    using var scope = _serviceScopeFactory.CreateScope();
+                    var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
+                    var result = await contactService.SyncConactHistoryAsync(
+                        userId: pack.UserId,
+                        historyId: request.Payload["historyId"].Value<int>()
+                    );
+                    await SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }, socket, request.WebSocketId, request.Type);
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)
