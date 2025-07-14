@@ -38,5 +38,13 @@
         /// 同步通訊錄
         /// </summary>
         SyncConactHistory = 9,
+        /// <summary>
+        /// 同步聊天歷史紀錄
+        /// </summary>
+        SyncMessageHistory = 10,
+        /// <summary>
+        /// 發送聊天訊息
+        /// </summary>
+        Message_added = 11,
     }
 }

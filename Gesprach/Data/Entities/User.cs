@@ -100,5 +100,7 @@ namespace Gesprach.Data.Entities
         public virtual ICollection<Blacklist> BlacklistBlackUsers { get; set; }
         public virtual ICollection<Blacklist> BlacklistUsers { get; set; }
 
+        public virtual ICollection<RoomMember> RoomMembers { get; set; }
+
     }
 }

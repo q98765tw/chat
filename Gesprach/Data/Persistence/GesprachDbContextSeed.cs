@@ -46,6 +46,16 @@ namespace Gesprach.Data.Persistence
                     await dbContext.Users.AddRangeAsync(GetPreconfiguredUsers());
                     await dbContext.SaveChangesAsync();
                 }
+                if (!await dbContext.Rooms.AnyAsync())
+                {
+                    await dbContext.Rooms.AddRangeAsync(GetPreconfiguredRooms());
+                    await dbContext.SaveChangesAsync();
+                }
+                if (!await dbContext.RoomMembers.AnyAsync())
+                {
+                    await dbContext.RoomMembers.AddRangeAsync(GetPreconfiguredRoomMembers());
+                    await dbContext.SaveChangesAsync();
+                }
             }
             catch (Exception ex)
             {
@@ -172,6 +182,44 @@ namespace Gesprach.Data.Persistence
                     NickName ="測試User帳號2",
                     Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local)
                 },
+            };
+        }
+
+        private static IEnumerable<Room> GetPreconfiguredRooms()
+        {
+            return new List<Room>
+            { 
+                new()
+                {
+                    Id = 1,
+                    Type = Common.Enums.RoomEnum.RoomType.One,
+                    State = Common.Enums.RoomEnum.RoomState.Normal,
+                    Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local)
+                },
+            };
+        }
+        private static IEnumerable<RoomMember> GetPreconfiguredRoomMembers()
+        {
+            return new List<RoomMember>
+            {
+                new()
+                {
+                    Id = 1,
+                    RoomId = 1,
+                    UserId = 1,
+                    State = Common.Enums.RoomEnum.MemberState.Join,
+                    Rule = Common.Enums.RoomEnum.MemberRule.Normal,
+                    Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local)
+                },
+                new()
+                {
+                    Id = 2,
+                    RoomId = 1,
+                    UserId = 2,
+                    State = Common.Enums.RoomEnum.MemberState.Join,
+                    Rule = Common.Enums.RoomEnum.MemberRule.Normal,
+                    Create = new DateTime(2024, 11, 20, 15, 00, 00, DateTimeKind.Local)
+                }
             };
         }
     }

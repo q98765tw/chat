@@ -8,6 +8,8 @@ namespace Gesprach.Confrigurations
     {
         public static IServiceCollection AddWebSocket(this IServiceCollection services)
         {
+            services.AddSingleton<IWebSocketResponseSender, WebSocketResponseSender>();
+
             services.AddSingleton<WebSocketHandler>();
             services.AddSingleton<WebSocketConnectionManager>();
             services.AddSingleton<RealtimeEventHandler>();

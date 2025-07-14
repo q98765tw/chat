@@ -5,6 +5,7 @@ using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Contact;
 using Microsoft.EntityFrameworkCore;
 using static Gesprach.Common.Enums.FriendEnum;
+using static Gesprach.Common.Enums.RoomEnum;
 
 namespace Gesprach.Services.Contacts
 {
@@ -27,6 +28,7 @@ namespace Gesprach.Services.Contacts
                 .OrderBy(h => h.Id)
                 .Select(o => new ConactHistoryResponse
                 {
+                    HistoryId = o.Id,
                     UserId = o.UserId,
                     TargetUserId = o.TargetUserId,
                     Action = o.Action
@@ -204,6 +206,28 @@ namespace Gesprach.Services.Contacts
                     Action = FriendHistoryAction.Invite_friend_accepted
                 };
                 await _dbContext.ConactHistories.AddAsync(history);
+                // 新增房間
+                var room = new Gesprach.Data.Entities.Room
+                {
+                    Type = RoomType.One,
+                    State = RoomState.Normal,
+                };
+                await _dbContext.Rooms.AddAsync(room);
+                // 新增房間成員
+                var roomMemberA = new RoomMember
+                {
+                    UserId = ReceiverUserId,
+                    RoomId = room.Id,
+                    Rule = MemberRule.Normal
+                };
+                var roomMemberB = new RoomMember
+                {
+                    UserId = SenderUserId,
+                    RoomId = room.Id,
+                    Rule = MemberRule.Normal
+                };
+                await _dbContext.RoomMembers.AddAsync(roomMemberA);
+                await _dbContext.RoomMembers.AddAsync(roomMemberB);
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return new(ResponseCode.SUCCESS);

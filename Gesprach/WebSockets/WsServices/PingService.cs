@@ -8,11 +8,13 @@ namespace Gesprach.WebSockets.WsServices
     {
         private readonly WebSocketConnectionManager _connectionManager;
         private readonly WebSocketHandler _handler;
+        private readonly IWebSocketResponseSender _responseSender;
 
-        public PingService(WebSocketConnectionManager connectionManager, WebSocketHandler handler)
+        public PingService(WebSocketConnectionManager connectionManager, WebSocketHandler handler, IWebSocketResponseSender responseSender)
         {
             _connectionManager = connectionManager;
             _handler = handler;
+            _responseSender = responseSender;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -28,7 +30,7 @@ namespace Gesprach.WebSockets.WsServices
                             Console.WriteLine($"送 ping to {conn.UserId}");
                             try
                             {
-                                await _handler.SendResponseAsync(conn.WebSocket,"ping","ping-ws", WebSocketTypeEnum.ping);
+                                await _responseSender.SendResponseAsync(conn.WebSocket,"ping","ping-ws", WebSocketTypeEnum.ping);
                             }
                             catch (WebSocketException ex)
                             {

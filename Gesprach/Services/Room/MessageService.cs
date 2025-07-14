@@ -1,0 +1,127 @@
+﻿using Gesprach.Common;
+using Gesprach.Common.ViewModels;
+using Gesprach.Data.Entities;
+using Gesprach.Data.Persistence;
+using Gesprach.Dtos.Reponse.Message;
+using Gesprach.Services.Contacts;
+using Gesprach.WebSockets.EventHandler;
+using Gesprach.WebSockets.WsModels;
+using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
+using static Gesprach.Common.Enums.FriendEnum;
+
+namespace Gesprach.Services.Room
+{
+    public class MessageService : IMessageService
+    {
+        private readonly RealtimeEventHandler _handler;
+        private readonly GesprachDbContext _dbContext;
+        private readonly ILogger<MessageService> _logger;
+        public MessageService(
+            RealtimeEventHandler handler,
+            GesprachDbContext dbContext,
+            ILogger<MessageService> logger)
+        {
+            _handler = handler;
+            _dbContext = dbContext;
+            _logger = logger;
+        }
+        /// <summary>
+        /// 發送聊天訊息
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <param name="content"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel> SendMessageAsync(int userId, int roomId, string content)
+        {
+            // 符合以下條件的字串才是合法：
+            // - 最多100字元
+            // - 不能全是換行符
+            bool isValid = Regex.IsMatch(content ?? "", @"^(?![\r\n]+$)[\s\S]{0,100}$");
+
+            if (!isValid)
+            {
+                return new(ResponseCode.BAD_PARAMS, "Content must be at most 100 characters and not only line breaks.");
+            }
+
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 加訊息
+                var message = new Message
+                {
+                    UserId = userId,
+                    RoomId = roomId,
+                    Content = content,
+                };
+                await _dbContext.Messages.AddAsync(message);
+                await _dbContext.SaveChangesAsync();
+                // 加訊息歷史紀錄
+                var messageHistory = new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = roomId,
+                    MessageId = message.Id,
+                };
+                await _dbContext.MessageHistories.AddAsync(messageHistory);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR,ex.Message);
+            }
+
+            //發送ws訊息
+            var userIdList = await _dbContext.RoomMembers
+                .Where(o => o.RoomId == roomId && o.UserId != userId)
+                .Select(rm => rm.UserId)
+                .ToListAsync();
+
+            await _handler.MessageSendAsync(new MessageSendEvent
+            {
+                SendUserId = userIdList,
+                Content = content
+            });
+
+            return new(ResponseCode.SUCCESS);
+        }
+        public async Task<ResponseDataModel<List<MessageHistoryResponse>>> SyncMessageHistoryAsync(int userId, int historyId)
+        {
+            var roomList = await _dbContext.RoomMembers
+                .Where(rm => rm.UserId == userId)
+                .Select(rm => rm.RoomId)
+                .ToListAsync();
+
+            var history = await _dbContext.MessageHistories
+                .Where(mh => roomList.Contains(mh.RoomId) && mh.Id > historyId)
+                .OrderBy(mh => mh.Id)
+                .Include(mh => mh.Message)
+                .AsNoTracking()
+                .Select(mh => new MessageHistoryResponse
+                {
+                    HistoryId = mh.Id,
+                    UserId = mh.UserId,
+                    RoomId = mh.RoomId,
+                    MessageId = mh.MessageId,
+                    Action = mh.Action,
+                    Content = mh.Message.Content ?? string.Empty
+                })
+                .ToListAsync();
+
+            if (history == null || !history.Any())
+            {
+                return new(ResponseCode.SUCCESS);
+            }
+            return new(history);
+        }
+    }
+}

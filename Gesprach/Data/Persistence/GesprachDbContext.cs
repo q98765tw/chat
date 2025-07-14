@@ -30,7 +30,10 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<ConactHistory> ConactHistories { get; set; }
         public virtual DbSet<FriendRequest> FriendRequests { get; set; }
         public virtual DbSet<Blacklist> Blacklists { get; set; }
-
+        public virtual DbSet<Room> Rooms { get; set; }
+        public virtual DbSet<RoomMember> RoomMembers { get; set; }
+        public virtual DbSet<Message> Messages { get; set; }
+        public virtual DbSet<MessageHistory> MessageHistories { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -263,6 +266,11 @@ namespace Gesprach.Data.Persistence
 
             modelBuilder.Entity<ConactHistory>(entity =>
             {
+                // 加上索引
+                entity.HasIndex(e => new { e.Id, e.UserId, e.TargetUserId }, "IX_ConactHistories_Id_UserId_TargetUserId");
+                entity.HasIndex(e => e.UserId, "IX_ConactHistories_UserId");
+                entity.HasIndex(e => e.TargetUserId, "IX_ConactHistories_TargetUserId");
+
                 entity.Property(e => e.UserId)
                     .IsRequired();
 
@@ -281,10 +289,6 @@ namespace Gesprach.Data.Persistence
                     .WithMany(p => p.ConactActionsAsTarget)
                     .HasForeignKey(d => d.TargetUserId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
-
-                // 加上索引
-                entity.HasIndex(e => e.UserId);
-                entity.HasIndex(e => e.TargetUserId);
 
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
@@ -339,6 +343,7 @@ namespace Gesprach.Data.Persistence
                         e => e,
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
             });
+
             modelBuilder.Entity<Blacklist>(entity =>
             {
                 entity.HasIndex(e => e.BlackUserId, "IX_Blacklists_BlackUserId");
@@ -369,6 +374,157 @@ namespace Gesprach.Data.Persistence
                     .HasForeignKey(d => d.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+
+            modelBuilder.Entity<Room>(entity =>
+            {
+                entity.Property(e => e.Type)
+                    .IsRequired();
+
+                entity.Property(e => e.State)
+                    .IsRequired();
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
+            modelBuilder.Entity<RoomMember>(entity =>
+            {
+                entity.HasIndex(e => e.RoomId, "IX_RoomMembers_RoomId");
+                entity.HasIndex(e => e.UserId, "IX_RoomMembers_UserId");
+                entity.HasIndex(e => new { e.RoomId, e.UserId }, "IX_RoomMembers_RoomId_UserId")
+                    .IsUnique();
+
+                entity.Property(e => e.State)
+                    .IsRequired();
+
+                entity.Property(e => e.Rule)
+                    .IsRequired();
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+                
+                entity.HasOne(d => d.Room)
+                    .WithMany(p => p.RoomMembers)
+                    .HasForeignKey(d => d.RoomId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                
+                entity.HasOne(d => d.User)
+                    .WithMany(p => p.RoomMembers)
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Message>(entity =>
+            {
+                entity.HasIndex(e => e.RoomId, "IX_Messages_RoomId");
+                entity.HasIndex(e => e.UserId, "IX_Messages_UserId");
+                entity.HasIndex(e => new { e.RoomId, e.UserId }, "IX_Messages_RoomId_UserId");
+                entity.HasIndex(e => e.ReplyMessageId, "IX_Messages_ReplyMessageId");
+
+                entity.Property(e => e.State)
+                    .IsRequired();
+
+                entity.Property(e => e.Type)
+                    .IsRequired();
+
+                entity.Property(e => e.Content)
+                    .IsRequired()
+                    .HasMaxLength(1000);
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+
+                entity.HasOne(d => d.Room)
+                    .WithMany(p => p.Messages)
+                    .HasForeignKey(d => d.RoomId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.User)
+                    .WithMany()
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.ReplyMessage)
+                    .WithMany(p => p.InverseReplyMessage)
+                    .HasForeignKey(d => d.ReplyMessageId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<MessageHistory>(entity =>
+            {
+                entity.HasIndex(e => e.RoomId, "IX_MessageHistories_RoomId");
+                entity.HasIndex(e => e.UserId, "IX_MessageHistories_UserId");
+                entity.HasIndex(e => new { e.RoomId, e.UserId }, "IX_MessageHistories_RoomId_UserId");
+                entity.HasIndex(e => new { e.RoomId, e.Id }, "IX_MessageHistories_RoomId_Id");
+                entity.HasIndex(e => e.MessageId, "IX_MessageHistories_MessageId");
+
+                entity.Property(e => e.UserId)
+                    .IsRequired();
+
+                entity.Property(e => e.RoomId)
+                    .IsRequired();
+
+                entity.Property(e => e.Action)
+                    .IsRequired();
+
+                entity.HasOne(d => d.User)
+                    .WithMany()
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.Room)
+                    .WithMany()
+                    .HasForeignKey(d => d.RoomId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.Message)
+                    .WithMany()
+                    .HasForeignKey(d => d.MessageId)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+               
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
         }
 
         partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

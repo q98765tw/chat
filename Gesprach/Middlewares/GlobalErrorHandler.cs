@@ -31,6 +31,11 @@ namespace Gesprach.Middlewares
 
         private static async Task HandleExceptionAsync(HttpContext context, Exception ex)
         {
+            if (context.WebSockets.IsWebSocketRequest)
+            {
+                // WebSocket 錯誤不可寫 response
+                return;
+            }
             context.Response.StatusCode = StatusCodes.Status200OK;
             context.Response.ContentType = MediaTypeNames.Application.Json;
 

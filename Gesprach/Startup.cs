@@ -75,6 +75,8 @@ namespace Gesprach
 
             services.AddWebSocket();
 
+            services.AddEventBus();
+
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)

@@ -1,0 +1,45 @@
+﻿namespace Gesprach.Common.Enums
+{
+    public class MessageEnum
+    {
+        public enum MessageType 
+        {
+            /// <summary>
+            /// 一般文字
+            /// </summary>
+            Text = 0,
+        }
+        public enum MessageState
+        {
+            /// <summary>
+            /// 正常顯示
+            /// </summary>
+            Normal = 0,
+
+            /// <summary>
+            /// 撤回
+            /// </summary>
+            Withdrawn = 1,
+
+            /// <summary>
+            /// 刪除
+            /// </summary>
+            Deleted = 2,
+        }
+        public enum MessageHistoryAction
+        {
+            /// <summary>
+            /// 發送消息
+            /// </summary>
+            SendMessage = 0,
+            /// <summary>
+            /// 撤回消息
+            /// </summary>
+            WithdrawMessage = 1,
+            /// <summary>
+            /// 刪除消息
+            /// </summary>
+            DeleteMessage = 2,
+        }
+    }
+}
