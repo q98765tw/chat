@@ -3,6 +3,8 @@ using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Contact;
+using Gesprach.WebSockets.EventHandler;
+using Gesprach.WebSockets.WsModels;
 using Microsoft.EntityFrameworkCore;
 using static Gesprach.Common.Enums.FriendEnum;
 using static Gesprach.Common.Enums.RoomEnum;
@@ -13,12 +15,15 @@ namespace Gesprach.Services.Contacts
     {
         private readonly GesprachDbContext _dbContext;
         private readonly ILogger<ContactService> _logger;
+        private readonly RealtimeEventHandler _handler;
         public ContactService(
             GesprachDbContext dbContext,
-            ILogger<ContactService> logger)
+            ILogger<ContactService> logger,
+            RealtimeEventHandler handler)
         {
             _dbContext = dbContext;
             _logger = logger;
+            _handler = handler;
         }
         public async Task<ResponseDataModel<List<ConactHistoryResponse>>> SyncConactHistoryAsync(int userId, int historyId)
         {
@@ -157,6 +162,14 @@ namespace Gesprach.Services.Contacts
                 await _dbContext.ConactHistories.AddAsync(friendHistory);
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                //發送 WS 通知給 userIdB
+                await _handler.MessageSendAsync(new MessageSendEvent
+                {
+                    SendUserId = new List<int> { userIdB },
+                    Content = $"您收到來自 {sender.NickName} 的好友邀請"
+                });
+
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
@@ -169,28 +182,31 @@ namespace Gesprach.Services.Contacts
         /// <summary>
         /// 接受好友邀請
         /// </summary>
-        /// <param name="userIdB">被發的人</param>
-        /// <param name="userIdA">發的人</param>
+        /// <param name="ReceiverUserId">被發的人</param>
+        /// <param name="SenderUserId">發的人</param>
         /// <returns></returns>
         public async Task<ResponseModel> AcceptFriendRequestAsync(int ReceiverUserId, int SenderUserId)
         {
             var request = await _dbContext.FriendRequests
-                .Where(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId);
+
             if (request == null)
             {
                 return new(ResponseCode.REQUEST_NOT_FOUND);
             }
+
             if (request.InviteFriendType != InviteFriendType.pending)
             {
                 return new(ResponseCode.BAD_REQUEST);
             }
+
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
                 // 更新好友請求狀態為已接受
                 request.InviteFriendType = InviteFriendType.accepted;
                 _dbContext.FriendRequests.Update(request);
+
                 // 新增好友關係
                 var friend = new Friend
                 {
@@ -198,6 +214,7 @@ namespace Gesprach.Services.Contacts
                     UserIdB = Math.Max(ReceiverUserId, SenderUserId)
                 };
                 await _dbContext.Friends.AddAsync(friend);
+
                 // 新增聯絡歷史紀錄
                 var history = new ConactHistory
                 {
@@ -206,6 +223,7 @@ namespace Gesprach.Services.Contacts
                     Action = FriendHistoryAction.Invite_friend_accepted
                 };
                 await _dbContext.ConactHistories.AddAsync(history);
+
                 // 新增房間
                 var room = new Gesprach.Data.Entities.Room
                 {
@@ -213,6 +231,8 @@ namespace Gesprach.Services.Contacts
                     State = RoomState.Normal,
                 };
                 await _dbContext.Rooms.AddAsync(room);
+                await _dbContext.SaveChangesAsync();
+
                 // 新增房間成員
                 var roomMemberA = new RoomMember
                 {
@@ -228,8 +248,19 @@ namespace Gesprach.Services.Contacts
                 };
                 await _dbContext.RoomMembers.AddAsync(roomMemberA);
                 await _dbContext.RoomMembers.AddAsync(roomMemberB);
+
+                // 儲存所有異動
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                // 發送 WS 通知給發送邀請的人
+                var receiver = await _dbContext.Users.FindAsync(ReceiverUserId);
+                await _handler.MessageSendAsync(new MessageSendEvent
+                {
+                    SendUserId = new List<int> { SenderUserId },
+                    Content = $"您的好友邀請已被 {receiver?.NickName ?? "對方"} 接受"
+                });
+
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
