@@ -1,8 +1,10 @@
-﻿using Gesprach.Common;
+﻿using Coravel;
+using Gesprach.Common;
 using Gesprach.Common.ViewModels;
 using Gesprach.Confrigurations;
 using Gesprach.Data.Persistence;
 using Gesprach.Middlewares;
+using Gesprach.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.FileProviders;
@@ -77,6 +79,8 @@ namespace Gesprach
 
             services.AddEventBus();
 
+            services.AddBackgroundTask();
+
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)
@@ -142,8 +146,19 @@ namespace Gesprach
             {
                 endpoints.MapControllers();
             });
+            BackgroundJobs(app);
         }
+        private static void BackgroundJobs(IApplicationBuilder app)
+        {
+            app.ApplicationServices.UseScheduler(scheduler =>
+            {
+                scheduler.Schedule<ClearExpiredDataTask>()
+                    .Cron("0 0 * * *")
+                    .Zoned(TimeZoneInfo.Local)
+                    .PreventOverlapping(nameof(ClearExpiredDataTask));
 
+            }).LogScheduledTaskProgress();
+        }
         //初始化資料庫 之後再加
         private void InitializeDatabase(IApplicationBuilder app, ILogger logger)
         {

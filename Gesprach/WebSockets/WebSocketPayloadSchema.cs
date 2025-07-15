@@ -15,7 +15,8 @@ namespace Gesprach.WebSockets
             { WebSocketTypeEnum.Blacklist_removed, new[] { "blackUserId" } },
             { WebSocketTypeEnum.SyncConactHistory, new[] { "historyId" } },
             { WebSocketTypeEnum.SyncMessageHistory, new[] { "historyId" } },
-            { WebSocketTypeEnum.Message_added, new[] { "roomId", "content" } },
+            { WebSocketTypeEnum.Message_Added_Text, new[] { "roomId", "content" } },
+            { WebSocketTypeEnum.Message_Added_Image, new[] { "roomId", "fileName", "contentType", "fileData" } }
         };
     }
 }

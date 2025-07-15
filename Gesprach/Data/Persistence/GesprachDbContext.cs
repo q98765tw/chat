@@ -35,6 +35,7 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<Message> Messages { get; set; }
         public virtual DbSet<MessageHistory> MessageHistories { get; set; }
 
+        public virtual DbSet<Chatfile> Chatfiles { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // 指定資料庫的定序與字符集 ~ Unicode 9.0、不區分重音符號、不區分大小寫
@@ -439,6 +440,7 @@ namespace Gesprach.Data.Persistence
                 entity.HasIndex(e => e.UserId, "IX_Messages_UserId");
                 entity.HasIndex(e => new { e.RoomId, e.UserId }, "IX_Messages_RoomId_UserId");
                 entity.HasIndex(e => e.ReplyMessageId, "IX_Messages_ReplyMessageId");
+                entity.HasIndex(e => e.Create, "IX_Messages_Create");
 
                 entity.Property(e => e.State)
                     .IsRequired();
@@ -447,7 +449,6 @@ namespace Gesprach.Data.Persistence
                     .IsRequired();
 
                 entity.Property(e => e.Content)
-                    .IsRequired()
                     .HasMaxLength(1000);
 
                 entity.Property(e => e.Create)
@@ -475,6 +476,11 @@ namespace Gesprach.Data.Persistence
                 entity.HasOne(d => d.ReplyMessage)
                     .WithMany(p => p.InverseReplyMessage)
                     .HasForeignKey(d => d.ReplyMessageId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(d => d.Chatfile)
+                    .WithMany()
+                    .HasForeignKey(d => d.ChatfileId)
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
@@ -525,6 +531,22 @@ namespace Gesprach.Data.Persistence
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
             });
 
+            modelBuilder.Entity<Chatfile>(entity =>
+            {
+                entity.HasIndex(e => e.LastModified, "IX_Chatfiles_LastModified");
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null); 
+            });
         }
 
         partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

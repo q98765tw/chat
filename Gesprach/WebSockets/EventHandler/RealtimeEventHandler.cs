@@ -55,7 +55,7 @@ namespace Gesprach.WebSockets.EventHandler
             List<Task> tasks = new();
             foreach (var pack in packs)
             {
-                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, data.Content, "get-message", Common.Enums.WebSocketTypeEnum.Message_added));
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, data.Content, "get-message", Common.Enums.WebSocketTypeEnum.Message_Added_Text));
             }
             try
             {

@@ -43,8 +43,12 @@
         /// </summary>
         SyncMessageHistory = 10,
         /// <summary>
-        /// 發送聊天訊息
+        /// 發送聊天訊息_文字
         /// </summary>
-        Message_added = 11,
+        Message_Added_Text = 11,
+        /// <summary>
+        /// 發送聊天訊息_檔案
+        /// </summary>
+        Message_Added_Image = 12,
     }
 }

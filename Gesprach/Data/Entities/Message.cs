@@ -12,6 +12,10 @@ namespace Gesprach.Data.Entities
         /// </summary>
         public int? ReplyMessageId { get; set; }
         /// <summary>
+        /// 聊天檔案Id
+        /// </summary>
+        public int? ChatfileId { get; set; } = null;
+        /// <summary>
         /// 訊息格式
         /// </summary>
         public MessageType Type { get; set; }
@@ -19,11 +23,12 @@ namespace Gesprach.Data.Entities
         /// 訊息狀態
         /// </summary>
         public MessageState State { get; set; }
-        public string Content { get; set; }
+        public string Content { get; set; } = string.Empty;
+        public string FileUrl { get; set; } = string.Empty;
         public virtual User User { get; set; }
         public virtual Message ReplyMessage { get; set; }
         public virtual Room Room { get; set; }
-
+        public virtual Chatfile Chatfile { get; set; }
         public virtual ICollection<Message> InverseReplyMessage { get; set; }
 
     }
