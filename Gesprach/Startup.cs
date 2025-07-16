@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.FileProviders;
 using Newtonsoft.Json;
 using Serilog;
+using System.Text;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 namespace Gesprach
@@ -81,6 +82,29 @@ namespace Gesprach
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILogger<Startup> logger)
         {
+            app.Map("/ws-md", appBuilder =>
+            {
+                appBuilder.Run(async context =>
+                {
+                    var env = appBuilder.ApplicationServices.GetRequiredService<IWebHostEnvironment>();
+
+                    // 讀取 Markdown 檔
+                    var mdPath = Path.Combine(env.WebRootPath, "docs", "ws.md");
+                    var mdContent = await File.ReadAllTextAsync(mdPath, Encoding.UTF8);
+
+                    // 轉換 Markdown → HTML
+                    var htmlBody = Markdig.Markdown.ToHtml(mdContent);
+
+                    // 套用 HTML 模板
+                    var templatePath = Path.Combine(env.WebRootPath, "template", "wsdoc.html");
+                    var template = await File.ReadAllTextAsync(templatePath, Encoding.UTF8);
+                    var finalHtml = template.Replace("##DOCSBODY##", htmlBody);
+
+                    context.Response.ContentType = "text/html; charset=utf-8";
+                    await context.Response.WriteAsync(finalHtml, Encoding.UTF8);
+                });
+            });
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
