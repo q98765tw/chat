@@ -10,7 +10,7 @@ title: ws文檔
 ws url: 
 
 ```
-ws(wss)://{tenantDomainName}/ws
+ws(wss)://{DomainName}/ws
 ```
 
 需在 header 或 querystring 帶入 token, 例如:
