@@ -1,4 +1,9 @@
 ---
+title: gesprach文檔
+
+---
+
+---
 title: ws文檔
 
 ---
@@ -48,7 +53,10 @@ Ping Pong 測試返回
 
 ### [2] Search_Account
 
-搜尋帳號
+搜尋帳號  
+account: 帳號  
+phone: 手機號碼  
+
 
 ```json
 {
@@ -61,10 +69,31 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+
+```json
+{
+    "WebSocketId": "search123",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"data\":{\"UserId\":1,\"Avatar\":\"SampleAvatar.png\",\"NickName\":\"測試User帳號\",\"Account\":\"user1\",\"InviteFriendType\":2},\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+userId: 用戶ID  
+avatar: 用戶頭像  
+nickName: 用戶暱稱  
+account: 用戶帳號  
+inviteFriendType: 邀請好友類型 (0: 等待中 1: 已接受, 2: 已拒絕、尚未發送請求)  
+
+
 
 ### [3] Invite_friend_sent
 
-發出好友邀請
+發出好友邀請  
+receiverId: 接收者ID  
 
 ```json
 {
@@ -76,10 +105,26 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+
+```json
+{
+    "WebSocketId": "invite1",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+
+
 
 ### [4] Invite_friend_accepted
 
-接受好友邀請
+接受好友邀請  
+SenderUserId: 發送者ID  
 
 ```json
 {
@@ -91,10 +136,26 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+
+```json
+{
+    "WebSocketId": "accept1",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+
+
 
 ### [5] Invite_friend_rejected
 
-拒絕好友邀請
+拒絕好友邀請  
+SenderUserId: 發送者ID  
 
 ```json
 {
@@ -106,10 +167,26 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+
+```json
+{
+    "WebSocketId": "reject1",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+
+
 
 ### [6] Friend_removed
 
-移除好友
+移除好友  
+userIdB: 被移除的好友ID  
 
 ```json
 {
@@ -121,10 +198,25 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+
+```json
+{
+    "WebSocketId": "remove1",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+
 
 ### [7] Blacklist_added
 
-添加黑名單
+添加黑名單  
+blackUserId: 被加入黑名單的用戶ID  
 
 ```json
 {
@@ -136,10 +228,25 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+```json
+{
+    "WebSocketId": "black1",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+
+
 
 ### [8] Blacklist_removed
 
-移除黑名單
+移除黑名單  
+blackUserId: 被移除黑名單的用戶ID  
 
 ```json
 {
@@ -151,10 +258,24 @@ Ping Pong 測試返回
 }
 ```
 
+回覆
+```json
+{
+    "WebSocketId": "black2",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+
 
 ### [9] SyncConactHistory
 
-同步通訊錄
+同步通訊錄  
+historyId: 通訊錄歷史紀錄ID  
 
 ```json
 {
@@ -165,6 +286,24 @@ Ping Pong 測試返回
   }
 }
 ```
+
+回覆
+```json
+{
+    "WebSocketId": "sync1",
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"data\":[{\"HistoryId\":1,\"UserId\":3,\"TargetUserId\":2,\"Action\":0},{\"HistoryId\":2,\"UserId\":2,\"TargetUserId\":3,\"Action\":1},{\"HistoryId\":3,\"UserId\":3,\"TargetUserId\":2,\"Action\":4},{\"HistoryId\":4,\"UserId\":3,\"TargetUserId\":2,\"Action\":5},{\"HistoryId\":5,\"UserId\":3,\"TargetUserId\":2,\"Action\":6},{\"HistoryId\":17,\"UserId\":3,\"TargetUserId\":2,\"Action\":0}],\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+HistoryId: 通訊錄歷史紀錄ID  
+UserId: 用戶ID  
+TargetUserId: 目標用戶ID  
+Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好友邀請, 3: 添加好友, 4: 移除好友, 5: 添加黑名單, 6: 移除黑名單)  
+
 
 
 ### [10] SyncMessageHistory
@@ -181,6 +320,25 @@ Ping Pong 測試返回
 
 ```
 
+回覆
+```json
+{
+    "WebSocketId": null,
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"data\":[{\"HistoryId\":1,\"UserId\":2,\"RoomId\":3,\"MessageId\":1,\"Action\":0,\"Content\":\"哈囉你好 👋\"},{\"HistoryId\":2,\"UserId\":1,\"RoomId\":3,\"MessageId\":2,\"Action\":0,\"Content\":\"謝謝再見 👋\"}],\"code\":1,\"msg\":null}"
+    },
+    "Error": null
+}
+```
+HistoryId: 聊天歷史紀錄ID  
+UserId: 用戶ID  
+RoomId: 聊天室ID  
+MessageId: 訊息ID  
+Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息)  
+Content: 訊息內容  
+
 
 ### [11] Message_added
 
@@ -193,5 +351,18 @@ Ping Pong 測試返回
     "roomId": 123,
     "content": "嗨!你好"
   }
+}
+```
+
+回覆
+```json
+{
+    "WebSocketId": null,
+    "Type": 0,
+    "Success": true,
+    "Data": {
+        "message": "{\"code\":1,\"msg\":null}"
+    },
+    "Error": null
 }
 ```
