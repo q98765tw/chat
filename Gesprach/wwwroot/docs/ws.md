@@ -376,6 +376,6 @@ Content: 訊息內容
   "Error": null
 }
 ```
-ReceiverId: 接收者ID
-InviterId: 發送者ID
-InviterName: 發送者名稱
+ReceiverId: 接收者ID  
+InviterId: 發送者ID  
+InviterName: 發送者名稱  
