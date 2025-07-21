@@ -361,3 +361,21 @@ Content: 訊息內容
     "Error": null
 }
 ```
+
+
+### [101] 收到好友邀請
+
+```json
+{
+  "WebSocketId": "f52b1dc5-a199-4e5a-86c0-2ce4eaaf20d3",
+  "Type": 101,
+  "Success": true,
+  "Data": {
+    "message": "{\"ReceiverId\":2,\"InviterId\":1,\"InviterName\":\"測試User帳號\"}"
+  },
+  "Error": null
+}
+```
+ReceiverId: 接收者ID
+InviterId: 發送者ID
+InviterName: 發送者名稱

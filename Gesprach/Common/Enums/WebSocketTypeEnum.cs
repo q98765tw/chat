@@ -46,5 +46,9 @@
         /// 發送聊天訊息
         /// </summary>
         Message_added = 11,
+        /// <summary>
+        /// 新好友邀請
+        /// </summary>
+        Friend_invite_received = 101,
     }
 }

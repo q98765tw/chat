@@ -164,10 +164,11 @@ namespace Gesprach.Services.Contacts
                 await transaction.CommitAsync();
 
                 //發送 WS 通知給 userIdB
-                await _handler.MessageSendAsync(new MessageSendEvent
+                await _handler.NewFriendInviteAsync(new NewFriendInviteEvent
                 {
-                    SendUserId = new List<int> { userIdB },
-                    Content = $"您收到來自 {sender.NickName} 的好友邀請"
+                    ReceiverId = userIdB,
+                    InviterId = userIdA,
+                    InviterName = sender.NickName
                 });
 
                 return new(ResponseCode.SUCCESS);

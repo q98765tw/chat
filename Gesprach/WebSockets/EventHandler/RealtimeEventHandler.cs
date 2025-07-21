@@ -66,5 +66,32 @@ namespace Gesprach.WebSockets.EventHandler
                 //_logger.LogError(ex, "KickByUserId 發生錯誤");
             }
         }
+
+        // 新增好友邀請事件處理
+        public async Task NewFriendInviteAsync(NewFriendInviteEvent data)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => o.UserId == data.ReceiverId);
+
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(
+                    pack.WebSocket,
+                    data, // 傳送 NewFriendInviteEvent 物件作為 Data
+                    pack.ConnectionId, // WebSocketId
+                    Common.Enums.WebSocketTypeEnum.Friend_invite_received
+                ));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "NewFriendInviteAsync 發生錯誤");
+            }
+        }
     }
 }

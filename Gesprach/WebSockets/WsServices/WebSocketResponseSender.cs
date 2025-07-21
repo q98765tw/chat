@@ -20,6 +20,7 @@ namespace Gesprach.WebSockets.WsServices
             var response = new WebSocketResponse
             {
                 WebSocketId = websocketId,
+                Type = type,
                 Success = true,
                 Data = JToken.FromObject(new { message })
             };
