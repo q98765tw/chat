@@ -3,11 +3,6 @@ title: gesprach文檔
 
 ---
 
----
-title: ws文檔
-
----
-
 ## 建立連接
 
 需要先調用 `getWebSocketToken` api 取得 websocket token (簡稱token)
