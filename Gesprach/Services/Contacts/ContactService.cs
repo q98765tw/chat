@@ -1,10 +1,12 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Contact;
 using Gesprach.WebSockets.EventHandler;
 using Gesprach.WebSockets.WsModels;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using static Gesprach.Common.Enums.FriendEnum;
 using static Gesprach.Common.Enums.RoomEnum;
@@ -256,10 +258,13 @@ namespace Gesprach.Services.Contacts
 
                 // 發送 WS 通知給發送邀請的人
                 var receiver = await _dbContext.Users.FindAsync(ReceiverUserId);
-                await _handler.MessageSendAsync(new MessageSendEvent
+
+                // 發送 WS 通知給發送邀請的人（原邀請者）
+                await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
                 {
-                    SendUserId = new List<int> { SenderUserId },
-                    Content = $"您的好友邀請已被 {receiver?.NickName ?? "對方"} 接受"
+                    ReceiverId = SenderUserId, // 通知原本的邀請者
+                    AccepterId = ReceiverUserId, // 同意邀請的人
+                    AccepterName = receiver.NickName // 同意者的暱稱
                 });
 
                 return new(ResponseCode.SUCCESS);

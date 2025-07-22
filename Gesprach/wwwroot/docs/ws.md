@@ -379,3 +379,20 @@ Content: 訊息內容
 ReceiverId: 接收者ID  
 InviterId: 發送者ID  
 InviterName: 發送者名稱  
+
+
+### [102] 好友邀請被接受
+```json
+{
+    "WebSocketId": "d34d5059-99ea-4fe0-896c-ea1620a229df",
+    "Type": 102,
+    "Success": true,
+    "Data": {
+        "message": "{\"ReceiverId\":1,\"AccepterId\":2,\"AccepterName\":\"測試User帳號2\"}"
+    },
+    "Error": null
+}
+```
+ReceiverId: 接收者ID  
+AccepterId: 接受者ID  
+AccepterName: 接受者名稱  

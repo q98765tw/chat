@@ -50,5 +50,9 @@
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,
+        /// <summary>
+        /// 好友邀請同意
+        /// </summary>
+        Friend_invite_accepted = 102,
     }
 }

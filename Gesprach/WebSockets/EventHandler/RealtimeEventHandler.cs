@@ -1,4 +1,5 @@
-﻿using Gesprach.WebSockets.WsModels;
+﻿using Gesprach.Common.Enums;
+using Gesprach.WebSockets.WsModels;
 using Gesprach.WebSockets.WsServices;
 using System.Reflection.Metadata;
 
@@ -70,17 +71,37 @@ namespace Gesprach.WebSockets.EventHandler
         // 新增好友邀請事件處理
         public async Task NewFriendInviteAsync(NewFriendInviteEvent data)
         {
+            await SendNotificationToUserAsync(
+                data.ReceiverId,
+                data,
+                WebSocketTypeEnum.Friend_invite_received
+            );
+        }
+
+        // 好友同意事件處理
+        public async Task FriendInviteAcceptedAsync(FriendInviteAcceptedEvent data)
+        {
+            await SendNotificationToUserAsync(
+                data.ReceiverId,
+                data,
+                WebSocketTypeEnum.Friend_invite_accepted
+            );
+        }
+
+        // 共用的發送邏輯
+        private async Task SendNotificationToUserAsync<T>(int userId, T data, WebSocketTypeEnum type)
+        {
             var packs = _manager.GetAllConnections()
-                .Where(o => o.UserId == data.ReceiverId);
+                .Where(o => o.UserId == userId);
 
             List<Task> tasks = new();
             foreach (var pack in packs)
             {
                 tasks.Add(_responseSender.SendResponseAsync(
                     pack.WebSocket,
-                    data, // 傳送 NewFriendInviteEvent 物件作為 Data
-                    pack.ConnectionId, // WebSocketId
-                    Common.Enums.WebSocketTypeEnum.Friend_invite_received
+                    data,
+                    pack.ConnectionId,
+                    type
                 ));
             }
 
@@ -90,7 +111,7 @@ namespace Gesprach.WebSockets.EventHandler
             }
             catch (Exception ex)
             {
-                //_logger.LogError(ex, "NewFriendInviteAsync 發生錯誤");
+                //_logger.LogError(ex, "SendNotificationToUserAsync 發生錯誤: {Type}", type);
             }
         }
     }
