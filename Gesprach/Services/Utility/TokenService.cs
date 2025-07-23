@@ -3,6 +3,7 @@ using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
+using Gesprach.Dtos.Reponse.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -63,7 +64,7 @@ namespace Gesprach.Services.Utility
             return Task.FromResult(GenerateToken(claims));
         }
 
-        public async Task<ResponseDataModel<string>> GenerateWebSocketToken(int userId, Guid userGuid, string platform)
+        public async Task<ResponseDataModel<WsTokenResponse>> GenerateWebSocketToken(int userId, Guid userGuid, string platform)
         {
             var claims = new List<Claim>
             {
@@ -87,8 +88,14 @@ namespace Gesprach.Services.Utility
 
             var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
-            return new ResponseDataModel<string>(ResponseCode.SUCCESS, tokenString);
+            var wsTokenResponse = new WsTokenResponse
+            {
+                Token = tokenString
+            };
+
+            return new ResponseDataModel<WsTokenResponse>(wsTokenResponse);
         }
+
         private string GenerateToken(List<Claim> claims)
         {
             var tokenHandler = new JwtSecurityTokenHandler();

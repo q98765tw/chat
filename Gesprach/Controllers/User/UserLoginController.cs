@@ -121,7 +121,7 @@ namespace Gesprach.Controllers.User
 
         [Authorize]
         [HttpPost("getwebsockettoken")]
-        public async Task<ActionResult<ResponseDataModel<string>>> GetWebSocketToken()
+        public async Task<ActionResult<ResponseDataModel<WsTokenResponse>>> GetWebSocketToken()
         {
             var user = HttpContext.User;
             // 從 JWT claim 中解析資料
