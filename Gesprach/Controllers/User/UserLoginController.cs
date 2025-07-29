@@ -8,6 +8,7 @@ using Gesprach.Data.Persistence;
 using Gesprach.Dtos.Reponse.Auth;
 using Gesprach.Dtos.Reponse.User;
 using Gesprach.Dtos.Request.User;
+using Gesprach.Services;
 using Gesprach.Services.Auth;
 using Gesprach.Services.Users;
 using Gesprach.Services.Utility;
@@ -36,7 +37,7 @@ namespace Gesprach.Controllers.User
             ) : base(dbContext, logger)
         {
             _userService = userService;
-            _tokenService = tokenService;   
+            _tokenService = tokenService;
         }
 
         /// <summary>
