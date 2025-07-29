@@ -19,6 +19,46 @@ ws(wss)://{DomainName}/ws
 ws://localhost/ws?token=123456
 ```
 
+## WebSocket 訊息類型
+```json
+Type: WebSocketMessageType
+
+心跳包:Type = 0,
+
+心跳回應包:Type = 1, 
+
+搜尋帳號:Type = 2,
+
+發出好友邀請:Type = 3,
+
+接受好友邀請:Type = 4,
+
+拒絕好友邀請:Type = 5,
+
+移除好友:Type = 6,
+    
+添加黑名單:Type = 7,
+    
+移除黑名單:Type = 8,
+
+同步通訊錄:Type = 9,
+    
+同步聊天歷史紀錄:Type = 10,
+
+發送聊天訊息:Type = 11,
+
+新好友邀請:Type = 101,
+    
+好友邀請同意:Type = 102,
+```
+
+## 關於websocketID
+
+```json
+websocketID 我現在如果是app發過來的request 吐回去的websocketID 會跟你給的一樣
+如果是單純server to client  websocketID 我現在是亂帶(可以再討論)
+```
+
 ## 連接測試
 
 可推送以下類型的訊息, Server端接收後會馬上推送相關回應
@@ -69,7 +109,7 @@ phone: 手機號碼
 ```json
 {
     "WebSocketId": "search123",
-    "Type": 0,
+    "Type": 2,
     "Success": true,
     "Data": {
         "message": "{\"data\":{\"UserId\":1,\"Avatar\":\"SampleAvatar.png\",\"NickName\":\"測試User帳號\",\"Account\":\"user1\",\"InviteFriendType\":2},\"code\":1,\"msg\":null}"
@@ -105,7 +145,7 @@ receiverId: 接收者ID
 ```json
 {
     "WebSocketId": "invite1",
-    "Type": 0,
+    "Type": 3,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
@@ -136,7 +176,7 @@ SenderUserId: 發送者ID
 ```json
 {
     "WebSocketId": "accept1",
-    "Type": 0,
+    "Type": 4,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
@@ -167,7 +207,7 @@ SenderUserId: 發送者ID
 ```json
 {
     "WebSocketId": "reject1",
-    "Type": 0,
+    "Type": 5,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
@@ -198,7 +238,7 @@ userIdB: 被移除的好友ID
 ```json
 {
     "WebSocketId": "remove1",
-    "Type": 0,
+    "Type": 6,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
@@ -227,7 +267,7 @@ blackUserId: 被加入黑名單的用戶ID
 ```json
 {
     "WebSocketId": "black1",
-    "Type": 0,
+    "Type": 7,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
@@ -257,7 +297,7 @@ blackUserId: 被移除黑名單的用戶ID
 ```json
 {
     "WebSocketId": "black2",
-    "Type": 0,
+    "Type": 8,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
@@ -286,7 +326,7 @@ historyId: 通訊錄歷史紀錄ID
 ```json
 {
     "WebSocketId": "sync1",
-    "Type": 0,
+    "Type": 9,
     "Success": true,
     "Data": {
         "message": "{\"data\":[{\"HistoryId\":1,\"UserId\":3,\"TargetUserId\":2,\"Action\":0},{\"HistoryId\":2,\"UserId\":2,\"TargetUserId\":3,\"Action\":1},{\"HistoryId\":3,\"UserId\":3,\"TargetUserId\":2,\"Action\":4},{\"HistoryId\":4,\"UserId\":3,\"TargetUserId\":2,\"Action\":5},{\"HistoryId\":5,\"UserId\":3,\"TargetUserId\":2,\"Action\":6},{\"HistoryId\":17,\"UserId\":3,\"TargetUserId\":2,\"Action\":0}],\"code\":1,\"msg\":null}"
@@ -319,7 +359,7 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
 ```json
 {
     "WebSocketId": null,
-    "Type": 0,
+    "Type": 10,
     "Success": true,
     "Data": {
         "message": "{\"data\":[{\"HistoryId\":1,\"UserId\":2,\"RoomId\":3,\"MessageId\":1,\"Action\":0,\"Content\":\"哈囉你好 👋\"},{\"HistoryId\":2,\"UserId\":1,\"RoomId\":3,\"MessageId\":2,\"Action\":0,\"Content\":\"謝謝再見 👋\"}],\"code\":1,\"msg\":null}"
@@ -353,7 +393,7 @@ Content: 訊息內容
 ```json
 {
     "WebSocketId": null,
-    "Type": 0,
+    "Type": 11,
     "Success": true,
     "Data": {
         "message": "{\"code\":1,\"msg\":null}"
