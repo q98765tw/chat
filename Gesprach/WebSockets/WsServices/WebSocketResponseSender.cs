@@ -32,7 +32,6 @@ namespace Gesprach.WebSockets.WsServices
                 Type = type,
                 Success = true,
                 Data = JToken.FromObject(new { message }),
-                Type = type
             };
             var json = JsonConvert.SerializeObject(response);
             var bytes = Encoding.UTF8.GetBytes(json);

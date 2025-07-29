@@ -112,7 +112,15 @@ phone: 手機號碼
     "Type": 2,
     "Success": true,
     "Data": {
-        "message": "{\"data\":{\"UserId\":1,\"Avatar\":\"SampleAvatar.png\",\"NickName\":\"測試User帳號\",\"Account\":\"user1\",\"InviteFriendType\":2},\"code\":1,\"msg\":null}"
+        "data": {
+            "UserId": 2,
+            "Avatar": "SampleAvatar.png",
+            "NickName": "測試User帳號2",
+            "Account": "user2",
+            "InviteFriendType": 2
+        },
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -148,7 +156,8 @@ receiverId: 接收者ID
     "Type": 3,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -179,7 +188,8 @@ SenderUserId: 發送者ID
     "Type": 4,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -210,7 +220,8 @@ SenderUserId: 發送者ID
     "Type": 5,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -241,7 +252,8 @@ userIdB: 被移除的好友ID
     "Type": 6,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -270,7 +282,8 @@ blackUserId: 被加入黑名單的用戶ID
     "Type": 7,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -300,7 +313,8 @@ blackUserId: 被移除黑名單的用戶ID
     "Type": 8,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -329,7 +343,22 @@ historyId: 通訊錄歷史紀錄ID
     "Type": 9,
     "Success": true,
     "Data": {
-        "message": "{\"data\":[{\"HistoryId\":1,\"UserId\":3,\"TargetUserId\":2,\"Action\":0},{\"HistoryId\":2,\"UserId\":2,\"TargetUserId\":3,\"Action\":1},{\"HistoryId\":3,\"UserId\":3,\"TargetUserId\":2,\"Action\":4},{\"HistoryId\":4,\"UserId\":3,\"TargetUserId\":2,\"Action\":5},{\"HistoryId\":5,\"UserId\":3,\"TargetUserId\":2,\"Action\":6},{\"HistoryId\":17,\"UserId\":3,\"TargetUserId\":2,\"Action\":0}],\"code\":1,\"msg\":null}"
+        "data": [
+            {
+                "HistoryId": 1,
+                "UserId": 1,
+                "TargetUserId": 2,
+                "Action": 0
+            },
+            {
+                "HistoryId": 2,
+                "UserId": 2,
+                "TargetUserId": 1,
+                "Action": 1
+            }
+        ],
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -362,7 +391,22 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
     "Type": 10,
     "Success": true,
     "Data": {
-        "message": "{\"data\":[{\"HistoryId\":1,\"UserId\":2,\"RoomId\":3,\"MessageId\":1,\"Action\":0,\"Content\":\"哈囉你好 👋\"},{\"HistoryId\":2,\"UserId\":1,\"RoomId\":3,\"MessageId\":2,\"Action\":0,\"Content\":\"謝謝再見 👋\"}],\"code\":1,\"msg\":null}"
+        "data": [
+            {
+                "HistoryId": 1,
+                "UserId": 1,
+                "RoomId": 2,
+                "MessageId": 1,
+                "ChatfileId": null,
+                "FileName": "",
+                "FileUrl": "",
+                "Create": "2025-07-29T10:24:13.751Z",
+                "Action": 0,
+                "Content": "嗨!你好"
+            }
+        ],
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -371,6 +415,10 @@ HistoryId: 聊天歷史紀錄ID
 UserId: 用戶ID  
 RoomId: 聊天室ID  
 MessageId: 訊息ID  
+ChatfileId: 聊天檔案ID (如果有的話)  
+FileName: 檔案名稱 (如果有的話)  
+FileUrl: 檔案URL (如果有的話)  
+Create: 創建時間  
 Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息)  
 Content: 訊息內容  
 
@@ -396,7 +444,8 @@ Content: 訊息內容
     "Type": 11,
     "Success": true,
     "Data": {
-        "message": "{\"code\":1,\"msg\":null}"
+        "code": 1,
+        "msg": null
     },
     "Error": null
 }
@@ -407,13 +456,15 @@ Content: 訊息內容
 
 ```json
 {
-  "WebSocketId": "f52b1dc5-a199-4e5a-86c0-2ce4eaaf20d3",
-  "Type": 101,
-  "Success": true,
-  "Data": {
-    "message": "{\"ReceiverId\":2,\"InviterId\":1,\"InviterName\":\"測試User帳號\"}"
-  },
-  "Error": null
+    "WebSocketId": "4809ca95-e517-4f1d-949b-901dc6f60469",
+    "Type": 101,
+    "Success": true,
+    "Data": {
+        "ReceiverId": 2,
+        "InviterId": 1,
+        "InviterName": "測試User帳號"
+    },
+    "Error": null
 }
 ```
 ReceiverId: 接收者ID  
@@ -424,11 +475,13 @@ InviterName: 發送者名稱
 ### [102] 好友邀請被接受
 ```json
 {
-    "WebSocketId": "d34d5059-99ea-4fe0-896c-ea1620a229df",
+    "WebSocketId": "f595a735-581f-43e7-8c05-7323695d92f3",
     "Type": 102,
     "Success": true,
     "Data": {
-        "message": "{\"ReceiverId\":1,\"AccepterId\":2,\"AccepterName\":\"測試User帳號2\"}"
+        "ReceiverId": 1,
+        "AccepterId": 2,
+        "AccepterName": "測試User帳號2"
     },
     "Error": null
 }
