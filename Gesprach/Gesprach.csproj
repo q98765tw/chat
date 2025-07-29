@@ -12,6 +12,7 @@
 
   <!-- 套件參考 -->
   <ItemGroup>
+    <PackageReference Include="Coravel" Version="6.0.2" />
     <PackageReference Include="Foundatio" Version="11.1.0" />
     <PackageReference Include="Markdig" Version="0.41.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.5" />
@@ -40,7 +41,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="WebSockets\EventHandler\" />
-    <Folder Include="wwwroot\uploads\" />
+    <Folder Include="wwwroot\uploads\chatfiles\" />
   </ItemGroup>
 
   <!-- ❌ 已移除重複掃描圖片設定，避免 dotnet publish 出錯 -->

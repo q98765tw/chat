@@ -8,6 +8,10 @@
             /// 一般文字
             /// </summary>
             Text = 0,
+            /// <summary>
+            /// 照片或圖片
+            /// </summary>
+            image = 1,
         }
         public enum MessageState
         {
@@ -40,6 +44,10 @@
             /// 刪除消息
             /// </summary>
             DeleteMessage = 2,
+            /// <summary>
+            /// 已讀
+            /// </summary>
+            Reed_Anchor = 3,
         }
     }
 }

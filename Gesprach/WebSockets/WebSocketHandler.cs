@@ -284,7 +284,7 @@ namespace Gesprach.WebSockets
                 });
             }
 
-            if (request.Type == WebSocketTypeEnum.Message_added)
+            if (request.Type == WebSocketTypeEnum.Message_Added_Text)
             {
                 await HandleRequestAsync(socket, request, async scope =>
                 {
@@ -293,6 +293,48 @@ namespace Gesprach.WebSockets
                         userId: pack.UserId,
                         roomId: request.Payload["roomId"].Value<int>(),
                         content: request.Payload["content"].Value<string>());
+                });
+            }
+
+            if (request.Type == WebSocketTypeEnum.Message_Added_File)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+
+                    int roomId = request.Payload["roomId"].Value<int>();
+                    string fileName = request.Payload["fileName"].Value<string>();
+                    string fileType = request.Payload["fileType"].Value<string>();
+                    string fileContentBase64 = request.Payload["fileContent"].Value<string>();
+
+                    // 將 Base64 解碼成 byte[]
+                    byte[] fileBytes = Convert.FromBase64String(fileContentBase64);
+
+                    // 這邊可以儲存檔案或直接傳給 service 層
+                    return await messageService.SendMessageAsync(
+                        userId: pack.UserId,
+                        roomId: roomId,
+                        fileName: fileName,
+                        contentType: fileType,
+                        fileData: fileBytes);
+                });
+            }
+
+            if (request.Type == WebSocketTypeEnum.Message_Reed_Anchor)
+            { 
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+
+                    int roomId = request.Payload["roomId"].Value<int>();
+                    int messageId = request.Payload["messageId"].Value<int>();
+
+                    // 這邊可以儲存檔案或直接傳給 service 層
+                    return await messageService.MessageAnchorAsync(
+                        userId: pack.UserId,
+                        roomId: roomId,
+                        messageId: messageId
+                        );
                 });
             }
         }
