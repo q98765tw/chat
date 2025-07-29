@@ -44,6 +44,10 @@
             /// 刪除消息
             /// </summary>
             DeleteMessage = 2,
+            /// <summary>
+            /// 已讀
+            /// </summary>
+            Reed_Anchor = 3,
         }
     }
 }

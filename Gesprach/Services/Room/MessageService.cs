@@ -10,6 +10,7 @@ using Gesprach.WebSockets.WsModels;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using static Gesprach.Common.Enums.FriendEnum;
+using static Gesprach.Common.Enums.MessageEnum;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Gesprach.Services.Room
@@ -94,7 +95,7 @@ namespace Gesprach.Services.Room
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
-                SendUserId = userIdList,
+                TargetUserIds = userIdList,
                 Content = content,
                 Create = DateTimeHelper.PrunedUtcNow()
             });
@@ -166,7 +167,7 @@ namespace Gesprach.Services.Room
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
-                SendUserId = userIdList,
+                TargetUserIds = userIdList,
                 Content = Path.GetFileName(fileName),
                 FileUrl = data.FileUrl,
                 Create = DateTimeHelper.PrunedUtcNow()
@@ -219,6 +220,47 @@ namespace Gesprach.Services.Room
             }
 
             return new(historyList);
+        }
+        public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId) 
+        {
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
+
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+            roomMember.LastMessageAnchor = messageId;
+            
+            var existHistory = await _dbContext.MessageHistories
+                .FirstOrDefaultAsync(mh => mh.RoomId == roomId && mh.UserId == userId && mh.MessageId == messageId);
+            if (existHistory != null)
+            {
+                return new(ResponseCode.SUCCESS);
+            }
+            var messageHistory = new MessageHistory
+            {
+                UserId = userId,
+                RoomId = roomId,
+                MessageId = messageId,
+                Action = MessageHistoryAction.Reed_Anchor
+            };
+            await _dbContext.MessageHistories.AddAsync(messageHistory);
+            await _dbContext.SaveChangesAsync();
+
+            // 自己UserId也要，有多平台
+            var roomMemberList = await _dbContext.RoomMembers
+                .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
+                .ToListAsync();
+
+            await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
+            {
+                TargetUserIds = roomMemberList.Select(o=>o.UserId).ToList(),
+                RoomId = roomId,
+                UserId = userId,
+                MessageAnchorId = messageId,
+            });
+            return new(ResponseCode.SUCCESS);
         }
     }
 }

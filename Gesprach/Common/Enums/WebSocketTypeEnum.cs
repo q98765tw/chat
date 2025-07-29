@@ -49,6 +49,10 @@
         /// <summary>
         /// 發送聊天訊息_檔案
         /// </summary>
-        Message_Added_Image = 12,
+        Message_Added_File = 12,
+        /// <summary>
+        /// 已讀錨點
+        /// </summary>
+        Message_Reed_Anchor = 13,
     }
 }

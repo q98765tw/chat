@@ -295,7 +295,8 @@ namespace Gesprach.WebSockets
                         content: request.Payload["content"].Value<string>());
                 });
             }
-            if (request.Type == WebSocketTypeEnum.Message_Added_Image)
+
+            if (request.Type == WebSocketTypeEnum.Message_Added_File)
             {
                 await HandleRequestAsync(socket, request, async scope =>
                 {
@@ -316,6 +317,24 @@ namespace Gesprach.WebSockets
                         fileName: fileName,
                         contentType: fileType,
                         fileData: fileBytes);
+                });
+            }
+
+            if (request.Type == WebSocketTypeEnum.Message_Reed_Anchor)
+            { 
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+
+                    int roomId = request.Payload["roomId"].Value<int>();
+                    int messageId = request.Payload["messageId"].Value<int>();
+
+                    // 這邊可以儲存檔案或直接傳給 service 層
+                    return await messageService.MessageAnchorAsync(
+                        userId: pack.UserId,
+                        roomId: roomId,
+                        messageId: messageId
+                        );
                 });
             }
         }

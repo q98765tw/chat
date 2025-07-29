@@ -51,11 +51,35 @@ namespace Gesprach.WebSockets.EventHandler
         public async Task MessageSendAsync(MessageSendEvent data)
         {
             var packs = _manager.GetAllConnections()
-                .Where(o => data.SendUserId.Contains(o.UserId));
+                .Where(o => data.TargetUserIds.Contains(o.UserId));
             List<Task> tasks = new();
             foreach (var pack in packs)
             {
                 tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, data.Content, "get-message", Common.Enums.WebSocketTypeEnum.Message_Added_Text));
+            }
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "KickByUserId 發生錯誤");
+            }
+        }
+        public async Task MessageAnchorAsync(MessageAnchorSendEvent data)
+        { 
+            var packs = _manager.GetAllConnections()
+                .Where(o => data.TargetUserIds.Contains(o.UserId));
+            List<Task> tasks = new();
+            var anchorData = new
+            {
+                data.RoomId,
+                data.UserId,
+                data.MessageAnchorId
+            };
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, anchorData, "message-anchor", Common.Enums.WebSocketTypeEnum.Message_Reed_Anchor));
             }
             try
             {

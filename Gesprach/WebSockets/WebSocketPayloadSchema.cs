@@ -16,7 +16,8 @@ namespace Gesprach.WebSockets
             { WebSocketTypeEnum.SyncConactHistory, new[] { "historyId" } },
             { WebSocketTypeEnum.SyncMessageHistory, new[] { "historyId" } },
             { WebSocketTypeEnum.Message_Added_Text, new[] { "roomId", "content" } },
-            { WebSocketTypeEnum.Message_Added_Image, new[] { "roomId", "fileName", "contentType", "fileData" } }
+            { WebSocketTypeEnum.Message_Added_File, new[] { "roomId", "fileName", "contentType", "fileData" } },
+            { WebSocketTypeEnum.Message_Reed_Anchor, new[] {"roomId", "messageId" } }
         };
     }
 }

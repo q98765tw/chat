@@ -15,6 +15,10 @@ namespace Gesprach.Data.Entities
         /// 身分
         /// </summary>
         public MemberRule Rule { get; set; }
+        /// <summary>
+        /// 已讀錨點
+        /// </summary>
+        public int? LastMessageAnchor { get; set; }
         public virtual Room Room { get; set; }
         public virtual User User { get; set; }
     }
