@@ -235,5 +235,30 @@ namespace Gesprach.Services.Users
 
             return new ResponseModel(ResponseCode.SUCCESS);
         }
+
+        public async Task<ResponseModel> Logout(int userId, Guid userGuid, UserPlatform platform)
+        {
+            var user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+                return new(ResponseCode.ACCOUNT_NOT_FOUND);
+
+            switch (platform)
+            {
+                case UserPlatform.Web:
+                    if (user.WebLoginGuid == userGuid)
+                        user.WebLoginGuid = null;
+                    break;
+                case UserPlatform.App:
+                    if (user.AppLoginGuid == userGuid)
+                        user.AppLoginGuid = null;
+                    break;
+                default:
+                    return new(ResponseCode.INVALID_PLATFORM);
+            }
+
+            await _dbContext.SaveChangesAsync();
+            return new(ResponseCode.SUCCESS);
+        }
+
     }
 }

@@ -119,6 +119,25 @@ namespace Gesprach.Controllers.User
             return await _userService.ChangeNickName(nickname, GetUserId().Value);
         }
 
+        /// <summary>
+        /// 登出
+        /// </summary>
+        /// <param name="platform">登出平台</param>
+        /// <returns></returns>
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<ActionResult<ResponseModel>> Logout(
+            [FromForm][Required] UserPlatform platform)
+        {
+            var user = HttpContext.User;
+            // 從 JWT claim 中解析資料
+            var userId = int.Parse(user.FindFirst(AuthConstants.Claim.UserId)?.Value ?? "0");
+            var userGuid = Guid.Parse(user.FindFirst(AuthConstants.Claim.UserGuid)?.Value ?? Guid.Empty.ToString());
+
+            return await _userService.Logout(userId, userGuid, platform);
+        }
+
+
         [Authorize]
         [HttpPost("getwebsockettoken")]
         public async Task<ActionResult<ResponseDataModel<WsTokenResponse>>> GetWebSocketToken()
