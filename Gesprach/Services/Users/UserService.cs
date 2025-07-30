@@ -175,6 +175,7 @@ namespace Gesprach.Services.Users
 
             UserInformationResponse response = new()
             {
+                userId = user.Id,
                 Account = user.Account,
                 NickName = user.NickName,
                 Avatar = FoldName + user.Avatar,

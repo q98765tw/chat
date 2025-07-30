@@ -5,6 +5,11 @@ namespace Gesprach.Dtos.Reponse.User
     public class UserInformationResponse
     {
         /// <summary>
+        /// 使用者id
+        /// </summary>
+        public int userId { get; set; }
+
+        /// <summary>
         /// 頭像
         /// </summary>
         public string Avatar { get; set; }
