@@ -1,6 +1,7 @@
 ﻿using Foundatio.Messaging;
 using Gesprach.Common;
 using Gesprach.Common.Enums;
+using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 //using Gesprach.Event;
 //using Gesprach.Event.Models;
@@ -256,9 +257,27 @@ namespace Gesprach.WebSockets
                 await HandleRequestAsync(socket, request, async scope =>
                 {
                     var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
-                    return await contactService.RemoveBlacklistAsync(
-                        userId: pack.UserId,
-                        blackUserId: request.Payload["blackUserId"].Value<int>());
+
+                    List<int> blackUserIds;
+
+                    try
+                    {
+                        var token = request.Payload["blackUserId"];
+                        if (token.Type == JTokenType.Array)
+                        {
+                            blackUserIds = token.ToObject<List<int>>();
+                        }
+                        else
+                        {
+                            blackUserIds = new List<int> { token.Value<int>() };
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        return new ResponseModel(ResponseCode.BAD_PARAMS, "Invalid blackUserId format");
+                    }
+
+                    return await contactService.RemoveBlacklistAsync(pack.UserId, blackUserIds);
                 });
             }
 

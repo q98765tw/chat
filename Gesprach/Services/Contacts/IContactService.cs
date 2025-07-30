@@ -12,7 +12,7 @@ namespace Gesprach.Services.Contacts
         Task<ResponseModel> RejectFriendRequestAsync(int ReceiverUserId, int SenderUserId);
         Task<ResponseModel> RemoveFriendAsync(int userIdA, int userIdB);
         Task<ResponseModel> AddBlacklistAsync(int userId, int blackUserId);
-        Task<ResponseModel> RemoveBlacklistAsync(int userId, int blackUserId);
+        Task<ResponseModel> RemoveBlacklistAsync(int userId, List<int> blackUserId);
     }
 
 }

@@ -415,40 +415,52 @@ namespace Gesprach.Services.Contacts
                 return new(ResponseCode.ERROR);
             }
         }
-        public async Task<ResponseModel> RemoveBlacklistAsync(int userId, int blackUserId)
+        public async Task<ResponseModel> RemoveBlacklistAsync(int userId, List<int> blackUserId)
         {
             var sender = await _dbContext.Users.FindAsync(userId);
-            var receiver = await _dbContext.Users.FindAsync(blackUserId);
-            if (sender == null || receiver == null)
+            if (sender == null)
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
-            // 檢查是否在黑名單中
-            var blacklist = await _dbContext.Blacklists
-                .Where(o => o.UserId == userId && o.BlackUserId == blackUserId)
-                .FirstOrDefaultAsync();
-            if (blacklist == null)
+
+            var receivers = await _dbContext.Users
+                .Where(u => blackUserId.Contains(u.Id))
+                .ToListAsync();
+
+            if (receivers.Count != blackUserId.Count)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            var blacklists = await _dbContext.Blacklists
+                .Where(o => o.UserId == userId && blackUserId.Contains(o.BlackUserId))
+                .ToListAsync();
+
+            if (!blacklists.Any())
             {
                 return new(ResponseCode.BLACKLIST_NOT_FOUND);
             }
+
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
-                _dbContext.Blacklists.Remove(blacklist);
-                var history = new ConactHistory
+                _dbContext.Blacklists.RemoveRange(blacklists);
+
+                var histories = blacklists.Select(b => new ConactHistory
                 {
-                    UserId = userId,
-                    TargetUserId = blackUserId,
+                    UserId = b.UserId,
+                    TargetUserId = b.BlackUserId,
                     Action = FriendHistoryAction.Blacklist_removed
-                };
-                await _dbContext.ConactHistories.AddAsync(history);
+                }).ToList();
+
+                await _dbContext.ConactHistories.AddRangeAsync(histories);
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error removing from blacklist");
+                _logger.LogError(ex, "Error removing blacklists");
                 await transaction.RollbackAsync();
                 return new(ResponseCode.ERROR);
             }

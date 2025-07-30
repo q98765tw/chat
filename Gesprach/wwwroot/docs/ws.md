@@ -293,7 +293,7 @@ blackUserId: 被加入黑名單的用戶ID
 
 ### [8] Blacklist_removed
 
-移除黑名單  
+移除黑名單(可批量)  
 blackUserId: 被移除黑名單的用戶ID  
 
 ```json
@@ -301,7 +301,7 @@ blackUserId: 被移除黑名單的用戶ID
   "type": 8,
   "webSocketId": "black2",
   "payload": {
-    "blackUserId": 2
+    "blackUserId": [2,3]
   }
 }
 ```
