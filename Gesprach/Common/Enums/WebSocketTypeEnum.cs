@@ -54,7 +54,6 @@
         /// 已讀錨點
         /// </summary>
         Message_Reed_Anchor = 13,
-        Message_added = 11,
         /// <summary>
         /// 新好友邀請
         /// </summary>

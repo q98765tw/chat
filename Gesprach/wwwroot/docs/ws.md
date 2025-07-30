@@ -423,7 +423,7 @@ Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息)
 Content: 訊息內容  
 
 
-### [11] Message_added
+### [11] Message_Added_Text
 
 發送聊天訊息
 
