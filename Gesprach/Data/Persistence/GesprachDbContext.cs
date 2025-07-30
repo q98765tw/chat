@@ -34,6 +34,7 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<RoomMember> RoomMembers { get; set; }
         public virtual DbSet<Message> Messages { get; set; }
         public virtual DbSet<MessageHistory> MessageHistories { get; set; }
+        public virtual DbSet<UserProblem> UserProblems { get; set; }
 
         public virtual DbSet<Chatfile> Chatfiles { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -540,12 +541,46 @@ namespace Gesprach.Data.Persistence
                     .HasConversion(
                         e => e,
                         e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
                 entity.Property(e => e.LastModified)
                     .IsConcurrencyToken()
                     .HasColumnType("timestamp(3)")
                         .HasConversion(
                         e => e,
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null); 
+            });
+
+            modelBuilder.Entity<UserProblem>(entity =>
+            {
+                entity.Property(e => e.ProblemImage1)
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.ProblemImage2)
+                     .HasMaxLength(100);
+
+                entity.Property(e => e.ProblemImage3)
+                    .HasMaxLength(100);
+
+                entity.Property(e => e.ProblemDescribe)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
+                entity.Property(e => e.Contact)
+                    .HasMaxLength(30)
+                    .IsRequired();
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
             });
         }
 
