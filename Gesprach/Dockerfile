@@ -27,4 +27,11 @@ RUN dotnet publish "./Gesprach.csproj" -c $BUILD_CONFIGURATION -o /app/publish /
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# ✅ 切換為 root 使用者來執行 mkdir + chmod
+USER root
+RUN mkdir -p /app/wwwroot/uploads/chatfiles \
+    && chmod -R 777 /app/wwwroot/uploads
+
+# ✅ 切回應用程式預設使用者（跟 base 一樣）
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Gesprach.dll"]
