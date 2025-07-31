@@ -139,6 +139,17 @@ namespace Gesprach.Controllers.User
         }
 
         /// <summary>
+        /// 取得某用戶的黑名單清單
+        /// </summary>
+        /// <param name="userId">要查詢的用戶 ID</param>
+        /// <returns></returns>
+        [HttpGet("blacklist")]
+        public async Task<ActionResult<ResponseDataModel<List<BlacklistUserResponse>>>> GetUserBlacklist([FromQuery] int userId)
+        {
+            return await _userService.GetBlacklist(userId);
+        }
+
+        /// <summary>
         /// 問題回饋
         /// </summary>
         /// <param name="request"></param>

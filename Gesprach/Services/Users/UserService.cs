@@ -261,6 +261,23 @@ namespace Gesprach.Services.Users
             return new(ResponseCode.SUCCESS);
         }
 
+        public async Task<ResponseDataModel<List<BlacklistUserResponse>>> GetBlacklist(int userId)
+        {
+            var blacklists = await _dbContext.Blacklists
+                .Where(b => b.UserId == userId)
+                .Include(b => b.BlackUser)
+                .ToListAsync();
+
+            var result = blacklists.Select(b => new BlacklistUserResponse
+            {
+                UserId = b.BlackUserId,
+                NickName = b.BlackUser.NickName,
+                Avatar = FoldName + b.BlackUser.Avatar
+            }).ToList();
+
+            return new(result);
+        }
+
         public async Task<ActionResult<ResponseModel>> UserProblem(UserProblemRequest request)
         {
             var userProblem = new UserProblem
