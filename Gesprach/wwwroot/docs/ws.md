@@ -560,6 +560,9 @@ fileUrl: 檔案URL
     "Error": null
 }
 ```
+RoomId: 聊天室ID
+UserId: 用戶ID
+MessageAnchorId: 訊息錨點ID
 
 
 ### [101] 收到好友邀請
