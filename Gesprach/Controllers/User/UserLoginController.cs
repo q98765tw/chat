@@ -138,6 +138,17 @@ namespace Gesprach.Controllers.User
             return await _userService.Logout(userId, userGuid, platform);
         }
 
+        /// <summary>
+        /// 問題回饋
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("userproblem")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ResponseModel>> UserProblem(UserProblemRequest request)
+        {
+            return await _userService.UserProblem(request);
+        }
 
         [Authorize]
         [HttpPost("getwebsockettoken")]

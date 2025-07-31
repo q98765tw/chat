@@ -261,5 +261,21 @@ namespace Gesprach.Services.Users
             return new(ResponseCode.SUCCESS);
         }
 
+        public async Task<ActionResult<ResponseModel>> UserProblem(UserProblemRequest request)
+        {
+            var userProblem = new UserProblem
+            {
+                ProblemImage1 = request.ProblemImage1,
+                ProblemImage2 = request.ProblemImage2,
+                ProblemImage3 = request.ProblemImage3,
+                ProblemDescribe = request.ProblemDescribe,
+                Contact = request.Contact
+            };
+
+            _dbContext.UserProblems.Add(userProblem);
+            await _dbContext.SaveChangesAsync();
+
+            return new ResponseModel(ResponseCode.SUCCESS);
+        }
     }
 }

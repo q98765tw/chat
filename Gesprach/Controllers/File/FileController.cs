@@ -20,56 +20,63 @@ namespace Gesprach.Controllers.File
         public FileController(GesprachDbContext dbContext,ILogger<FileController> logger) : base(dbContext, logger) { }
 
         /// <summary>
-        /// 上傳檔案
+        /// 需登入上傳圖片
         /// </summary>
-        /// <param name="file">限制只能png jpg 小於4MB</param>
-        /// <returns></returns>
         [HttpPost("upload")]
         [Authorize]
-        public async Task<ResponseDataModel<UploadResponse>> UploadImage(IFormFile file)
+        public async Task<ResponseDataModel<UploadResponse>> UploadImage(IFormFile file, [FromQuery] int maxMb = 10)
+        {
+            return await UploadImageInternal(file, maxMb); // MB 限制
+        }
+
+        /// <summary>
+        /// 不需登入上傳圖片(問題回饋，最大5MB)
+        /// </summary>
+        [HttpPost("upload-anonymous")]
+        [AllowAnonymous]
+        public async Task<ResponseDataModel<UploadResponse>> UploadImageAnonymous(IFormFile file)
+        {
+            return await UploadImageInternal(file, 5); // 5MB 限制
+        }
+
+        /// <summary>
+        /// 共用上傳邏輯（限制檔案大小以 MB 為單位）
+        /// </summary>
+        private async Task<ResponseDataModel<UploadResponse>> UploadImageInternal(IFormFile file, int maxFileSizeMB)
         {
             if (file == null || file.Length == 0)
                 return new(ResponseCode.FILE_NO_NAME);
 
-            // 檢查檔案大小，最大 4MB
-            if (file.Length > 4 * 1024 * 1024) // 4MB
-            {
-                return new(ResponseCode.FILE_SIZE_EXCEEDED);
-            }
+            long maxBytes = maxFileSizeMB * 1024 * 1024;
 
-            // 檢查檔案格式，只允許 PNG 和 JPG
+            // 檢查大小
+            if (file.Length > maxBytes)
+                return new(ResponseCode.FILE_SIZE_EXCEEDED, $"檔案大小超過限制：{maxFileSizeMB}MB");
+
+            // 副檔名檢查
             var allowedExtensions = new[] { ".png", ".jpg", ".jpeg" };
             var fileExtension = Path.GetExtension(file.FileName)?.ToLower();
             if (!allowedExtensions.Contains(fileExtension))
-            {
                 return new(ResponseCode.FILE_FORMAT_NOT_ALLOWED);
-            }
 
-            // 確保目錄存在
+            // 儲存目錄
             var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
             if (!Directory.Exists(uploadsFolder))
-            {
                 Directory.CreateDirectory(uploadsFolder);
-            }
 
-            // 產生唯一檔名，避免覆蓋
-            var uniqueFileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+            var uniqueFileName = $"{Guid.NewGuid()}{fileExtension}";
             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-            // 儲存檔案
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
 
-            // 回傳可存取的 URL
-            //var fileUrl = $"{Request.Scheme}://{Request.Host}/uploads/{uniqueFileName}";
-            UploadResponse uploadResponse = new UploadResponse()
+            var uploadResponse = new UploadResponse
             {
-                ImageUrl = uniqueFileName,
+                ImageUrl = uniqueFileName
             };
 
-            // 回傳 ResponseDataModel，包含狀態碼及回應資料
             return new ResponseDataModel<UploadResponse>(uploadResponse, ResponseCode.SUCCESS);
         }
     }
