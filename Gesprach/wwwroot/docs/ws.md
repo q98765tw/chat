@@ -451,6 +451,66 @@ Content: 訊息內容
 }
 ```
 
+收到的人
+```json
+{
+    "WebSocketId": "get-message",
+    "Type": 11,
+    "Success": true,
+    "Data": {
+        "message": "嗨!你好",
+        "fileUrl": null
+    },
+    "Error": null
+}
+```
+
+
+### [12] Message_Added_File
+
+發送聊天檔案訊息  
+
+```json
+{
+  "Type": 12,
+  "WebSocketId": "spin-123",
+  "Payload": {
+    "roomId":1,
+    "fileName": "bear.png",
+    "fileType":"image/png",
+    "fileContent":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  }
+}
+```
+
+回覆
+```json
+{
+    "WebSocketId": "spin-123",
+    "Type": 12,
+    "Success": true,
+    "Data": {
+        "code": 1,
+        "msg": null
+    },
+    "Error": null
+}
+```
+
+收到的人
+```json
+{
+    "WebSocketId": "get-message",
+    "Type": 12,
+    "Success": true,
+    "Data": {
+        "message": "bear.png",
+        "fileUrl": "/uploads/chatfiles/bd3fec79-6472-4022-8b89-282911946585_bear.png"
+    },
+    "Error": null
+}
+```
+
 
 ### [101] 收到好友邀請
 

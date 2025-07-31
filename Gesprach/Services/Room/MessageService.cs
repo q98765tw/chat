@@ -1,4 +1,5 @@
 ﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
 using Gesprach.Data.Persistence;
@@ -97,7 +98,8 @@ namespace Gesprach.Services.Room
                 RoomId = roomId,
                 TargetUserIds = userIdList,
                 Content = content,
-                Create = DateTimeHelper.PrunedUtcNow()
+                Create = DateTimeHelper.PrunedUtcNow(),
+                MessageType = WebSocketTypeEnum.Message_Added_Text
             });
 
             return new(ResponseCode.SUCCESS);
@@ -170,7 +172,8 @@ namespace Gesprach.Services.Room
                 TargetUserIds = userIdList,
                 Content = Path.GetFileName(fileName),
                 FileUrl = data.FileUrl,
-                Create = DateTimeHelper.PrunedUtcNow()
+                Create = DateTimeHelper.PrunedUtcNow(),
+                MessageType = WebSocketTypeEnum.Message_Added_File
             });
 
             return new(ResponseCode.SUCCESS);
