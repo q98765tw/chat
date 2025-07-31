@@ -464,6 +464,7 @@ Content: 訊息內容
     "Error": null
 }
 ```
+message: 訊息內容
 
 
 ### [12] Message_Added_File
@@ -482,6 +483,10 @@ Content: 訊息內容
   }
 }
 ```
+roomId: 聊天室ID
+fileName: 檔案名稱
+fileType: 檔案類型
+fileContent: 檔案內容 (Base64編碼)
 
 回覆
 ```json
@@ -506,6 +511,51 @@ Content: 訊息內容
     "Data": {
         "message": "bear.png",
         "fileUrl": "/uploads/chatfiles/bd3fec79-6472-4022-8b89-282911946585_bear.png"
+    },
+    "Error": null
+}
+```
+fileUrl: 檔案URL
+
+
+### [13] Message_Reed_Anchor
+
+已讀錨點
+
+```json
+{
+  "Type": 13,
+  "Payload": {
+    "roomId": 1,
+    "messageId": 2
+  }
+}
+```
+
+回覆
+```json
+{
+    "WebSocketId": null,
+    "Type": 13,
+    "Success": true,
+    "Data": {
+        "code": 1,
+        "msg": null
+    },
+    "Error": null
+}
+```
+
+收到的人
+```json
+{
+    "WebSocketId": "message-anchor",
+    "Type": 13,
+    "Success": true,
+    "Data": {
+        "RoomId": 1,
+        "UserId": 2,
+        "MessageAnchorId": 2
     },
     "Error": null
 }
