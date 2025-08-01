@@ -133,6 +133,18 @@ namespace Gesprach.Controllers.User
         }
 
         /// <summary>
+        /// 刪除帳號
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("delete")]
+        public async Task<ResponseModel> Delete()
+        {
+            return await _userService.Delete(GetUserId().Value);
+        }
+
+        /// <summary>
         /// 登出
         /// </summary>
         /// <param name="platform">登出平台</param>

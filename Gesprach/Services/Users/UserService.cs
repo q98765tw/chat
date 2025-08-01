@@ -247,6 +247,12 @@ namespace Gesprach.Services.Users
             return new ResponseModel(ResponseCode.SUCCESS);
         }
 
+        /// <summary>
+        /// 換暱稱
+        /// </summary>
+        /// <param name="nickname"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         public async Task<ResponseModel> ChangeNickName(string? nickname, int? userId)
         {
             var user = await _dbContext.Users.FindAsync(userId);
@@ -260,6 +266,25 @@ namespace Gesprach.Services.Users
             await _dbContext.SaveChangesAsync();
 
             return new ResponseModel(ResponseCode.SUCCESS);
+        }
+
+        /// <summary>
+        /// 刪除帳號
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel> Delete(int userId)
+        {
+            User user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            user.IsEnabled = false;
+            user.IsManuallyDisabled = true;
+            await _dbContext.SaveChangesAsync();
+            return new(ResponseCode.SUCCESS);
         }
 
         public async Task<ResponseModel> Logout(int userId, Guid userGuid, UserPlatform platform)

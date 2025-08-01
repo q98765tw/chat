@@ -51,7 +51,7 @@ namespace Gesprach.Data.Entities
         public bool IsEnabled { get; set; }
 
         /// <summary>
-        /// 是否為後台手動凍結
+        /// 是否為後台手動凍結or自己刪除帳號
         /// </summary>
         public bool IsManuallyDisabled { get; set; } = false;
 
