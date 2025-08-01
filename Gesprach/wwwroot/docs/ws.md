@@ -47,6 +47,10 @@ Type: WebSocketMessageType
 
 發送聊天訊息:Type = 11,
 
+發送聊天檔案訊息:Type = 12,
+
+已讀錨點:Type = 13,
+
 新好友邀請:Type = 101,
     
 好友邀請同意:Type = 102,
