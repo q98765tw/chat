@@ -190,6 +190,31 @@ namespace Gesprach.Services.Users
         }
 
         /// <summary>
+        /// 根據id取得個人資料
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public async Task<ResponseDataModel<UserBasicInformationResponse>> GetBasicInformation(int userId)
+        {
+            User user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            UserBasicInformationResponse response = new()
+            {
+                userId = user.Id,
+                Account = user.Account,
+                NickName = user.NickName,
+                Avatar = FoldName + user.Avatar,
+                IsEnabled = user.IsEnabled
+            };
+
+            return new(response);
+        }
+
+        /// <summary>
         /// 換頭貼
         /// </summary>
         /// <param name="imageUrl"></param>

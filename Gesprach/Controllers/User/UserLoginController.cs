@@ -95,6 +95,18 @@ namespace Gesprach.Controllers.User
         }
 
         /// <summary>
+        /// 根據id取得個人基本資料
+        /// </summary>
+        /// <param name="userid">要查資料的id</param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpGet("basicinfo")]
+        public async Task<ActionResult<ResponseDataModel<UserBasicInformationResponse>>> GetBasicInformation(int userid)
+        {
+            return await _userService.GetBasicInformation(userid);
+        }
+
+        /// <summary>
         /// 修改頭貼
         /// </summary>
         /// <param name="imageUrl">頭貼url</param>
