@@ -273,7 +273,7 @@ namespace Gesprach.Services.Users
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> Delete(int userId)
+        public async Task<ResponseModel> Delete(int userId, string password)
         {
             User user = await _dbContext.Users.FindAsync(userId);
             if (user == null)
@@ -281,8 +281,17 @@ namespace Gesprach.Services.Users
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
+            var passwordHasher = new PasswordHasher<User>();
+            var verifyResult = passwordHasher.VerifyHashedPassword(user, user.Password, password);
+
+            if (verifyResult == PasswordVerificationResult.Failed)
+            {
+                return new(ResponseCode.PASSWORD_ERROR, "密碼錯誤");
+            }
+
             user.IsEnabled = false;
             user.IsManuallyDisabled = true;
+
             await _dbContext.SaveChangesAsync();
             return new(ResponseCode.SUCCESS);
         }

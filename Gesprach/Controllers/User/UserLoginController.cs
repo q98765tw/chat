@@ -135,13 +135,13 @@ namespace Gesprach.Controllers.User
         /// <summary>
         /// 刪除帳號
         /// </summary>
-        /// <param name="userId"></param>
+        /// <param name="password">輸入密碼</param>
         /// <returns></returns>
         [Authorize]
         [HttpPost("delete")]
-        public async Task<ResponseModel> Delete()
+        public async Task<ResponseModel> Delete(string password)
         {
-            return await _userService.Delete(GetUserId().Value);
+            return await _userService.Delete(GetUserId().Value, password);
         }
 
         /// <summary>
