@@ -131,7 +131,7 @@ namespace Gesprach.Services.Room
                 await _dbContext.SaveChangesAsync();
 
                 var targetUserIds = await _dbContext.RoomMembers
-                    .Where(o => o.RoomId == roomId)
+                    .Where(o => o.RoomId == roomId && o.UserId != userId)
                     .Select(rm => rm.UserId)
                     .ToListAsync();
 
