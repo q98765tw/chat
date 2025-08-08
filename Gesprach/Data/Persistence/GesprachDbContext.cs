@@ -35,6 +35,7 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<Message> Messages { get; set; }
         public virtual DbSet<MessageHistory> MessageHistories { get; set; }
         public virtual DbSet<UserProblem> UserProblems { get; set; }
+        public virtual DbSet<BundleMessage> BundleMessages { get; set; }
 
         public virtual DbSet<Chatfile> Chatfiles { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -474,6 +475,11 @@ namespace Gesprach.Data.Persistence
                     .HasForeignKey(d => d.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
 
+                entity.HasOne(d => d.BundleMessage)
+                    .WithMany(p => p.Messages)
+                    .HasForeignKey(d => d.BundleMessageId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 entity.HasOne(d => d.ReplyMessage)
                     .WithMany(p => p.InverseReplyMessage)
                     .HasForeignKey(d => d.ReplyMessageId)
@@ -516,7 +522,12 @@ namespace Gesprach.Data.Persistence
                     .WithMany()
                     .HasForeignKey(d => d.MessageId)
                     .OnDelete(DeleteBehavior.ClientSetNull);
-               
+
+                entity.HasOne(d => d.BundleMessage)
+                    .WithMany(p => p.MessageHistories)
+                    .HasForeignKey(d => d.BundleMessageId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
 
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
@@ -568,6 +579,25 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.Contact)
                     .HasMaxLength(30)
                     .IsRequired();
+
+                entity.Property(e => e.Create)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+                entity.Property(e => e.LastModified)
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp(3)")
+                        .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
+            modelBuilder.Entity<BundleMessage>(entity =>
+            {
+                entity.Property(entity => entity.MessageRemark)
+                    .HasMaxLength(200);
 
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")

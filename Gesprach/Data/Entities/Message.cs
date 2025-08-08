@@ -7,6 +7,7 @@ namespace Gesprach.Data.Entities
     {
         public int RoomId { get; set; }
         public int? UserId { get; set; }
+        public int? BundleMessageId { get; set; } = null;
         /// <summary>
         /// 回覆訊息的Id
         /// </summary>
@@ -28,6 +29,7 @@ namespace Gesprach.Data.Entities
         public virtual User User { get; set; }
         public virtual Message ReplyMessage { get; set; }
         public virtual Room Room { get; set; }
+        public virtual BundleMessage BundleMessage { get; set; }
         public virtual Chatfile Chatfile { get; set; }
         public virtual ICollection<Message> InverseReplyMessage { get; set; }
 

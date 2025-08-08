@@ -382,7 +382,7 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
 {
   "type": 10,
   "payload": {
-    "historyId": 0
+    "historyId": 8
   }
 }
 
@@ -397,16 +397,37 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
     "Data": {
         "data": [
             {
-                "HistoryId": 1,
-                "UserId": 1,
-                "RoomId": 2,
-                "MessageId": 1,
-                "ChatfileId": null,
-                "FileName": "",
-                "FileUrl": "",
-                "Create": "2025-07-29T10:24:13.751Z",
+                "HistoryId": 9,
+                "UserId": 2,
+                "RoomId": 1,
+                "BundleMessageid": 3,
+                "MessageId": 9,
+                "Create": "2025-08-08T06:04:43.528Z",
                 "Action": 0,
-                "Content": "嗨!你好"
+                "Content": "嘻嘻",
+                "Files": [
+                    {
+                        "ChatfileId": 5,
+                        "FileName": "S__349118488.jpg",
+                        "FileUrl": "/uploads/chatfiles/74dabca6-aa89-4742-858b-9bca389c5551_S__349118488.jpg"
+                    },
+                    {
+                        "ChatfileId": 6,
+                        "FileName": "ScreenShot_1708576549.png",
+                        "FileUrl": "/uploads/chatfiles/fe35739c-49f8-4619-bc9b-20b324b3ebba_ScreenShot_1708576549.png"
+                    }
+                ]
+            },
+            {
+                "HistoryId": 11,
+                "UserId": 1,
+                "RoomId": 1,
+                "BundleMessageid": null,
+                "MessageId": 11,
+                "Create": "2025-08-08T06:05:30.904Z",
+                "Action": 0,
+                "Content": "該睡覺了",
+                "Files": []
             }
         ],
         "code": 1,
@@ -418,6 +439,7 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
 HistoryId: 聊天歷史紀錄ID  
 UserId: 用戶ID  
 RoomId: 聊天室ID  
+BundleMessageid: 訊息包ID (如果有的話)  
 MessageId: 訊息ID  
 ChatfileId: 聊天檔案ID (如果有的話)  
 FileName: 檔案名稱 (如果有的話)  
@@ -462,8 +484,11 @@ Content: 訊息內容
     "Type": 11,
     "Success": true,
     "Data": {
-        "message": "嗨!你好",
-        "fileUrl": null
+        "roomId": 1,
+        "bundleMessageId": null,
+        "message": "該睡覺了",
+        "create": "2025-08-08T06:05:30.913Z",
+        "files": []
     },
     "Error": null
 }
@@ -475,36 +500,7 @@ message: 訊息內容
 
 發送聊天檔案訊息  
 
-```json
-{
-  "Type": 12,
-  "WebSocketId": "spin-123",
-  "Payload": {
-    "roomId":1,
-    "fileName": "bear.png",
-    "fileType":"image/png",
-    "fileContent":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-  }
-}
-```
-roomId: 聊天室ID
-fileName: 檔案名稱
-fileType: 檔案類型
-fileContent: 檔案內容 (Base64編碼)
-
-回覆
-```json
-{
-    "WebSocketId": "spin-123",
-    "Type": 12,
-    "Success": true,
-    "Data": {
-        "code": 1,
-        "msg": null
-    },
-    "Error": null
-}
-```
+發送用api
 
 收到的人
 ```json
@@ -513,13 +509,36 @@ fileContent: 檔案內容 (Base64編碼)
     "Type": 12,
     "Success": true,
     "Data": {
-        "message": "bear.png",
-        "fileUrl": "/uploads/chatfiles/bd3fec79-6472-4022-8b89-282911946585_bear.png"
+        "roomId": 1,
+        "bundleMessageId": 3,
+        "message": null,
+        "create": "2025-08-08T06:04:43.382Z",
+        "files": [
+            {
+                "messageId": 9,
+                "fileName": "S__349118488.jpg",
+                "fileUrl": "/uploads/chatfiles/74dabca6-aa89-4742-858b-9bca389c5551_S__349118488.jpg",
+                "type": 1
+            },
+            {
+                "messageId": 10,
+                "fileName": "ScreenShot_1708576549.png",
+                "fileUrl": "/uploads/chatfiles/fe35739c-49f8-4619-bc9b-20b324b3ebba_ScreenShot_1708576549.png",
+                "type": 1
+            }
+        ]
     },
     "Error": null
 }
 ```
-fileUrl: 檔案URL
+roomId: 聊天室ID  
+bundleMessageId: 訊息包ID (如果有的話)  
+message: 訊息內容 (如果有的話)  
+files: 檔案列表  
+messageId: 訊息ID  
+fileName: 檔案名稱  
+fileUrl: 檔案URL  
+type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))  
 
 
 ### [13] Message_Reed_Anchor

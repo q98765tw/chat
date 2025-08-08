@@ -6,7 +6,7 @@ namespace Gesprach.Services.Room
     public interface IMessageService
     {
         Task<ResponseModel> SendMessageAsync(int userId, int roomId, string content);
-        Task<ResponseModel> SendMessageAsync(int userId, int roomId, string fileName, string contentType, byte[] fileData);
+        Task<ResponseModel> SendBundleMessageAsync(int userId, int roomId, string? remark, List<(string FileName, string ContentType, byte[] FileData)> files);
         Task<ResponseDataModel<List<MessageHistoryResponse>>> SyncMessageHistoryAsync(int userId, int historyId);
         Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId);
     }

@@ -7,12 +7,18 @@ namespace Gesprach.Dtos.Reponse.Message
         public int HistoryId { get; set; }
         public int UserId { get; set; }
         public int RoomId { get; set; }
-        public int MessageId { get; set; }
-        public int? ChatfileId { get; set; }
-        public string FileName { get; set; } = string.Empty;
-        public string FileUrl { get; set; } = string.Empty;
+        public int? BundleMessageid { get; set; }
+        public int? MessageId { get; set; }
         public DateTime Create { get; set; }
         public MessageHistoryAction Action { get; set; }
         public string Content { get; set; } = string.Empty;
+        public List<MessageHistoryFile> Files { get; set; } = new();
+    }
+
+    public class MessageHistoryFile
+    {
+        public int ChatfileId { get; set; }
+        public string FileName { get; set; }
+        public string FileUrl { get; set; }
     }
 }

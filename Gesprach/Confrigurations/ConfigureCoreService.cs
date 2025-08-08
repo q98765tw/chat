@@ -1,5 +1,6 @@
 ﻿using Gesprach.Common;
 using Gesprach.Data.Persistence;
+using Gesprach.Services.Room;
 using Microsoft.AspNetCore.DataProtection;
 using System.Reflection;
 
@@ -41,6 +42,7 @@ namespace Gesprach.Confrigurations
             // Common
             services.AddSingleton<IpAddressHelper>();
             services.AddSingleton<FileFormatCheckHelper>();
+            services.AddScoped<IMessageService, MessageService>();
             //services.AddScoped<FileService>();
             //// 後台
             //services.AddScoped<AdminService>();

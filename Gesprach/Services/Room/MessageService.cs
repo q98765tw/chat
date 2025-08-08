@@ -96,10 +96,12 @@ namespace Gesprach.Services.Room
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
+                BundleMessageId = null,
                 TargetUserIds = userIdList,
                 Content = content,
                 Create = DateTimeHelper.PrunedUtcNow(),
-                MessageType = WebSocketTypeEnum.Message_Added_Text
+                MessageType = WebSocketTypeEnum.Message_Added_Text,
+                Files = new List<MessageFileDto>(), // 空清單
             });
 
             return new(ResponseCode.SUCCESS);
@@ -109,75 +111,110 @@ namespace Gesprach.Services.Room
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> SendMessageAsync(int userId, int roomId, string fileName, string contentType, byte[] fileData) 
+        public async Task<ResponseModel> SendBundleMessageAsync(int userId, int roomId, string? remark, List<(string FileName, string ContentType, byte[] FileData)> files)
         {
             var roomMember = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
             if (roomMember == null)
-            {
-                return new(ResponseCode.USER_NOT_FOUND);
-            }
-            var data = await _fileService.SaveMessageFile(fileName, contentType, fileData);
-            if (data.StatusCode != ResponseCode.SUCCESS)
-            {
-                return new(data.StatusCode);
-            }
+                return new(ResponseCode.USER_NOT_FOUND, "用戶不在該聊天室中");
+
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
-                // 加檔案表
-                var chatfile = new Chatfile
+                var now = DateTimeHelper.PrunedUtcNow();
+
+                var bundle = new BundleMessage
                 {
-                    FileName = Path.GetFileName(fileName),
-                    FileUrl = data.FileUrl,
-                    LastModified = DateTimeHelper.PrunedUtcNow(),
+                    MessageRemark = remark,
                 };
-                await _dbContext.Chatfiles.AddAsync(chatfile);
+                await _dbContext.BundleMessages.AddAsync(bundle);
                 await _dbContext.SaveChangesAsync();
-                // 加訊息表
-                var message = new Data.Entities.Message
+
+                var targetUserIds = await _dbContext.RoomMembers
+                    .Where(o => o.RoomId == roomId)
+                    .Select(rm => rm.UserId)
+                    .ToListAsync();
+
+                var createdMessages = new List<Message>();
+
+                foreach (var (fileName, contentType, fileData) in files)
                 {
-                    UserId = userId,
+                    var fileSaveResult = await _fileService.SaveMessageFile(fileName, contentType, fileData);
+                    if (fileSaveResult.StatusCode != ResponseCode.SUCCESS)
+                    {
+                        await transaction.RollbackAsync();
+                        return new(fileSaveResult.StatusCode, "檔案儲存失敗");
+                    }
+
+                    var chatfile = new Chatfile
+                    {
+                        FileName = Path.GetFileName(fileName),
+                        FileUrl = fileSaveResult.FileUrl,
+                        LastModified = now
+                    };
+                    await _dbContext.Chatfiles.AddAsync(chatfile);
+                    await _dbContext.SaveChangesAsync();
+
+                    var messageType = MessageType.image; // 這裡可以判斷檔案類型
+                    var message = new Message
+                    {
+                        UserId = userId,
+                        RoomId = roomId,
+                        ChatfileId = chatfile.Id,
+                        Type = messageType,
+                        BundleMessageId = bundle.Id,
+                        State = MessageState.Normal,
+                        Content = string.Empty,
+                        FileUrl = fileSaveResult.FileUrl,
+                    };
+                    await _dbContext.Messages.AddAsync(message);
+                    await _dbContext.SaveChangesAsync();
+
+                    createdMessages.Add(message);
+
+                    var messageHistory = new MessageHistory
+                    {
+                        UserId = userId,
+                        RoomId = roomId,
+                        MessageId = message.Id,
+                        BundleMessageId = bundle.Id,
+                        Action = MessageHistoryAction.SendMessage,
+                    };
+                    await _dbContext.MessageHistories.AddAsync(messageHistory);
+                }
+
+                await _dbContext.SaveChangesAsync();
+
+                // ✅ 一次廣播整組 Bundle
+                await _handler.MessageSendAsync(new MessageSendEvent
+                {
                     RoomId = roomId,
-                    ChatfileId = chatfile.Id,
-                    Type = Common.Enums.MessageEnum.MessageType.image
-                };
-                await _dbContext.Messages.AddAsync(message);
-                await _dbContext.SaveChangesAsync();
-                // 加訊息歷史紀錄
-                var messageHistory = new MessageHistory
-                {
-                    UserId = userId,
-                    RoomId = roomId,
-                    MessageId = message.Id,
-                };
-                await _dbContext.MessageHistories.AddAsync(messageHistory);
-                await _dbContext.SaveChangesAsync();
+                    TargetUserIds = targetUserIds,
+                    BundleMessageId = bundle.Id,
+                    Content = remark,
+                    Create = now,
+                    MessageType = WebSocketTypeEnum.Message_Added_File,
+                    Files = createdMessages.Select(m => new MessageFileDto
+                    {
+                        MessageId = m.Id,
+                        FileName = m.Chatfile.FileName,
+                        FileUrl = m.FileUrl,
+                        Type = m.Type
+                    }).ToList()
+                });
+
                 await transaction.CommitAsync();
+                return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return new(ResponseCode.ERROR, ex.Message);
+                _logger.LogError(ex, "發送檔案訊息失敗 UserId: {UserId}, RoomId: {RoomId}", userId, roomId);
+                return new(ResponseCode.ERROR, $"發送訊息失敗: {ex.Message}");
             }
-            //發送ws訊息
-            var userIdList = await _dbContext.RoomMembers
-                .Where(o => o.RoomId == roomId && o.UserId != userId)
-                .Select(rm => rm.UserId)
-                .ToListAsync();
-
-            await _handler.MessageSendAsync(new MessageSendEvent
-            {
-                RoomId = roomId,
-                TargetUserIds = userIdList,
-                Content = Path.GetFileName(fileName),
-                FileUrl = data.FileUrl,
-                Create = DateTimeHelper.PrunedUtcNow(),
-                MessageType = WebSocketTypeEnum.Message_Added_File
-            });
-
-            return new(ResponseCode.SUCCESS);
         }
+
+
         public async Task<ResponseDataModel<List<MessageHistoryResponse>>> SyncMessageHistoryAsync(int userId, int historyId)
         {
             var roomList = await _dbContext.RoomMembers
@@ -189,41 +226,76 @@ namespace Gesprach.Services.Room
                 .Where(mh => roomList.Contains(mh.RoomId) && mh.Id > historyId)
                 .OrderBy(mh => mh.Id)
                 .Include(mh => mh.Message)
+                    .ThenInclude(m => m.BundleMessage)   // 連帶讀 BundleMessage
                 .AsNoTracking()
-                .Select(mh => new MessageHistoryResponse
-                {
-                    HistoryId = mh.Id,
-                    UserId = mh.UserId,
-                    RoomId = mh.RoomId,
-                    ChatfileId = mh.Message.ChatfileId,
-                    MessageId = mh.MessageId,
-                    Action = mh.Action,
-                    Content = mh.Message.Content ?? string.Empty,
-                    Create = mh.Create,
-                })
                 .ToListAsync();
 
-            if (historyList == null || !historyList.Any())
-            {
+            if (!historyList.Any())
                 return new(ResponseCode.SUCCESS);
-            }
 
-            var chatfileIds = historyList.Select(h => h.ChatfileId).Where(id => id.HasValue).Distinct().ToList();
+            var chatfileIds = historyList
+                .Where(h => h.Message.ChatfileId.HasValue)
+                .Select(h => h.Message.ChatfileId.Value)
+                .Distinct()
+                .ToList();
+
             var chatfileMap = await _dbContext.Chatfiles
                 .Where(cf => chatfileIds.Contains(cf.Id))
                 .ToDictionaryAsync(cf => cf.Id);
 
-            foreach (var h in historyList)
-            {
-                if (h.ChatfileId.HasValue && chatfileMap.TryGetValue(h.ChatfileId.Value, out var cf))
+            var result = historyList
+                .GroupBy(h => h.BundleMessageId ?? h.Id)
+                .Select(g =>
                 {
-                    h.FileName = cf.FileName;
-                    h.FileUrl = cf.FileUrl;
-                }
-            }
+                    var first = g.First();
 
-            return new(historyList);
+                    var files = g
+                        .Where(h => h.Message.ChatfileId.HasValue)
+                        .Select(h =>
+                        {
+                            var cf = chatfileMap[h.Message.ChatfileId.Value];
+                            return new MessageHistoryFile
+                            {
+                                ChatfileId = cf.Id,
+                                FileName = cf.FileName,
+                                FileUrl = cf.FileUrl
+                            };
+                        })
+                        .ToList();
+
+                    // 取內容：若有 BundleMessage，則取 MessageRemark，否則取第一筆訊息的 Content
+                    string content = string.Empty;
+                    if (first.BundleMessageId.HasValue && first.Message.BundleMessage != null)
+                    {
+                        content = first.Message.BundleMessage.MessageRemark ?? string.Empty;
+                    }
+                    else
+                    {
+                        content = g
+                            .Select(h => h.Message.Content)
+                            .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
+                            ?? string.Empty;
+                    }
+
+                    return new MessageHistoryResponse
+                    {
+                        HistoryId = first.Id,
+                        UserId = first.UserId,
+                        RoomId = first.RoomId,
+                        BundleMessageid = first.BundleMessageId,
+                        MessageId = first.MessageId,
+                        Create = first.Create,
+                        Action = first.Action,
+                        Content = content,
+                        Files = files
+                    };
+                })
+                .OrderBy(r => r.HistoryId)
+                .ToList();
+
+            return new(result);
         }
+
         public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId) 
         {
             var roomMember = await _dbContext.RoomMembers

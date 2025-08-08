@@ -12,7 +12,13 @@ namespace Gesprach.Services.Utility
             { ".jpg", "image/jpeg" },
             { ".jpeg", "image/jpeg" },
             { ".pdf", "application/pdf" },
-            { ".gif", "image/gif" }
+            { ".gif", "image/gif" },
+            // 影片格式
+            { ".mp4", "video/mp4" },
+            { ".mov", "video/quicktime" },
+            { ".avi", "video/x-msvideo" },
+            { ".mkv", "video/x-matroska" },
+            { ".webm", "video/webm" }
         };
         public FileService(ILogger<FileService> logger, IWebHostEnvironment webHostEnvironment)
         {

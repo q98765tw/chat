@@ -53,25 +53,36 @@ namespace Gesprach.WebSockets.EventHandler
         {
             var packs = _manager.GetAllConnections()
                 .Where(o => data.TargetUserIds.Contains(o.UserId));
+
             List<Task> tasks = new();
             foreach (var pack in packs)
             {
                 tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
                 {
+                    roomId = data.RoomId,
+                    bundleMessageId = data.BundleMessageId,
                     message = data.Content,
-                    fileUrl = data.FileUrl
+                    create = data.Create,
+                    files = data.Files.Select(f => new
+                    {
+                        messageId = f.MessageId,
+                        fileName = f.FileName,
+                        fileUrl = f.FileUrl,
+                        type = f.Type
+                    }).ToList()
                 }, "get-message", data.MessageType));
-
             }
+
             try
             {
                 await Task.WhenAll(tasks);
             }
             catch (Exception ex)
             {
-                //_logger.LogError(ex, "KickByUserId 發生錯誤");
+                //_logger.LogError(ex, "MessageSendAsync 發送訊息失敗");
             }
         }
+
         public async Task MessageAnchorAsync(MessageAnchorSendEvent data)
         { 
             var packs = _manager.GetAllConnections()
