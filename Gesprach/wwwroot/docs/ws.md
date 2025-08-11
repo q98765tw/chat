@@ -635,13 +635,14 @@ InviterName: 發送者名稱
 ### [102] 好友邀請被接受
 ```json
 {
-    "WebSocketId": "f595a735-581f-43e7-8c05-7323695d92f3",
+    "WebSocketId": "30c73536-77a6-4aa6-81a1-995b502fa95e",
     "Type": 102,
     "Success": true,
     "Data": {
         "ReceiverId": 1,
-        "AccepterId": 2,
-        "AccepterName": "測試User帳號2"
+        "AccepterId": 3,
+        "AccepterName": "wemomo",
+        "RoomId": 33
     },
     "Error": null
 }
