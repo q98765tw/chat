@@ -625,3 +625,24 @@ InviterName: 發送者名稱
 ReceiverId: 接收者ID  
 AccepterId: 接受者ID  
 AccepterName: 接受者名稱  
+
+
+### [103] 好友個人資訊更新
+```json
+{
+    "WebSocketId": "friend-info-updated",
+    "Type": 103,
+    "Success": true,
+    "Data": {
+        "userId": 1,
+        "avatar": "32938d30-d57e-4c81-a022-2ff1610cd41d.jpeg",
+        "nickname": "小皮球",
+        "updateTime": "2025-08-11T03:12:19.959Z"
+    },
+    "Error": null
+}
+```
+userId: 用戶ID  
+avatar: 用戶頭像  
+nickname: 用戶暱稱  
+updateTime: 更新時間  

@@ -8,11 +8,15 @@ using Gesprach.Dtos.Reponse.User;
 using Gesprach.Dtos.Request.User;
 using Gesprach.Services.Auth;
 using Gesprach.Services.Utility;
+using Gesprach.WebSockets.EventHandler;
+using Gesprach.WebSockets.WsModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Metadata;
 using System.Security.Cryptography;
 using System.Text;
+using static Gesprach.Common.Enums.FriendEnum;
 
 namespace Gesprach.Services.Users
 {
@@ -25,12 +29,14 @@ namespace Gesprach.Services.Users
         private static readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
         private readonly IpAddressHelper _ipAddressHelper;
         private readonly FileFormatCheckHelper _fileFormatCheckHelper;
+        private readonly RealtimeEventHandler _handler;
         public UserService(GesprachDbContext dbContext,
             TokenService tokenService,
             FileService fileService,
             IpAddressHelper ipAddressHelper,
             FileFormatCheckHelper fileFormatCheckHelper,
-            ILogger<AdminService> logger)
+            ILogger<AdminService> logger,
+            RealtimeEventHandler handler)
         {
             _dbContext = dbContext;
             _tokenService = tokenService;
@@ -38,6 +44,7 @@ namespace Gesprach.Services.Users
             _ipAddressHelper = ipAddressHelper;
             _fileFormatCheckHelper = fileFormatCheckHelper;
             _logger = logger;
+            _handler = handler;
         }
 
         //預設頭貼圖片
@@ -236,13 +243,32 @@ namespace Gesprach.Services.Users
                 {
                     _fileService.DeleteAdminFile(user.Avatar);
                 }
-
                 // 設定新頭貼
                 user.Avatar = imageUrl;
             }
 
             user.SetLastModified();
             await _dbContext.SaveChangesAsync();
+
+            // 找出好友 ID
+            var friendIds = await _dbContext.Friends
+                .Where(f => (f.UserIdA == userId || f.UserIdB == userId)
+                            && f.FriendStatus == FriendStatus.Friend)
+                .Select(f => f.UserIdA == userId ? f.UserIdB : f.UserIdA)
+                .ToListAsync();
+
+            // 呼叫 WS
+            if (friendIds.Any())
+            {
+                await _handler.FriendInfoUpdatedAsync(new FriendInfoUpdatedEvent
+                {
+                    TargetUserIds = friendIds,
+                    UserId = user.Id,
+                    Avatar = user.Avatar,
+                    Nickname = user.NickName,
+                    UpdateTime = DateTimeHelper.PrunedUtcNow()
+                });
+            }
 
             return new ResponseModel(ResponseCode.SUCCESS);
         }
@@ -264,6 +290,26 @@ namespace Gesprach.Services.Users
             user.NickName = nickname;
             user.SetLastModified();
             await _dbContext.SaveChangesAsync();
+
+            // 找出好友 ID
+            var friendIds = await _dbContext.Friends
+                .Where(f => (f.UserIdA == userId || f.UserIdB == userId)
+                            && f.FriendStatus == FriendStatus.Friend)
+                .Select(f => f.UserIdA == userId ? f.UserIdB : f.UserIdA)
+                .ToListAsync();
+
+            // 呼叫 WS
+            if (friendIds.Any())
+            {
+                await _handler.FriendInfoUpdatedAsync(new FriendInfoUpdatedEvent
+                {
+                    TargetUserIds = friendIds,
+                    UserId = user.Id,
+                    Avatar = user.Avatar,
+                    Nickname = user.NickName,
+                    UpdateTime = DateTimeHelper.PrunedUtcNow()
+                });
+            }
 
             return new ResponseModel(ResponseCode.SUCCESS);
         }

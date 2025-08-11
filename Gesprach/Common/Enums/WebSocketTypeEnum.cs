@@ -62,5 +62,9 @@
         /// 好友邀請同意
         /// </summary>
         Friend_invite_accepted = 102,
+        /// <summary>
+        /// 好友個人資訊更新
+        /// </summary>
+        Friend_Info_Updated = 103,
     }
 }

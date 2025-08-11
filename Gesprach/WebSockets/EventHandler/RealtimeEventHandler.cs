@@ -154,5 +154,34 @@ namespace Gesprach.WebSockets.EventHandler
                 //_logger.LogError(ex, "SendNotificationToUserAsync 發生錯誤: {Type}", type);
             }
         }
+
+        // 好友資訊更新事件處理
+        public async Task FriendInfoUpdatedAsync(FriendInfoUpdatedEvent data)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => data.TargetUserIds.Contains(o.UserId));
+
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
+                {
+                    userId = data.UserId,
+                    avatar = data.Avatar,
+                    nickname = data.Nickname,
+                    updateTime = data.UpdateTime
+                }, "friend-info-updated", WebSocketTypeEnum.Friend_Info_Updated));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "FriendInfoUpdatedAsync 發送訊息失敗");
+            }
+        }
+
     }
 }
