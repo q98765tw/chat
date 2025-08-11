@@ -9,6 +9,7 @@ using Gesprach.WebSockets.WsModels;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using static Gesprach.Common.Enums.FriendEnum;
+using static Gesprach.Common.Enums.MessageEnum;
 using static Gesprach.Common.Enums.RoomEnum;
 
 namespace Gesprach.Services.Contacts
@@ -237,34 +238,54 @@ namespace Gesprach.Services.Contacts
                 await _dbContext.SaveChangesAsync();
 
                 // 新增房間成員
-                var roomMemberA = new RoomMember
-                {
-                    UserId = ReceiverUserId,
-                    RoomId = room.Id,
-                    Rule = MemberRule.Normal
-                };
-                var roomMemberB = new RoomMember
-                {
-                    UserId = SenderUserId,
-                    RoomId = room.Id,
-                    Rule = MemberRule.Normal
-                };
-                await _dbContext.RoomMembers.AddAsync(roomMemberA);
-                await _dbContext.RoomMembers.AddAsync(roomMemberB);
+                await _dbContext.RoomMembers.AddRangeAsync(
+                    new RoomMember { UserId = ReceiverUserId, RoomId = room.Id, Rule = MemberRule.Normal },
+                    new RoomMember { UserId = SenderUserId, RoomId = room.Id, Rule = MemberRule.Normal }
+                );
 
-                // 儲存所有異動
+                // 寫入 MessageHistory（雙方）
+                await _dbContext.MessageHistories.AddRangeAsync(
+                    new MessageHistory
+                    {
+                        UserId = ReceiverUserId,
+                        RoomId = room.Id,
+                        BundleMessageId = null,
+                        MessageId = null,
+                        Action = MessageHistoryAction.CreateRoom
+                    },
+                    new MessageHistory
+                    {
+                        UserId = SenderUserId,
+                        RoomId = room.Id,
+                        BundleMessageId = null,
+                        MessageId = null,
+                        Action = MessageHistoryAction.CreateRoom
+                    }
+                );
+
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                // 發送 WS 通知給發送邀請的人
+                // 查詢雙方暱稱
                 var receiver = await _dbContext.Users.FindAsync(ReceiverUserId);
+                var sender = await _dbContext.Users.FindAsync(SenderUserId);
 
-                // 發送 WS 通知給發送邀請的人（原邀請者）
+                // 通知原邀請者
                 await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
                 {
-                    ReceiverId = SenderUserId, // 通知原本的邀請者
-                    AccepterId = ReceiverUserId, // 同意邀請的人
-                    AccepterName = receiver.NickName // 同意者的暱稱
+                    ReceiverId = SenderUserId,
+                    AccepterId = ReceiverUserId,
+                    AccepterName = receiver?.NickName,
+                    RoomId = room.Id
+                });
+
+                // 通知接受者
+                await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
+                {
+                    ReceiverId = ReceiverUserId,
+                    AccepterId = SenderUserId,
+                    AccepterName = sender?.NickName,
+                    RoomId = room.Id
                 });
 
                 return new(ResponseCode.SUCCESS);
@@ -276,6 +297,7 @@ namespace Gesprach.Services.Contacts
                 return new(ResponseCode.ERROR);
             }
         }
+
         /// <summary>
         /// 拒絕好友邀請
         /// </summary>

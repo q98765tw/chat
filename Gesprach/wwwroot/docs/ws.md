@@ -398,6 +398,28 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
     "Success": true,
     "Data": {
         "data": [
+        {
+                "HistoryId": 2,
+                "UserId": 3,
+                "RoomId": 2,
+                "BundleMessageid": null,
+                "MessageId": null,
+                "Create": "2025-08-11T08:20:48.863Z",
+                "Action": 4,
+                "Content": "",
+                "Files": []
+            },
+            {
+                "HistoryId": 3,
+                "UserId": 1,
+                "RoomId": 2,
+                "BundleMessageid": null,
+                "MessageId": null,
+                "Create": "2025-08-11T08:20:48.863Z",
+                "Action": 4,
+                "Content": "",
+                "Files": []
+            },
             {
                 "HistoryId": 9,
                 "UserId": 2,
@@ -447,7 +469,7 @@ ChatfileId: 聊天檔案ID (如果有的話)
 FileName: 檔案名稱 (如果有的話)  
 FileUrl: 檔案URL (如果有的話)  
 Create: 創建時間  
-Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息)  
+Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 3: 已讀, 4: 建立房間)  
 Content: 訊息內容  
 
 

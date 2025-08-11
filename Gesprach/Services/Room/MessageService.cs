@@ -233,15 +233,20 @@ namespace Gesprach.Services.Room
             if (!historyList.Any())
                 return new(ResponseCode.SUCCESS);
 
+            // 修正：確保 Message 不為 null 再處理檔案
             var chatfileIds = historyList
-                .Where(h => h.Message.ChatfileId.HasValue)
+                .Where(h => h.Message != null && h.Message.ChatfileId.HasValue)
                 .Select(h => h.Message.ChatfileId.Value)
                 .Distinct()
                 .ToList();
 
-            var chatfileMap = await _dbContext.Chatfiles
-                .Where(cf => chatfileIds.Contains(cf.Id))
-                .ToDictionaryAsync(cf => cf.Id);
+            var chatfileMap = new Dictionary<int, Chatfile>();
+            if (chatfileIds.Any())
+            {
+                chatfileMap = await _dbContext.Chatfiles
+                    .Where(cf => chatfileIds.Contains(cf.Id))
+                    .ToDictionaryAsync(cf => cf.Id);
+            }
 
             var result = historyList
                 .GroupBy(h => h.BundleMessageId ?? h.Id)
@@ -249,29 +254,35 @@ namespace Gesprach.Services.Room
                 {
                     var first = g.First();
 
+                    // 修正：處理檔案時確保 Message 不為 null
                     var files = g
-                        .Where(h => h.Message.ChatfileId.HasValue)
+                        .Where(h => h.Message != null && h.Message.ChatfileId.HasValue)
                         .Select(h =>
                         {
-                            var cf = chatfileMap[h.Message.ChatfileId.Value];
-                            return new MessageHistoryFile
+                            if (chatfileMap.TryGetValue(h.Message.ChatfileId.Value, out var cf))
                             {
-                                ChatfileId = cf.Id,
-                                FileName = cf.FileName,
-                                FileUrl = cf.FileUrl
-                            };
+                                return new MessageHistoryFile
+                                {
+                                    ChatfileId = cf.Id,
+                                    FileName = cf.FileName,
+                                    FileUrl = cf.FileUrl
+                                };
+                            }
+                            return null;
                         })
+                        .Where(f => f != null)
                         .ToList();
 
-                    // 取內容：若有 BundleMessage，則取 MessageRemark，否則取第一筆訊息的 Content
+                    // 修正：處理內容時確保 Message 不為 null
                     string content = string.Empty;
-                    if (first.BundleMessageId.HasValue && first.Message.BundleMessage != null)
+                    if (first.BundleMessageId.HasValue && first.Message?.BundleMessage != null)
                     {
                         content = first.Message.BundleMessage.MessageRemark ?? string.Empty;
                     }
                     else
                     {
                         content = g
+                            .Where(h => h.Message != null) // 加上 null 檢查
                             .Select(h => h.Message.Content)
                             .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
                             ?? string.Empty;

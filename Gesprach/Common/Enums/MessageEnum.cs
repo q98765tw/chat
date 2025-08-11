@@ -48,6 +48,10 @@
             /// 已讀
             /// </summary>
             Reed_Anchor = 3,
+            /// <summary>
+            /// 建立房間
+            /// </summary>
+            CreateRoom = 4,
         }
     }
 }
