@@ -54,6 +54,8 @@ Type: WebSocketMessageType
 新好友邀請:Type = 101,
     
 好友邀請同意:Type = 102,
+
+好友個人資訊更新:Type = 103
 ```
 
 ## 關於websocketID
