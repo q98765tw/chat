@@ -42,26 +42,26 @@ namespace Gesprach.Services.Room
         /// <returns></returns>
         public async Task<ResponseModel> SendMessageAsync(int userId, int roomId, string content)
         {
-            // 符合以下條件的字串才是合法：
-            // - 最多100字元
-            // - 不能全是換行符
+            // 驗證內容
             bool isValid = Regex.IsMatch(content ?? "", @"^(?![\r\n]+$)[\s\S]{0,100}$");
-
             if (!isValid)
             {
                 return new(ResponseCode.BAD_PARAMS, "Content must be at most 100 characters and not only line breaks.");
             }
 
+            // 檢查使用者是否在房間中
             var roomMember = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
             if (roomMember == null)
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
+
+            int historyId;
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
-                // 加訊息
+                // 建立訊息
                 var message = new Data.Entities.Message
                 {
                     UserId = userId,
@@ -70,7 +70,8 @@ namespace Gesprach.Services.Room
                 };
                 await _dbContext.Messages.AddAsync(message);
                 await _dbContext.SaveChangesAsync();
-                // 加訊息歷史紀錄
+
+                // 建立訊息歷史紀錄
                 var messageHistory = new MessageHistory
                 {
                     UserId = userId,
@@ -79,33 +80,40 @@ namespace Gesprach.Services.Room
                 };
                 await _dbContext.MessageHistories.AddAsync(messageHistory);
                 await _dbContext.SaveChangesAsync();
+
+                // 取出該歷程 ID
+                historyId = messageHistory.Id;
                 await transaction.CommitAsync();
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return new(ResponseCode.ERROR,ex.Message);
+                return new(ResponseCode.ERROR, ex.Message);
             }
 
-            //發送ws訊息
-            var userIdList = await _dbContext.RoomMembers
+            // 找出其他房間成員
+            var targetUserIds = await _dbContext.RoomMembers
                 .Where(o => o.RoomId == roomId && o.UserId != userId)
                 .Select(rm => rm.UserId)
                 .ToListAsync();
 
+            // 發送 WS：統一用 SyncMessageHistory(10) 推送，並帶 historyId
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
+                UserId = userId,
                 BundleMessageId = null,
-                TargetUserIds = userIdList,
+                TargetUserIds = targetUserIds,
                 Content = content,
                 Create = DateTimeHelper.PrunedUtcNow(),
-                MessageType = WebSocketTypeEnum.Message_Added_Text,
-                Files = new List<MessageFileDto>(), // 空清單
+                MessageType = WebSocketTypeEnum.SyncMessageHistory, // 統一使用 10 號事件
+                HistoryId = historyId, // 帶上歷程 ID
+                Files = new List<MessageFileDto>()
             });
 
             return new(ResponseCode.SUCCESS);
         }
+
         /// <summary>
         /// 發送聊天訊息（圖片）
         /// </summary>
@@ -122,7 +130,6 @@ namespace Gesprach.Services.Room
             try
             {
                 var now = DateTimeHelper.PrunedUtcNow();
-
                 var bundle = new BundleMessage
                 {
                     MessageRemark = remark,
@@ -136,6 +143,7 @@ namespace Gesprach.Services.Room
                     .ToListAsync();
 
                 var createdMessages = new List<Message>();
+                var historyIds = new List<int>(); // 收集所有歷程 ID
 
                 foreach (var (fileName, contentType, fileData) in files)
                 {
@@ -169,7 +177,6 @@ namespace Gesprach.Services.Room
                     };
                     await _dbContext.Messages.AddAsync(message);
                     await _dbContext.SaveChangesAsync();
-
                     createdMessages.Add(message);
 
                     var messageHistory = new MessageHistory
@@ -181,19 +188,21 @@ namespace Gesprach.Services.Room
                         Action = MessageHistoryAction.SendMessage,
                     };
                     await _dbContext.MessageHistories.AddAsync(messageHistory);
+                    await _dbContext.SaveChangesAsync();
+                    historyIds.Add(messageHistory.Id); // 收集歷程 ID
                 }
 
-                await _dbContext.SaveChangesAsync();
-
-                // ✅ 一次廣播整組 Bundle
+                // ✅ 統一使用 SyncMessageHistory 事件廣播整組 Bundle
                 await _handler.MessageSendAsync(new MessageSendEvent
                 {
                     RoomId = roomId,
+                    UserId = userId,
                     TargetUserIds = targetUserIds,
                     BundleMessageId = bundle.Id,
                     Content = remark,
                     Create = now,
-                    MessageType = WebSocketTypeEnum.Message_Added_File,
+                    MessageType = WebSocketTypeEnum.SyncMessageHistory, // 改為統一事件
+                    HistoryId = historyIds.FirstOrDefault(), // 使用第一個歷程 ID 作為代表，或可以傳遞所有 ID
                     Files = createdMessages.Select(m => new MessageFileDto
                     {
                         MessageId = m.Id,
@@ -213,7 +222,6 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, $"發送訊息失敗: {ex.Message}");
             }
         }
-
 
         public async Task<ResponseDataModel<List<MessageHistoryResponse>>> SyncMessageHistoryAsync(int userId, int historyId)
         {
@@ -248,82 +256,89 @@ namespace Gesprach.Services.Room
                     .ToDictionaryAsync(cf => cf.Id);
             }
 
-            var result = historyList
-                .GroupBy(h => h.BundleMessageId ?? h.Id)
-                .Select(g =>
-                {
-                    var first = g.First();
+            var result = new List<MessageHistoryResponse>();
 
-                    // 修正：處理檔案時確保 Message 不為 null
-                    var files = g
-                        .Where(h => h.Message != null && h.Message.ChatfileId.HasValue)
-                        .Select(h =>
+            // 改用不同的群組策略
+            var groupedHistories = historyList.GroupBy(h =>
+                h.BundleMessageId.HasValue ? $"bundle_{h.BundleMessageId}" : $"single_{h.Id}"
+            );
+
+            foreach (var group in groupedHistories)
+            {
+                var first = group.First();
+
+                // 只處理該群組內的檔案，不是所有檔案
+                var files = group
+                    .Where(h => h.Message != null && h.Message.ChatfileId.HasValue)
+                    .Select(h =>
+                    {
+                        if (chatfileMap.TryGetValue(h.Message.ChatfileId.Value, out var cf))
                         {
-                            if (chatfileMap.TryGetValue(h.Message.ChatfileId.Value, out var cf))
+                            return new MessageHistoryFile
                             {
-                                return new MessageHistoryFile
-                                {
-                                    ChatfileId = cf.Id,
-                                    FileName = cf.FileName,
-                                    FileUrl = cf.FileUrl
-                                };
-                            }
-                            return null;
-                        })
-                        .Where(f => f != null)
-                        .ToList();
+                                ChatfileId = cf.Id,
+                                FileName = cf.FileName,
+                                FileUrl = cf.FileUrl
+                            };
+                        }
+                        return null;
+                    })
+                    .Where(f => f != null)
+                    .ToList();
 
-                    // 修正：處理內容時確保 Message 不為 null
-                    string content = string.Empty;
-                    if (first.BundleMessageId.HasValue && first.Message?.BundleMessage != null)
-                    {
-                        content = first.Message.BundleMessage.MessageRemark ?? string.Empty;
-                    }
-                    else
-                    {
-                        content = g
-                            .Where(h => h.Message != null) // 加上 null 檢查
-                            .Select(h => h.Message.Content)
-                            .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
-                            ?? string.Empty;
-                    }
+                // 處理內容
+                string content = string.Empty;
+                if (first.BundleMessageId.HasValue && first.Message?.BundleMessage != null)
+                {
+                    content = first.Message.BundleMessage.MessageRemark ?? string.Empty;
+                }
+                else
+                {
+                    content = group
+                        .Where(h => h.Message != null)
+                        .Select(h => h.Message.Content)
+                        .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
+                        ?? string.Empty;
+                }
 
-                    return new MessageHistoryResponse
-                    {
-                        HistoryId = first.Id,
-                        UserId = first.UserId,
-                        RoomId = first.RoomId,
-                        BundleMessageid = first.BundleMessageId,
-                        MessageId = first.MessageId,
-                        Create = first.Create,
-                        Action = first.Action,
-                        Content = content,
-                        Files = files
-                    };
-                })
-                .OrderBy(r => r.HistoryId)
-                .ToList();
+                result.Add(new MessageHistoryResponse
+                {
+                    HistoryId = first.Id,
+                    UserId = first.UserId,
+                    RoomId = first.RoomId,
+                    BundleMessageId = first.BundleMessageId,
+                    MessageId = first.MessageId,
+                    Create = first.Create,
+                    Action = first.Action,
+                    Content = content,
+                    Files = files
+                });
+            }
+
+            // 最後按 HistoryId 排序
+            result = result.OrderBy(r => r.HistoryId).ToList();
 
             return new(result);
         }
 
-        public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId) 
+        public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId)
         {
             var roomMember = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
-
             if (roomMember == null)
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
+
             roomMember.LastMessageAnchor = messageId;
-            
+
             var existHistory = await _dbContext.MessageHistories
                 .FirstOrDefaultAsync(mh => mh.RoomId == roomId && mh.UserId == userId && mh.MessageId == messageId);
             if (existHistory != null)
             {
                 return new(ResponseCode.SUCCESS);
             }
+
             var messageHistory = new MessageHistory
             {
                 UserId = userId,
@@ -334,18 +349,24 @@ namespace Gesprach.Services.Room
             await _dbContext.MessageHistories.AddAsync(messageHistory);
             await _dbContext.SaveChangesAsync();
 
-            // 自己UserId也要，有多平台
+            // 取得歷程 ID
+            int historyId = messageHistory.Id;
+
+            // 找出其他房間成員（不包含自己）
             var roomMemberList = await _dbContext.RoomMembers
                 .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
                 .ToListAsync();
 
+            // 統一使用 SyncMessageHistory 事件
             await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
             {
-                TargetUserIds = roomMemberList.Select(o=>o.UserId).ToList(),
+                TargetUserIds = roomMemberList.Select(o => o.UserId).ToList(),
                 RoomId = roomId,
                 UserId = userId,
                 MessageAnchorId = messageId,
+                HistoryId = historyId // 加入歷程 ID
             });
+
             return new(ResponseCode.SUCCESS);
         }
     }

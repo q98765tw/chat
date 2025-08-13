@@ -186,19 +186,17 @@ namespace Gesprach.Services.Contacts
         /// <summary>
         /// 接受好友邀請
         /// </summary>
-        /// <param name="ReceiverUserId">被發的人</param>
-        /// <param name="SenderUserId">發的人</param>
+        /// <param name="ReceiverUserId"></param>
+        /// <param name="SenderUserId"></param>
         /// <returns></returns>
         public async Task<ResponseModel> AcceptFriendRequestAsync(int ReceiverUserId, int SenderUserId)
         {
             var request = await _dbContext.FriendRequests
                 .FirstOrDefaultAsync(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId);
-
             if (request == null)
             {
                 return new(ResponseCode.REQUEST_NOT_FOUND);
             }
-
             if (request.InviteFriendType != InviteFriendType.pending)
             {
                 return new(ResponseCode.BAD_REQUEST);
@@ -244,48 +242,50 @@ namespace Gesprach.Services.Contacts
                 );
 
                 // 寫入 MessageHistory（雙方）
-                await _dbContext.MessageHistories.AddRangeAsync(
-                    new MessageHistory
-                    {
-                        UserId = ReceiverUserId,
-                        RoomId = room.Id,
-                        BundleMessageId = null,
-                        MessageId = null,
-                        Action = MessageHistoryAction.CreateRoom
-                    },
-                    new MessageHistory
-                    {
-                        UserId = SenderUserId,
-                        RoomId = room.Id,
-                        BundleMessageId = null,
-                        MessageId = null,
-                        Action = MessageHistoryAction.CreateRoom
-                    }
-                );
+                var receiverHistory = new MessageHistory
+                {
+                    UserId = ReceiverUserId,
+                    RoomId = room.Id,
+                    BundleMessageId = null,
+                    MessageId = null,
+                    Action = MessageHistoryAction.CreateRoom
+                };
 
+                var senderHistory = new MessageHistory
+                {
+                    UserId = SenderUserId,
+                    RoomId = room.Id,
+                    BundleMessageId = null,
+                    MessageId = null,
+                    Action = MessageHistoryAction.CreateRoom
+                };
+
+                await _dbContext.MessageHistories.AddRangeAsync(receiverHistory, senderHistory);
                 await _dbContext.SaveChangesAsync();
+
                 await transaction.CommitAsync();
 
                 // 查詢雙方暱稱
                 var receiver = await _dbContext.Users.FindAsync(ReceiverUserId);
                 var sender = await _dbContext.Users.FindAsync(SenderUserId);
 
-                // 通知原邀請者
+                // 加入 historyId
                 await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
                 {
                     ReceiverId = SenderUserId,
                     AccepterId = ReceiverUserId,
                     AccepterName = receiver?.NickName,
-                    RoomId = room.Id
+                    RoomId = room.Id,
+                    HistoryId = senderHistory.Id // 加入對應的歷程 ID
                 });
 
-                // 通知接受者
                 await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
                 {
                     ReceiverId = ReceiverUserId,
                     AccepterId = SenderUserId,
                     AccepterName = sender?.NickName,
-                    RoomId = room.Id
+                    RoomId = room.Id,
+                    HistoryId = receiverHistory.Id // 加入對應的歷程 ID
                 });
 
                 return new(ResponseCode.SUCCESS);

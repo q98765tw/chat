@@ -6,5 +6,6 @@
         public int AccepterId { get; set; } // 同意者
         public string AccepterName { get; set; } = string.Empty;
         public int RoomId { get; set; } // 房間ID
+        public int? HistoryId { get; set; }
     }
 }

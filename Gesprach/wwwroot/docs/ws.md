@@ -504,15 +504,18 @@ Content: 訊息內容
 收到的人
 ```json
 {
-    "WebSocketId": "get-message",
-    "Type": 11,
+    "WebSocketId": "sync-message-history",
+    "Type": 10,
     "Success": true,
     "Data": {
-        "roomId": 1,
-        "bundleMessageId": null,
-        "message": "該睡覺了",
-        "create": "2025-08-08T06:05:30.913Z",
-        "files": []
+        "RoomId": 1,
+        "UserId": 1,
+        "HistoryId": 9,
+        "MessageType": "message",
+        "BundleMessageId": null,
+        "Message": "嗨!你好",
+        "Create": "2025-08-13T08:05:49.575Z",
+        "Files": []
     },
     "Error": null
 }
@@ -529,26 +532,29 @@ message: 訊息內容
 收到的人
 ```json
 {
-    "WebSocketId": "get-message",
-    "Type": 12,
+    "WebSocketId": "sync-message-history",
+    "Type": 10,
     "Success": true,
     "Data": {
-        "roomId": 1,
-        "bundleMessageId": 3,
-        "message": null,
-        "create": "2025-08-08T06:04:43.382Z",
-        "files": [
+        "RoomId": 1,
+        "UserId": 2,
+        "HistoryId": 10,
+        "MessageType": "message",
+        "BundleMessageId": 2,
+        "Message": "你看",
+        "Create": "2025-08-13T08:06:50.677Z",
+        "Files": [
             {
-                "messageId": 9,
-                "fileName": "S__349118488.jpg",
-                "fileUrl": "/uploads/chatfiles/74dabca6-aa89-4742-858b-9bca389c5551_S__349118488.jpg",
-                "type": 1
+                "MessageId": 8,
+                "FileName": "740743997.624253.mp4",
+                "FileUrl": "/uploads/chatfiles/4084a138-4a1e-48f4-8bb1-ef543b30de25_740743997.624253.mp4",
+                "Type": 1
             },
             {
-                "messageId": 10,
-                "fileName": "ScreenShot_1708576549.png",
-                "fileUrl": "/uploads/chatfiles/fe35739c-49f8-4619-bc9b-20b324b3ebba_ScreenShot_1708576549.png",
-                "type": 1
+                "MessageId": 9,
+                "FileName": "1668165106671.gif",
+                "FileUrl": "/uploads/chatfiles/8eb07131-1708-4faf-a238-d9ff394278ea_1668165106671.gif",
+                "Type": 1
             }
         ]
     },
@@ -596,13 +602,15 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 收到的人
 ```json
 {
-    "WebSocketId": "message-anchor",
-    "Type": 13,
+    "WebSocketId": "sync-message-history",
+    "Type": 10,
     "Success": true,
     "Data": {
         "RoomId": 1,
-        "UserId": 2,
-        "MessageAnchorId": 2
+        "HistoryId": 12,
+        "MessageType": "anchor",
+        "UserId": 1,
+        "MessageAnchorId": 8
     },
     "Error": null
 }
@@ -633,16 +641,36 @@ InviterName: 發送者名稱
 
 
 ### [102] 好友邀請被接受
+
+接受人:
 ```json
 {
-    "WebSocketId": "30c73536-77a6-4aa6-81a1-995b502fa95e",
+    "WebSocketId": "73fcc3bb-a5dc-4627-bf9c-6d87e799ad8b",
     "Type": 102,
     "Success": true,
     "Data": {
-        "ReceiverId": 1,
+        "ReceiverId": 3,
+        "AccepterId": 2,
+        "AccepterName": "測試User帳號2",
+        "RoomId": 3,
+        "HistoryId": 13
+    },
+    "Error": null
+}
+```
+
+被接受人:
+```json
+{
+    "WebSocketId": "6ea94e75-5f62-40fb-9a83-4b8ff51747c6",
+    "Type": 102,
+    "Success": true,
+    "Data": {
+        "ReceiverId": 2,
         "AccepterId": 3,
-        "AccepterName": "wemomo",
-        "RoomId": 33
+        "AccepterName": "西西",
+        "RoomId": 3,
+        "HistoryId": 14
     },
     "Error": null
 }

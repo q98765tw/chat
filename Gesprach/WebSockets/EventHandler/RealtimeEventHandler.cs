@@ -53,24 +53,30 @@ namespace Gesprach.WebSockets.EventHandler
         {
             var packs = _manager.GetAllConnections()
                 .Where(o => data.TargetUserIds.Contains(o.UserId));
-
             List<Task> tasks = new();
+
+            // 統一使用 SyncMessageHistory 格式
+            var syncData = new
+            {
+                RoomId = data.RoomId,
+                UserId = data.UserId,
+                HistoryId = data.HistoryId, // 歷程 ID，讓 App 用來比對順序
+                MessageType = "message", // 區分是一般訊息
+                BundleMessageId = data.BundleMessageId,
+                Message = data.Content,
+                Create = data.Create,
+                Files = data.Files.Select(f => new
+                {
+                    MessageId = f.MessageId,
+                    FileName = f.FileName,
+                    FileUrl = f.FileUrl,
+                    Type = f.Type
+                }).ToList()
+            };
+
             foreach (var pack in packs)
             {
-                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
-                {
-                    roomId = data.RoomId,
-                    bundleMessageId = data.BundleMessageId,
-                    message = data.Content,
-                    create = data.Create,
-                    files = data.Files.Select(f => new
-                    {
-                        messageId = f.MessageId,
-                        fileName = f.FileName,
-                        fileUrl = f.FileUrl,
-                        type = f.Type
-                    }).ToList()
-                }, "get-message", data.MessageType));
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, syncData, "sync-message-history", WebSocketTypeEnum.SyncMessageHistory));
             }
 
             try
@@ -83,28 +89,35 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
+        // 已讀錨點事件處理
         public async Task MessageAnchorAsync(MessageAnchorSendEvent data)
-        { 
+        {
             var packs = _manager.GetAllConnections()
                 .Where(o => data.TargetUserIds.Contains(o.UserId));
             List<Task> tasks = new();
-            var anchorData = new
+
+            // 統一使用 SyncMessageHistory 格式
+            var syncData = new
             {
-                data.RoomId,
-                data.UserId,
-                data.MessageAnchorId
+                RoomId = data.RoomId,
+                HistoryId = data.HistoryId,
+                MessageType = "anchor", // 區分是錨點訊息
+                UserId = data.UserId,
+                MessageAnchorId = data.MessageAnchorId
             };
+
             foreach (var pack in packs)
             {
-                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, anchorData, "message-anchor", Common.Enums.WebSocketTypeEnum.Message_Reed_Anchor));
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, syncData, "sync-message-history", WebSocketTypeEnum.SyncMessageHistory));
             }
+
             try
             {
                 await Task.WhenAll(tasks);
             }
             catch (Exception ex)
             {
-                //_logger.LogError(ex, "KickByUserId 發生錯誤");
+                //_logger.LogError(ex, "MessageAnchorAsync 發生錯誤");
             }
         }
 

@@ -7,11 +7,13 @@ namespace Gesprach.WebSockets.WsModels
     {
         public List<int> TargetUserIds { get; set; }
         public int RoomId { get; set; }
+        public int UserId { get; set; }
         public int? BundleMessageId { get; set; }
         public string? Content { get; set; }
         public DateTime Create { get; set; }
         public WebSocketTypeEnum MessageType { get; set; }
-        public List<MessageFileDto> Files { get; set; }
+        public int? HistoryId { get; set; } // 新增歷程 ID
+        public List<MessageFileDto> Files { get; set; } = new();
     }
 
     public class MessageFileDto
