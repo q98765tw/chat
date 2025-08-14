@@ -143,8 +143,8 @@ namespace Gesprach.Services.Room
                     .ToListAsync();
 
                 var createdMessages = new List<Message>();
-                var historyIds = new List<int>(); // 收集所有歷程 ID
 
+                // 處理每個檔案
                 foreach (var (fileName, contentType, fileData) in files)
                 {
                     var fileSaveResult = await _fileService.SaveMessageFile(fileName, contentType, fileData);
@@ -178,19 +178,19 @@ namespace Gesprach.Services.Room
                     await _dbContext.Messages.AddAsync(message);
                     await _dbContext.SaveChangesAsync();
                     createdMessages.Add(message);
-
-                    var messageHistory = new MessageHistory
-                    {
-                        UserId = userId,
-                        RoomId = roomId,
-                        MessageId = message.Id,
-                        BundleMessageId = bundle.Id,
-                        Action = MessageHistoryAction.SendMessage,
-                    };
-                    await _dbContext.MessageHistories.AddAsync(messageHistory);
-                    await _dbContext.SaveChangesAsync();
-                    historyIds.Add(messageHistory.Id); // 收集歷程 ID
                 }
+
+                // ✅ 只新增一個 MessageHistory，MessageId 設為 null
+                var messageHistory = new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = roomId,
+                    MessageId = null, // Bundle 訊息不關聯特定單一訊息
+                    BundleMessageId = bundle.Id,
+                    Action = MessageHistoryAction.SendMessage,
+                };
+                await _dbContext.MessageHistories.AddAsync(messageHistory);
+                await _dbContext.SaveChangesAsync();
 
                 // ✅ 統一使用 SyncMessageHistory 事件廣播整組 Bundle
                 await _handler.MessageSendAsync(new MessageSendEvent
@@ -201,8 +201,8 @@ namespace Gesprach.Services.Room
                     BundleMessageId = bundle.Id,
                     Content = remark,
                     Create = now,
-                    MessageType = WebSocketTypeEnum.SyncMessageHistory, // 改為統一事件
-                    HistoryId = historyIds.FirstOrDefault(), // 使用第一個歷程 ID 作為代表，或可以傳遞所有 ID
+                    MessageType = WebSocketTypeEnum.SyncMessageHistory,
+                    HistoryId = messageHistory.Id, // 使用單一歷程 ID
                     Files = createdMessages.Select(m => new MessageFileDto
                     {
                         MessageId = m.Id,
@@ -234,31 +234,20 @@ namespace Gesprach.Services.Room
                 .Where(mh => roomList.Contains(mh.RoomId) && mh.Id > historyId)
                 .OrderBy(mh => mh.Id)
                 .Include(mh => mh.Message)
-                    .ThenInclude(m => m.BundleMessage)   // 連帶讀 BundleMessage
+                    .ThenInclude(m => m.Chatfile) // 單一訊息檔案
+                .Include(mh => mh.Message)
+                    .ThenInclude(m => m.BundleMessage)
+                .Include(mh => mh.BundleMessage) // 確保可以直接取到 BundleMessage
+                    .ThenInclude(bm => bm.Messages) // 取底下的所有 Message
+                        .ThenInclude(m => m.Chatfile) // 取 bundle message 的檔案
                 .AsNoTracking()
                 .ToListAsync();
 
             if (!historyList.Any())
                 return new(ResponseCode.SUCCESS);
 
-            // 修正：確保 Message 不為 null 再處理檔案
-            var chatfileIds = historyList
-                .Where(h => h.Message != null && h.Message.ChatfileId.HasValue)
-                .Select(h => h.Message.ChatfileId.Value)
-                .Distinct()
-                .ToList();
-
-            var chatfileMap = new Dictionary<int, Chatfile>();
-            if (chatfileIds.Any())
-            {
-                chatfileMap = await _dbContext.Chatfiles
-                    .Where(cf => chatfileIds.Contains(cf.Id))
-                    .ToDictionaryAsync(cf => cf.Id);
-            }
-
             var result = new List<MessageHistoryResponse>();
 
-            // 改用不同的群組策略
             var groupedHistories = historyList.GroupBy(h =>
                 h.BundleMessageId.HasValue ? $"bundle_{h.BundleMessageId}" : $"single_{h.Id}"
             );
@@ -267,30 +256,41 @@ namespace Gesprach.Services.Room
             {
                 var first = group.First();
 
-                // 只處理該群組內的檔案，不是所有檔案
-                var files = group
-                    .Where(h => h.Message != null && h.Message.ChatfileId.HasValue)
-                    .Select(h =>
-                    {
-                        if (chatfileMap.TryGetValue(h.Message.ChatfileId.Value, out var cf))
-                        {
-                            return new MessageHistoryFile
-                            {
-                                ChatfileId = cf.Id,
-                                FileName = cf.FileName,
-                                FileUrl = cf.FileUrl
-                            };
-                        }
-                        return null;
-                    })
-                    .Where(f => f != null)
-                    .ToList();
+                // 單一訊息或 bundle 訊息檔案
+                var files = new List<MessageHistoryFile>();
 
-                // 處理內容
-                string content = string.Empty;
-                if (first.BundleMessageId.HasValue && first.Message?.BundleMessage != null)
+                // 如果是 bundle message，把底下所有 Message 的 Chatfile 都抓出來
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
-                    content = first.Message.BundleMessage.MessageRemark ?? string.Empty;
+                    files = first.BundleMessage.Messages
+                        .Where(m => m.Chatfile != null)
+                        .Select(m => new MessageHistoryFile
+                        {
+                            ChatfileId = m.Chatfile.Id,
+                            FileName = m.Chatfile.FileName,
+                            FileUrl = m.Chatfile.FileUrl
+                        })
+                        .Distinct()
+                        .ToList();
+                }
+                else
+                {
+                    files = group
+                        .Where(h => h.Message?.Chatfile != null)
+                        .Select(h => new MessageHistoryFile
+                        {
+                            ChatfileId = h.Message.Chatfile.Id,
+                            FileName = h.Message.Chatfile.FileName,
+                            FileUrl = h.Message.Chatfile.FileUrl
+                        })
+                        .Distinct()
+                        .ToList();
+                }
+
+                string content = string.Empty;
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    content = first.BundleMessage.MessageRemark ?? string.Empty;
                 }
                 else
                 {
@@ -301,13 +301,23 @@ namespace Gesprach.Services.Room
                         ?? string.Empty;
                 }
 
+                // 如果 MessageId 為 null 且有 BundleMessage，就抓第一個 Message.Id
+                int? messageIdForOutput = first.MessageId;
+                if (!messageIdForOutput.HasValue && first.BundleMessage != null)
+                {
+                    messageIdForOutput = first.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => (int?)m.Id)
+                        .FirstOrDefault();
+                }
+
                 result.Add(new MessageHistoryResponse
                 {
                     HistoryId = first.Id,
                     UserId = first.UserId,
                     RoomId = first.RoomId,
                     BundleMessageId = first.BundleMessageId,
-                    MessageId = first.MessageId,
+                    MessageId = messageIdForOutput,
                     Create = first.Create,
                     Action = first.Action,
                     Content = content,
@@ -315,9 +325,7 @@ namespace Gesprach.Services.Room
                 });
             }
 
-            // 最後按 HistoryId 排序
             result = result.OrderBy(r => r.HistoryId).ToList();
-
             return new(result);
         }
 
