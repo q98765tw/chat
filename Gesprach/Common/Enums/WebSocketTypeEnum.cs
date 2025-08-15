@@ -55,6 +55,10 @@
         /// </summary>
         Message_Reed_Anchor = 13,
         /// <summary>
+        /// 最後一筆聊天訊息
+        /// </summary>
+        Message_Last_Chat = 14,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

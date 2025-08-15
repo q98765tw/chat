@@ -377,5 +377,114 @@ namespace Gesprach.Services.Room
 
             return new(ResponseCode.SUCCESS);
         }
+
+        public async Task<ResponseDataModel<List<LastChatMessageResponse>>> GetLastMessagesAsync(int userId)
+        {
+            // 先找到該用戶所有加入的聊天室
+            var roomList = await _dbContext.RoomMembers
+                .Where(rm => rm.UserId == userId)
+                .Select(rm => rm.RoomId)
+                .ToListAsync();
+
+            if (!roomList.Any())
+                return new(ResponseCode.SUCCESS);
+
+            // 找出每個聊天室最新的一筆歷程 Id
+            var lastHistoryIds = await _dbContext.MessageHistories
+                .Where(mh => roomList.Contains(mh.RoomId))
+                .GroupBy(mh => mh.RoomId)
+                .Select(g => new
+                {
+                    RoomId = g.Key,
+                    LastHistoryId = g.Max(mh => mh.Id)
+                })
+                .ToListAsync();
+
+            var targetIds = lastHistoryIds.Select(x => x.LastHistoryId).ToList();
+
+            // 取得詳細資料
+            var histories = await _dbContext.MessageHistories
+                .Where(mh => targetIds.Contains(mh.Id))
+                .Include(mh => mh.Message)
+                    .ThenInclude(m => m.Chatfile)
+                .Include(mh => mh.BundleMessage)
+                    .ThenInclude(bm => bm.Messages)
+                        .ThenInclude(m => m.Chatfile)
+                .AsNoTracking()
+                .ToListAsync();
+
+            var result = new List<LastChatMessageResponse>();
+
+            foreach (var h in histories)
+            {
+                // 處理內容
+                string content = string.Empty;
+                if (h.BundleMessageId.HasValue && h.BundleMessage != null)
+                {
+                    content = h.BundleMessage.MessageRemark
+                        ?? h.BundleMessage.Messages
+                            ?.Select(m => m.Content)
+                            .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
+                        ?? string.Empty;
+                }
+                else
+                {
+                    content = h.Message?.Content ?? string.Empty;
+                }
+
+                // 處理檔案（去重）
+                var files = new List<MessageHistoryFile>();
+
+                if (h.BundleMessageId.HasValue && h.BundleMessage != null)
+                {
+                    files = h.BundleMessage.Messages
+                        .Where(m => m.Chatfile != null)
+                        .Select(m => new MessageHistoryFile
+                        {
+                            ChatfileId = m.Chatfile.Id,
+                            FileName = m.Chatfile.FileName,
+                            FileUrl = m.Chatfile.FileUrl
+                        })
+                        .DistinctBy(f => f.ChatfileId)
+                        .ToList();
+                }
+                else if (h.Message?.Chatfile != null)
+                {
+                    files.Add(new MessageHistoryFile
+                    {
+                        ChatfileId = h.Message.Chatfile.Id,
+                        FileName = h.Message.Chatfile.FileName,
+                        FileUrl = h.Message.Chatfile.FileUrl
+                    });
+                }
+
+                // 處理 MessageId
+                int? messageIdForOutput = h.MessageId;
+                if (!messageIdForOutput.HasValue && h.BundleMessage != null)
+                {
+                    messageIdForOutput = h.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => (int?)m.Id)
+                        .FirstOrDefault();
+                }
+
+                result.Add(new LastChatMessageResponse
+                {
+                    RoomId = h.RoomId,
+                    HistoryId = h.Id,
+                    MessageId = messageIdForOutput,
+                    UserId = h.UserId,
+                    Content = content,
+                    Files = files,
+                    Create = h.Create
+                });
+            }
+
+            // 按建立時間排序
+            result = result.OrderByDescending(r => r.Create).ToList();
+
+            return new(result);
+        }
+
     }
 }

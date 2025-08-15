@@ -51,6 +51,8 @@ Type: WebSocketMessageType
 
 已讀錨點:Type = 13,
 
+列表最新聊天訊息:Type = 14,
+
 新好友邀請:Type = 101,
     
 好友邀請同意:Type = 102,
@@ -617,7 +619,64 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 ```
 RoomId: 聊天室ID
 UserId: 用戶ID
-MessageAnchorId: 訊息錨點ID
+MessageAnchorId: 訊息錨點ID  
+
+
+### [14] Message_Last_Chat
+列表最新聊天訊息
+```json
+{
+  "Type": 14,
+  "Payload": {
+    "roomId": 1
+  }
+}
+```
+
+回覆
+```json
+{
+    "WebSocketId": null,
+    "Type": 14,
+    "Success": true,
+    "Data": {
+        "data": [
+            {
+                "RoomId": 2,
+                "HistoryId": 20,
+                "MessageId": 17,
+                "UserId": 1,
+                "Content": "哇哇",
+                "Files": [
+                    {
+                        "ChatfileId": 10,
+                        "FileName": "1668165106671.gif",
+                        "FileUrl": "/uploads/chatfiles/3d0e345f-cb9a-4dc5-bb71-e00846f5ce1e_1668165106671.gif"
+                    },
+                    {
+                        "ChatfileId": 11,
+                        "FileName": "20220712192715_614ec.jpeg",
+                        "FileUrl": "/uploads/chatfiles/69ce56b0-a38c-4e79-921e-b5eb71da12fd_20220712192715_614ec.jpeg"
+                    }
+                ],
+                "Create": "2025-08-15T06:53:10.214Z"
+            },
+            {
+                "RoomId": 1,
+                "HistoryId": 18,
+                "MessageId": 15,
+                "UserId": 2,
+                "Content": "好的",
+                "Files": [],
+                "Create": "2025-08-14T06:58:52.68Z"
+            }
+        ],
+        "code": 1,
+        "msg": null
+    },
+    "Error": null
+}
+```
 
 
 ### [101] 收到好友邀請

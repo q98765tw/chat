@@ -356,6 +356,15 @@ namespace Gesprach.WebSockets
                         );
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.Message_Last_Chat)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.GetLastMessagesAsync(pack.UserId);
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)

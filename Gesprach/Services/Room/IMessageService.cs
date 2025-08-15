@@ -9,5 +9,6 @@ namespace Gesprach.Services.Room
         Task<ResponseModel> SendBundleMessageAsync(int userId, int roomId, string? remark, List<(string FileName, string ContentType, byte[] FileData)> files);
         Task<ResponseDataModel<List<MessageHistoryResponse>>> SyncMessageHistoryAsync(int userId, int historyId);
         Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId);
+        Task<ResponseDataModel<List<LastChatMessageResponse>>> GetLastMessagesAsync(int userId);
     }
 }
