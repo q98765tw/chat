@@ -628,7 +628,6 @@ MessageAnchorId: 訊息錨點ID
 {
   "Type": 14,
   "Payload": {
-    "roomId": 1
   }
 }
 ```
