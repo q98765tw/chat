@@ -58,19 +58,19 @@ namespace Gesprach.WebSockets.EventHandler
             // 統一使用 SyncMessageHistory 格式
             var syncData = new
             {
-                RoomId = data.RoomId,
-                UserId = data.UserId,
-                HistoryId = data.HistoryId, // 歷程 ID，讓 App 用來比對順序
-                MessageType = "message", // 區分是一般訊息
-                BundleMessageId = data.BundleMessageId,
-                Message = data.Content,
-                Create = data.Create,
-                Files = data.Files.Select(f => new
+                roomId = data.RoomId,
+                userId = data.UserId,
+                historyId = data.HistoryId, // 歷程 ID，讓 App 用來比對順序
+                messageType = "message", // 區分是一般訊息
+                bundleMessageId = data.BundleMessageId,
+                message = data.Content,
+                create = data.Create,
+                files = data.Files.Select(f => new
                 {
-                    MessageId = f.MessageId,
-                    FileName = f.FileName,
-                    FileUrl = f.FileUrl,
-                    Type = f.Type
+                    messageId = f.MessageId,
+                    fileName = f.FileName,
+                    fileUrl = f.FileUrl,
+                    type = f.Type
                 }).ToList()
             };
 
@@ -99,11 +99,11 @@ namespace Gesprach.WebSockets.EventHandler
             // 統一使用 SyncMessageHistory 格式
             var syncData = new
             {
-                RoomId = data.RoomId,
-                HistoryId = data.HistoryId,
-                MessageType = "anchor", // 區分是錨點訊息
-                UserId = data.UserId,
-                MessageAnchorId = data.MessageAnchorId
+                roomId = data.RoomId,
+                historyId = data.HistoryId,
+                messageType = "anchor", // 區分是錨點訊息
+                userId = data.UserId,
+                messageAnchorId = data.MessageAnchorId
             };
 
             foreach (var pack in packs)

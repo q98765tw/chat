@@ -186,13 +186,13 @@ namespace Gesprach.Services.Contacts
         /// <summary>
         /// 接受好友邀請
         /// </summary>
-        /// <param name="ReceiverUserId"></param>
-        /// <param name="SenderUserId"></param>
+        /// <param name="receiverUserId"></param>
+        /// <param name="senderUserId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> AcceptFriendRequestAsync(int ReceiverUserId, int SenderUserId)
+        public async Task<ResponseModel> AcceptFriendRequestAsync(int receiverUserId, int senderUserId)
         {
             var request = await _dbContext.FriendRequests
-                .FirstOrDefaultAsync(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId);
+                .FirstOrDefaultAsync(fr => fr.SenderUserId == senderUserId && fr.ReceiverUserId == receiverUserId);
             if (request == null)
             {
                 return new(ResponseCode.REQUEST_NOT_FOUND);
@@ -212,16 +212,16 @@ namespace Gesprach.Services.Contacts
                 // 新增好友關係
                 var friend = new Friend
                 {
-                    UserIdA = Math.Min(ReceiverUserId, SenderUserId),
-                    UserIdB = Math.Max(ReceiverUserId, SenderUserId)
+                    UserIdA = Math.Min(receiverUserId, senderUserId),
+                    UserIdB = Math.Max(receiverUserId, senderUserId)
                 };
                 await _dbContext.Friends.AddAsync(friend);
 
                 // 新增聯絡歷史紀錄
                 var history = new ConactHistory
                 {
-                    UserId = ReceiverUserId,
-                    TargetUserId = SenderUserId,
+                    UserId = receiverUserId,
+                    TargetUserId = senderUserId,
                     Action = FriendHistoryAction.Invite_friend_accepted
                 };
                 await _dbContext.ConactHistories.AddAsync(history);
@@ -237,14 +237,14 @@ namespace Gesprach.Services.Contacts
 
                 // 新增房間成員
                 await _dbContext.RoomMembers.AddRangeAsync(
-                    new RoomMember { UserId = ReceiverUserId, RoomId = room.Id, Rule = MemberRule.Normal },
-                    new RoomMember { UserId = SenderUserId, RoomId = room.Id, Rule = MemberRule.Normal }
+                    new RoomMember { UserId = receiverUserId, RoomId = room.Id, Rule = MemberRule.Normal },
+                    new RoomMember { UserId = senderUserId, RoomId = room.Id, Rule = MemberRule.Normal }
                 );
 
                 // 寫入 MessageHistory（雙方）
                 var receiverHistory = new MessageHistory
                 {
-                    UserId = ReceiverUserId,
+                    UserId = receiverUserId,
                     RoomId = room.Id,
                     BundleMessageId = null,
                     MessageId = null,
@@ -253,7 +253,7 @@ namespace Gesprach.Services.Contacts
 
                 var senderHistory = new MessageHistory
                 {
-                    UserId = SenderUserId,
+                    UserId = senderUserId,
                     RoomId = room.Id,
                     BundleMessageId = null,
                     MessageId = null,
@@ -266,14 +266,14 @@ namespace Gesprach.Services.Contacts
                 await transaction.CommitAsync();
 
                 // 查詢雙方暱稱
-                var receiver = await _dbContext.Users.FindAsync(ReceiverUserId);
-                var sender = await _dbContext.Users.FindAsync(SenderUserId);
+                var receiver = await _dbContext.Users.FindAsync(receiverUserId);
+                var sender = await _dbContext.Users.FindAsync(senderUserId);
 
                 // 加入 historyId
                 await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
                 {
-                    ReceiverId = SenderUserId,
-                    AccepterId = ReceiverUserId,
+                    ReceiverId = senderUserId,
+                    AccepterId = receiverUserId,
                     AccepterName = receiver?.NickName,
                     RoomId = room.Id,
                     HistoryId = senderHistory.Id // 加入對應的歷程 ID
@@ -281,8 +281,8 @@ namespace Gesprach.Services.Contacts
 
                 await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
                 {
-                    ReceiverId = ReceiverUserId,
-                    AccepterId = SenderUserId,
+                    ReceiverId = receiverUserId,
+                    AccepterId = senderUserId,
                     AccepterName = sender?.NickName,
                     RoomId = room.Id,
                     HistoryId = receiverHistory.Id // 加入對應的歷程 ID
@@ -301,13 +301,13 @@ namespace Gesprach.Services.Contacts
         /// <summary>
         /// 拒絕好友邀請
         /// </summary>
-        /// <param name="ReceiverUserId"></param>
-        /// <param name="SenderUserId"></param>
+        /// <param name="receiverUserId"></param>
+        /// <param name="senderUserId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> RejectFriendRequestAsync(int ReceiverUserId, int SenderUserId)
+        public async Task<ResponseModel> RejectFriendRequestAsync(int receiverUserId, int senderUserId)
         {
             var request = await _dbContext.FriendRequests
-                .Where(fr => fr.SenderUserId == SenderUserId && fr.ReceiverUserId == ReceiverUserId)
+                .Where(fr => fr.SenderUserId == senderUserId && fr.ReceiverUserId == receiverUserId)
                 .FirstOrDefaultAsync();
             if (request == null)
             {
@@ -326,8 +326,8 @@ namespace Gesprach.Services.Contacts
                 // 新增聯絡歷史紀錄
                 var history = new ConactHistory
                 {
-                    UserId = ReceiverUserId,
-                    TargetUserId = SenderUserId,
+                    UserId = receiverUserId,
+                    TargetUserId = senderUserId,
                     Action = FriendHistoryAction.Invite_friend_rejected
                 };
                 await _dbContext.ConactHistories.AddAsync(history);

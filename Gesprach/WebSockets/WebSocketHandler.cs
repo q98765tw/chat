@@ -214,8 +214,8 @@ namespace Gesprach.WebSockets
                 {
                     var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
                     return await contactService.AcceptFriendRequestAsync(
-                        ReceiverUserId: pack.UserId,
-                        SenderUserId: request.Payload["SenderUserId"].Value<int>());
+                        receiverUserId: pack.UserId,
+                        senderUserId: request.Payload["senderUserId"].Value<int>());
                 });
             }
 
@@ -225,8 +225,8 @@ namespace Gesprach.WebSockets
                 {
                     var contactService = scope.ServiceProvider.GetRequiredService<IContactService>();
                     return await contactService.RejectFriendRequestAsync(
-                        ReceiverUserId: pack.UserId,
-                        SenderUserId: request.Payload["SenderUserId"].Value<int>());
+                        receiverUserId: pack.UserId,
+                        senderUserId: request.Payload["senderUserId"].Value<int>());
                 });
             }
 
