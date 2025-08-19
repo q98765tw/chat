@@ -91,24 +91,21 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, ex.Message);
             }
 
-            // 找出其他房間成員
-            var targetUserIds = await _dbContext.RoomMembers
+            //發送ws訊息
+            var userIdList = await _dbContext.RoomMembers
                 .Where(o => o.RoomId == roomId && o.UserId != userId)
                 .Select(rm => rm.UserId)
                 .ToListAsync();
 
-            // 發送 WS：統一用 SyncMessageHistory(10) 推送，並帶 historyId
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
-                UserId = userId,
                 BundleMessageId = null,
-                TargetUserIds = targetUserIds,
+                TargetUserIds = userIdList,
                 Content = content,
                 Create = DateTimeHelper.PrunedUtcNow(),
-                MessageType = WebSocketTypeEnum.SyncMessageHistory, // 統一使用 10 號事件
-                HistoryId = historyId, // 帶上歷程 ID
-                Files = new List<MessageFileDto>()
+                MessageType = WebSocketTypeEnum.Message_Added_Text,
+                Files = new List<MessageFileDto>(), // 空清單
             });
 
             return new(ResponseCode.SUCCESS);
