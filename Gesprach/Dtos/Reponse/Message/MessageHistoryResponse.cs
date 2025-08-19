@@ -20,5 +20,6 @@ namespace Gesprach.Dtos.Reponse.Message
         public int ChatfileId { get; set; }
         public string FileName { get; set; }
         public string FileUrl { get; set; }
+        public int? Order { get; set; } // 檔案順序
     }
 }

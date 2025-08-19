@@ -143,6 +143,7 @@ namespace Gesprach.Services.Room
                     .ToListAsync();
 
                 var createdMessages = new List<Message>();
+                int order = 1;
 
                 // 處理每個檔案
                 foreach (var (fileName, contentType, fileData) in files)
@@ -174,13 +175,15 @@ namespace Gesprach.Services.Room
                         State = MessageState.Normal,
                         Content = string.Empty,
                         FileUrl = fileSaveResult.FileUrl,
+                        OrderIndex = order++ // 設定順序
                     };
+
                     await _dbContext.Messages.AddAsync(message);
                     await _dbContext.SaveChangesAsync();
                     createdMessages.Add(message);
                 }
 
-                // ✅ 只新增一個 MessageHistory，MessageId 設為 null
+                // 只新增一個 MessageHistory，MessageId 設為 null
                 var messageHistory = new MessageHistory
                 {
                     UserId = userId,
@@ -192,7 +195,7 @@ namespace Gesprach.Services.Room
                 await _dbContext.MessageHistories.AddAsync(messageHistory);
                 await _dbContext.SaveChangesAsync();
 
-                // ✅ 統一使用 SyncMessageHistory 事件廣播整組 Bundle
+                // 統一使用 SyncMessageHistory 事件廣播整組 Bundle
                 await _handler.MessageSendAsync(new MessageSendEvent
                 {
                     RoomId = roomId,
@@ -203,13 +206,16 @@ namespace Gesprach.Services.Room
                     Create = now,
                     MessageType = WebSocketTypeEnum.SyncMessageHistory,
                     HistoryId = messageHistory.Id, // 使用單一歷程 ID
-                    Files = createdMessages.Select(m => new MessageFileDto
-                    {
-                        MessageId = m.Id,
-                        FileName = m.Chatfile.FileName,
-                        FileUrl = m.FileUrl,
-                        Type = m.Type
-                    }).ToList()
+                    Files = createdMessages
+                        .OrderBy(m => m.OrderIndex) // 確保順序正確
+                        .Select(m => new MessageFileDto
+                        {
+                            MessageId = m.Id,
+                            FileName = m.Chatfile.FileName,
+                            FileUrl = m.FileUrl,
+                            Type = m.Type,
+                            Order = m.OrderIndex // 新增順序欄位
+                        }).ToList()
                 });
 
                 await transaction.CommitAsync();
@@ -268,7 +274,8 @@ namespace Gesprach.Services.Room
                         {
                             ChatfileId = m.Chatfile.Id,
                             FileName = m.Chatfile.FileName,
-                            FileUrl = m.Chatfile.FileUrl
+                            FileUrl = m.Chatfile.FileUrl,
+                            Order = m.OrderIndex // 使用 OrderIndex 作為檔案順序
                         })
                         .Distinct()
                         .ToList();

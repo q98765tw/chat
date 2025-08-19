@@ -446,12 +446,14 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
                     {
                         "chatfileId": 5,
                         "fileName": "S__349118488.jpg",
-                        "fileUrl": "/uploads/chatfiles/74dabca6-aa89-4742-858b-9bca389c5551_S__349118488.jpg"
+                        "fileUrl": "/uploads/chatfiles/74dabca6-aa89-4742-858b-9bca389c5551_S__349118488.jpg",
+                        "order": 1
                     },
                     {
                         "chatfileId": 6,
                         "fileName": "ScreenShot_1708576549.png",
-                        "fileUrl": "/uploads/chatfiles/fe35739c-49f8-4619-bc9b-20b324b3ebba_ScreenShot_1708576549.png"
+                        "fileUrl": "/uploads/chatfiles/fe35739c-49f8-4619-bc9b-20b324b3ebba_ScreenShot_1708576549.png",
+                        "order": 2
                     }
                 ]
             },
@@ -558,10 +560,11 @@ message: 訊息內容
         "create": "2025-08-18T07:59:46.194Z",
         "files": [
             {
-                "messageId": 19,
-                "fileName": "6mb_by_normanexeter_deizmeb-pre.jpg",
-                "fileUrl": "/uploads/chatfiles/1ff37abf-cd43-4717-b31a-feea897088d6_6mb_by_normanexeter_deizmeb-pre.jpg",
-                "type": 1
+                "messageId": 7,
+                "fileName": "1668165106671.gif",
+                "fileUrl": "/uploads/chatfiles/57c420b9-b920-41ca-b491-e2cb2f71ac1d_1668165106671.gif",
+                "type": 1,
+                "order": 1
             }
         ]
     },

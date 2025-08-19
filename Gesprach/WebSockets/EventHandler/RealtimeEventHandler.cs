@@ -70,7 +70,8 @@ namespace Gesprach.WebSockets.EventHandler
                     messageId = f.MessageId,
                     fileName = f.FileName,
                     fileUrl = f.FileUrl,
-                    type = f.Type
+                    type = f.Type,
+                    order = f.Order
                 }).ToList()
             };
 

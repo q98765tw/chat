@@ -22,5 +22,6 @@ namespace Gesprach.WebSockets.WsModels
         public string FileName { get; set; }
         public string FileUrl { get; set; }
         public MessageType Type { get; set; } // 圖片 / 影片
+        public int? Order { get; set; } // 檔案順序
     }
 }

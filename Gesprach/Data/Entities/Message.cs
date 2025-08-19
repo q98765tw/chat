@@ -26,6 +26,11 @@ namespace Gesprach.Data.Entities
         public MessageState State { get; set; }
         public string Content { get; set; } = string.Empty;
         public string FileUrl { get; set; } = string.Empty;
+        /// <summary>
+        /// 一綑訊息的順序
+        /// </summary>
+        public int? OrderIndex { get; set; } = null;
+
         public virtual User User { get; set; }
         public virtual Message ReplyMessage { get; set; }
         public virtual Room Room { get; set; }

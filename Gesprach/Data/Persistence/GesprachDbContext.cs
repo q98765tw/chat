@@ -453,6 +453,12 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.Content)
                     .HasMaxLength(1000);
 
+                entity.Property(e => e.FileUrl)
+                    .HasMaxLength(1000);
+
+                entity.Property(e => e.OrderIndex)
+                    .HasDefaultValue(0);
+
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
                     .HasConversion(
