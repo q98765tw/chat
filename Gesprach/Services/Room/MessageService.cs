@@ -1,4 +1,5 @@
-﻿using Gesprach.Common;
+﻿using Foundatio.Messaging;
+using Gesprach.Common;
 using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Entities;
@@ -127,6 +128,7 @@ namespace Gesprach.Services.Room
             try
             {
                 var now = DateTimeHelper.PrunedUtcNow();
+
                 var bundle = new BundleMessage
                 {
                     MessageRemark = remark,
@@ -139,10 +141,9 @@ namespace Gesprach.Services.Room
                     .Select(rm => rm.UserId)
                     .ToListAsync();
 
-                var createdMessages = new List<Message>();
+                var createdMessages = new List<Data.Entities.Message>();
                 int order = 1;
 
-                // 處理每個檔案
                 foreach (var (fileName, contentType, fileData) in files)
                 {
                     var fileSaveResult = await _fileService.SaveMessageFile(fileName, contentType, fileData);
@@ -162,7 +163,7 @@ namespace Gesprach.Services.Room
                     await _dbContext.SaveChangesAsync();
 
                     var messageType = MessageType.image; // 這裡可以判斷檔案類型
-                    var message = new Message
+                    var message = new Data.Entities.Message
                     {
                         UserId = userId,
                         RoomId = roomId,
@@ -174,9 +175,9 @@ namespace Gesprach.Services.Room
                         FileUrl = fileSaveResult.FileUrl,
                         OrderIndex = order++ // 設定順序
                     };
-
                     await _dbContext.Messages.AddAsync(message);
                     await _dbContext.SaveChangesAsync();
+
                     createdMessages.Add(message);
                 }
 
@@ -190,9 +191,10 @@ namespace Gesprach.Services.Room
                     Action = MessageHistoryAction.SendMessage,
                 };
                 await _dbContext.MessageHistories.AddAsync(messageHistory);
+
                 await _dbContext.SaveChangesAsync();
 
-                // 統一使用 SyncMessageHistory 事件廣播整組 Bundle
+                // ✅ 一次廣播整組 Bundle
                 await _handler.MessageSendAsync(new MessageSendEvent
                 {
                     RoomId = roomId,
@@ -201,18 +203,15 @@ namespace Gesprach.Services.Room
                     BundleMessageId = bundle.Id,
                     Content = remark,
                     Create = now,
-                    MessageType = WebSocketTypeEnum.SyncMessageHistory,
-                    HistoryId = messageHistory.Id, // 使用單一歷程 ID
-                    Files = createdMessages
-                        .OrderBy(m => m.OrderIndex) // 確保順序正確
-                        .Select(m => new MessageFileDto
-                        {
-                            MessageId = m.Id,
-                            FileName = m.Chatfile.FileName,
-                            FileUrl = m.FileUrl,
-                            Type = m.Type,
-                            Order = m.OrderIndex // 新增順序欄位
-                        }).ToList()
+                    MessageType = WebSocketTypeEnum.Message_Added_File,
+                    Files = createdMessages.Select(m => new MessageFileDto
+                    {
+                        MessageId = m.Id,
+                        FileName = m.Chatfile.FileName,
+                        FileUrl = m.FileUrl,
+                        Type = m.Type,
+                        Order = m.OrderIndex // 使用 OrderIndex 作為檔案順序
+                    }).ToList()
                 });
 
                 await transaction.CommitAsync();

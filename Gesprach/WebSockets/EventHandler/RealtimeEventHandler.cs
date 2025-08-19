@@ -60,6 +60,7 @@ namespace Gesprach.WebSockets.EventHandler
                 tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
                 {
                     roomId = data.RoomId,
+                    userId = data.UserId,
                     bundleMessageId = data.BundleMessageId,
                     message = data.Content,
                     create = data.Create,

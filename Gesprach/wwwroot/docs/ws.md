@@ -434,39 +434,39 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
                 "files": []
             },
             {
-                "historyId": 9,
+                "historyId": 10,
                 "userId": 2,
                 "roomId": 1,
-                "bundleMessageid": 3,
-                "messageId": 9,
-                "create": "2025-08-08T06:04:43.528Z",
+                "bundleMessageId": null,
+                "messageId": 18,
+                "create": "2025-08-19T07:02:09.096Z",
                 "action": 0,
-                "content": "嘻嘻",
-                "files": [
-                    {
-                        "chatfileId": 5,
-                        "fileName": "S__349118488.jpg",
-                        "fileUrl": "/uploads/chatfiles/74dabca6-aa89-4742-858b-9bca389c5551_S__349118488.jpg",
-                        "order": 1
-                    },
-                    {
-                        "chatfileId": 6,
-                        "fileName": "ScreenShot_1708576549.png",
-                        "fileUrl": "/uploads/chatfiles/fe35739c-49f8-4619-bc9b-20b324b3ebba_ScreenShot_1708576549.png",
-                        "order": 2
-                    }
-                ]
+                "content": "嗨!你好",
+                "files": []
             },
             {
                 "historyId": 11,
                 "userId": 1,
                 "roomId": 1,
-                "bundleMessageid": null,
-                "messageId": 11,
-                "create": "2025-08-08T06:05:30.904Z",
+                "bundleMessageId": 8,
+                "messageId": 19,
+                "create": "2025-08-19T07:02:54.332Z",
                 "action": 0,
-                "content": "該睡覺了",
-                "files": []
+                "content": "有順序的",
+                "files": [
+                    {
+                        "chatfileId": 17,
+                        "fileName": "777268051.284731.mp4",
+                        "fileUrl": "/uploads/chatfiles/935a9bff-636e-4aa5-87e7-71244d054dda_777268051.284731.mp4",
+                        "order": 1
+                    },
+                    {
+                        "chatfileId": 18,
+                        "fileName": "20220712192715_614ec.jpeg",
+                        "fileUrl": "/uploads/chatfiles/165ddb50-0cc5-4d82-81cd-49760c4fd8d6_20220712192715_614ec.jpeg",
+                        "order": 2
+                    }
+                ]
             }
         ],
         "code": 1,
@@ -519,17 +519,15 @@ Content: 訊息內容
 收到的人
 ```json
 {
-    "webSocketId": "sync-message-history",
-    "type": 10,
+    "webSocketId": "get-message",
+    "type": 11,
     "success": true,
     "data": {
         "roomId": 1,
-        "userId": 2,
-        "historyId": 25,
-        "messageType": "message",
+        "userId": 0,
         "bundleMessageId": null,
         "message": "嗨!你好",
-        "create": "2025-08-18T08:18:23.238Z",
+        "create": "2025-08-19T07:02:09.138Z",
         "files": []
     },
     "error": null
@@ -547,24 +545,29 @@ message: 訊息內容
 收到的人
 ```json
 {
-    "webSocketId": "sync-message-history",
-    "type": 10,
+    "webSocketId": "get-message",
+    "type": 12,
     "success": true,
     "data": {
         "roomId": 1,
         "userId": 1,
-        "historyId": 23,
-        "messageType": "message",
-        "bundleMessageId": 7,
-        "message": "沒有事",
-        "create": "2025-08-18T07:59:46.194Z",
+        "bundleMessageId": 8,
+        "message": "有順序的",
+        "create": "2025-08-19T07:02:54.229Z",
         "files": [
             {
-                "messageId": 7,
-                "fileName": "1668165106671.gif",
-                "fileUrl": "/uploads/chatfiles/57c420b9-b920-41ca-b491-e2cb2f71ac1d_1668165106671.gif",
+                "messageId": 19,
+                "fileName": "777268051.284731.mp4",
+                "fileUrl": "/uploads/chatfiles/935a9bff-636e-4aa5-87e7-71244d054dda_777268051.284731.mp4",
                 "type": 1,
                 "order": 1
+            },
+            {
+                "messageId": 20,
+                "fileName": "20220712192715_614ec.jpeg",
+                "fileUrl": "/uploads/chatfiles/165ddb50-0cc5-4d82-81cd-49760c4fd8d6_20220712192715_614ec.jpeg",
+                "type": 1,
+                "order": 2
             }
         ]
     },
