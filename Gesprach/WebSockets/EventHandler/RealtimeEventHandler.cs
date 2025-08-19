@@ -53,31 +53,25 @@ namespace Gesprach.WebSockets.EventHandler
         {
             var packs = _manager.GetAllConnections()
                 .Where(o => data.TargetUserIds.Contains(o.UserId));
+
             List<Task> tasks = new();
-
-            // 統一使用 SyncMessageHistory 格式
-            var syncData = new
-            {
-                roomId = data.RoomId,
-                userId = data.UserId,
-                historyId = data.HistoryId, // 歷程 ID，讓 App 用來比對順序
-                messageType = "message", // 區分是一般訊息
-                bundleMessageId = data.BundleMessageId,
-                message = data.Content,
-                create = data.Create,
-                files = data.Files.Select(f => new
-                {
-                    messageId = f.MessageId,
-                    fileName = f.FileName,
-                    fileUrl = f.FileUrl,
-                    type = f.Type,
-                    order = f.Order
-                }).ToList()
-            };
-
             foreach (var pack in packs)
             {
-                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, syncData, "sync-message-history", WebSocketTypeEnum.SyncMessageHistory));
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
+                {
+                    roomId = data.RoomId,
+                    bundleMessageId = data.BundleMessageId,
+                    message = data.Content,
+                    create = data.Create,
+                    files = data.Files.Select(f => new
+                    {
+                        messageId = f.MessageId,
+                        fileName = f.FileName,
+                        fileUrl = f.FileUrl,
+                        type = f.Type,
+                        order = f.Order
+                    }).ToList()
+                }, "get-message", data.MessageType));
             }
 
             try
