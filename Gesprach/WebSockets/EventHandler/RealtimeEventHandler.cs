@@ -91,29 +91,24 @@ namespace Gesprach.WebSockets.EventHandler
             var packs = _manager.GetAllConnections()
                 .Where(o => data.TargetUserIds.Contains(o.UserId));
             List<Task> tasks = new();
-
-            // 統一使用 SyncMessageHistory 格式
-            var syncData = new
+            var anchorData = new
             {
-                roomId = data.RoomId,
-                historyId = data.HistoryId,
-                messageType = "anchor", // 區分是錨點訊息
-                userId = data.UserId,
-                messageAnchorId = data.MessageAnchorId
+                data.RoomId,
+                data.HistoryId,
+                data.UserId,
+                data.MessageAnchorId
             };
-
             foreach (var pack in packs)
             {
-                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, syncData, "sync-message-history", WebSocketTypeEnum.SyncMessageHistory));
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, anchorData, "message-anchor", Common.Enums.WebSocketTypeEnum.Message_Reed_Anchor));
             }
-
             try
             {
                 await Task.WhenAll(tasks);
             }
             catch (Exception ex)
             {
-                //_logger.LogError(ex, "MessageAnchorAsync 發生錯誤");
+                //_logger.LogError(ex, "KickByUserId 發生錯誤");
             }
         }
 

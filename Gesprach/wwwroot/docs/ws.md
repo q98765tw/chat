@@ -615,21 +615,21 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 收到的人
 ```json
 {
-    "webSocketId": "sync-message-history",
-    "type": 10,
+    "webSocketId": "message-anchor",
+    "type": 13,
     "success": true,
     "data": {
         "roomId": 1,
-        "historyId": 24,
-        "messageType": "anchor",
+        "historyId": 13,
         "userId": 2,
-        "messageAnchorId": 2
+        "messageAnchorId": 11
     },
     "error": null
 }
 ```
-RoomId: 聊天室ID
-UserId: 用戶ID
+RoomId: 聊天室ID  
+historyId: 聊天歷史紀錄ID  
+UserId: 用戶ID  
 MessageAnchorId: 訊息錨點ID  
 
 

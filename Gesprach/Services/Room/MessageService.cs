@@ -368,7 +368,6 @@ namespace Gesprach.Services.Room
                 .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
                 .ToListAsync();
 
-            // 統一使用 SyncMessageHistory 事件
             await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
             {
                 TargetUserIds = roomMemberList.Select(o => o.UserId).ToList(),
