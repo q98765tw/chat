@@ -34,6 +34,9 @@ namespace Gesprach.Services.Room
             _dbContext = dbContext;
             _logger = logger;
         }
+
+        string FoldName = "uploads/";
+
         /// <summary>
         /// 發送聊天訊息
         /// </summary>
@@ -101,6 +104,7 @@ namespace Gesprach.Services.Room
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
+                UserId = userId,
                 BundleMessageId = null,
                 TargetUserIds = userIdList,
                 Content = content,
@@ -380,20 +384,25 @@ namespace Gesprach.Services.Room
             return new(ResponseCode.SUCCESS);
         }
 
+        /// <summary>
+        /// 聊天室最新一筆訊息
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         public async Task<ResponseDataModel<List<LastChatMessageResponse>>> GetLastMessagesAsync(int userId)
         {
             // 先找到該用戶所有加入的聊天室
-            var roomList = await _dbContext.RoomMembers
+            var roomIds = await _dbContext.RoomMembers
                 .Where(rm => rm.UserId == userId)
                 .Select(rm => rm.RoomId)
                 .ToListAsync();
 
-            if (!roomList.Any())
+            if (!roomIds.Any())
                 return new(ResponseCode.SUCCESS);
 
             // 找出每個聊天室最新的一筆歷程 Id
             var lastHistoryIds = await _dbContext.MessageHistories
-                .Where(mh => roomList.Contains(mh.RoomId))
+                .Where(mh => roomIds.Contains(mh.RoomId))
                 .GroupBy(mh => mh.RoomId)
                 .Select(g => new
                 {
@@ -404,7 +413,7 @@ namespace Gesprach.Services.Room
 
             var targetIds = lastHistoryIds.Select(x => x.LastHistoryId).ToList();
 
-            // 取得詳細資料
+            // 撈詳細歷程 (附帶 Message / BundleMessage / Chatfile)
             var histories = await _dbContext.MessageHistories
                 .Where(mh => targetIds.Contains(mh.Id))
                 .Include(mh => mh.Message)
@@ -415,11 +424,36 @@ namespace Gesprach.Services.Room
                 .AsNoTracking()
                 .ToListAsync();
 
+            // 預先把使用者在每個聊天室的 LastMessageAnchor 撈出來
+            var userAnchors = await _dbContext.RoomMembers
+                .Where(rm => rm.UserId == userId && roomIds.Contains(rm.RoomId))
+                .Select(rm => new { rm.RoomId, rm.LastMessageAnchor })
+                .ToListAsync();
+
+            // 預先把每個聊天室的成員數撈出來
+            var memberCounts = await _dbContext.RoomMembers
+                .Where(rm => roomIds.Contains(rm.RoomId))
+                .GroupBy(rm => rm.RoomId)
+                .Select(g => new { RoomId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            // 預先抓一對一的對象 (房間名稱/頭像)
+            // 之後加入群組考慮改成只回群組的房間名稱/頭像
+            var targetUsers = await _dbContext.RoomMembers
+                .Where(rm => roomIds.Contains(rm.RoomId) && rm.UserId != userId)
+                .Select(rm => new
+                {
+                    rm.RoomId,
+                    rm.User.NickName,
+                    rm.User.Avatar
+                })
+                .ToListAsync();
+
             var result = new List<LastChatMessageResponse>();
 
             foreach (var h in histories)
             {
-                // 處理內容
+                // 處理訊息內容
                 string content = string.Empty;
                 if (h.BundleMessageId.HasValue && h.BundleMessage != null)
                 {
@@ -434,9 +468,8 @@ namespace Gesprach.Services.Room
                     content = h.Message?.Content ?? string.Empty;
                 }
 
-                // 處理檔案（去重）
+                // 處理檔案
                 var files = new List<MessageHistoryFile>();
-
                 if (h.BundleMessageId.HasValue && h.BundleMessage != null)
                 {
                     files = h.BundleMessage.Messages
@@ -470,6 +503,30 @@ namespace Gesprach.Services.Room
                         .FirstOrDefault();
                 }
 
+                // 成員數
+                var memberCount = memberCounts.FirstOrDefault(x => x.RoomId == h.RoomId)?.Count ?? 0;
+
+                // 未讀數
+                var lastAnchor = userAnchors.FirstOrDefault(x => x.RoomId == h.RoomId)?.LastMessageAnchor;
+                int unreadCount;
+                if (lastAnchor.HasValue)
+                {
+                    unreadCount = await _dbContext.Messages
+                        .Where(m => m.RoomId == h.RoomId && m.Id > lastAnchor.Value)
+                        .CountAsync();
+                }
+                else
+                {
+                    unreadCount = await _dbContext.Messages
+                        .Where(m => m.RoomId == h.RoomId)
+                        .CountAsync();
+                }
+
+                // 房間名稱 / 頭像 (一對一 → 取另一個成員)
+                var targetUser = targetUsers.FirstOrDefault(x => x.RoomId == h.RoomId);
+                var roomName = targetUser?.NickName ?? string.Empty;
+                var roomAvatar = targetUser?.Avatar ?? string.Empty;
+
                 result.Add(new LastChatMessageResponse
                 {
                     RoomId = h.RoomId,
@@ -478,7 +535,11 @@ namespace Gesprach.Services.Room
                     UserId = h.UserId,
                     Content = content,
                     Files = files,
-                    Create = h.Create
+                    Create = h.Create,
+                    MemberCount = memberCount,
+                    Unread = unreadCount,
+                    RoomName = roomName,
+                    RoomAvatar = FoldName + roomAvatar
                 });
             }
 

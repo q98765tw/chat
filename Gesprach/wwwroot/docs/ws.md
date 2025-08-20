@@ -524,7 +524,7 @@ Content: 訊息內容
     "success": true,
     "data": {
         "roomId": 1,
-        "userId": 0,
+        "userId": 1,
         "bundleMessageId": null,
         "message": "嗨!你好",
         "create": "2025-08-19T07:02:09.138Z",
@@ -637,6 +637,7 @@ MessageAnchorId: 訊息錨點ID
 列表最新聊天訊息
 ```json
 {
+  "webSocketId": "last-chat"
   "type": 14,
   "payload": {
   }
@@ -646,48 +647,49 @@ MessageAnchorId: 訊息錨點ID
 回覆
 ```json
 {
-    "webSocketId": null,
+    "webSocketId": "last-chat",
     "type": 14,
     "success": true,
     "data": {
         "data": [
             {
                 "roomId": 1,
-                "historyId": 25,
-                "messageId": 20,
-                "userId": 2,
-                "content": "嗨!你好",
-                "files": [],
-                "create": "2025-08-18T08:18:23.206Z"
-            },
-            {
-                "roomId": 4,
-                "historyId": 22,
-                "messageId": null,
+                "historyId": 19,
+                "messageId": 25,
                 "userId": 1,
-                "content": "",
-                "files": [],
-                "create": "2025-08-18T07:53:16.943Z"
+                "content": "要有喔",
+                "unread": 13,
+                "memberCount": 2,
+                "roomName": "測試User帳號",
+                "roomAvatar": "uploads/SampleAvatar.png",
+                "files": [
+                    {
+                        "chatfileId": 21,
+                        "fileName": "20220712192715_614ec.jpeg",
+                        "fileUrl": "/uploads/chatfiles/87df5dfc-e6f5-4f40-92d3-bee558b4bf7d_20220712192715_614ec.jpeg",
+                        "order": null
+                    },
+                    {
+                        "chatfileId": 22,
+                        "fileName": "SampleAvatar.png",
+                        "fileUrl": "/uploads/chatfiles/d76ccb9c-fc89-486e-95f7-831bfec2400e_SampleAvatar.png",
+                        "order": null
+                    }
+                ],
+                "create": "2025-08-20T07:35:28.061Z"
             },
             {
                 "roomId": 2,
-                "historyId": 20,
-                "messageId": 17,
-                "userId": 1,
-                "content": "哇哇",
-                "files": [
-                    {
-                        "chatfileId": 10,
-                        "fileName": "1668165106671.gif",
-                        "fileUrl": "/uploads/chatfiles/3d0e345f-cb9a-4dc5-bb71-e00846f5ce1e_1668165106671.gif"
-                    },
-                    {
-                        "chatfileId": 11,
-                        "fileName": "20220712192715_614ec.jpeg",
-                        "fileUrl": "/uploads/chatfiles/69ce56b0-a38c-4e79-921e-b5eb71da12fd_20220712192715_614ec.jpeg"
-                    }
-                ],
-                "create": "2025-08-15T06:53:10.214Z"
+                "historyId": 17,
+                "messageId": 22,
+                "userId": 2,
+                "content": "我超好",
+                "unread": 2,
+                "memberCount": 2,
+                "roomName": "wemomo",
+                "roomAvatar": "uploads/SampleAvatar.png",
+                "files": [],
+                "create": "2025-08-20T06:52:53.076Z"
             }
         ],
         "code": 1,
