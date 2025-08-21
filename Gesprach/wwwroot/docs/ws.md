@@ -702,6 +702,21 @@ MessageAnchorId: 訊息錨點ID
     "error": null
 }
 ```
+RoomId: 聊天室ID  
+HistoryId: 聊天歷史紀錄ID  
+MessageId: 訊息ID  
+UserId: 用戶ID  
+Content: 訊息內容  
+Unread: 未讀訊息數量  
+MemberCount: 成員數量  
+RoomName: 聊天室名稱  
+RoomAvatar: 聊天室頭像  
+Create: 創建時間  
+Files: 檔案列表  
+ChatfileId: 聊天檔案ID  
+FileName: 檔案名稱  
+FileUrl: 檔案URL  
+Order: 檔案順序  
 
 
 ### [101] 收到好友邀請
