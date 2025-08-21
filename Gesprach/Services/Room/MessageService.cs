@@ -97,7 +97,7 @@ namespace Gesprach.Services.Room
 
             //發送ws訊息
             var userIdList = await _dbContext.RoomMembers
-                .Where(o => o.RoomId == roomId && o.UserId != userId)
+                .Where(o => o.RoomId == roomId)
                 .Select(rm => rm.UserId)
                 .ToListAsync();
 
@@ -141,7 +141,7 @@ namespace Gesprach.Services.Room
                 await _dbContext.SaveChangesAsync();
 
                 var targetUserIds = await _dbContext.RoomMembers
-                    .Where(o => o.RoomId == roomId && o.UserId != userId)
+                    .Where(o => o.RoomId == roomId)
                     .Select(rm => rm.UserId)
                     .ToListAsync();
 
@@ -214,7 +214,7 @@ namespace Gesprach.Services.Room
                         FileName = m.Chatfile.FileName,
                         FileUrl = m.FileUrl,
                         Type = m.Type,
-                        Order = m.OrderIndex // 使用 OrderIndex 作為檔案順序
+                        Order = m.OrderIndex
                     }).ToList()
                 });
 
@@ -368,9 +368,9 @@ namespace Gesprach.Services.Room
             // 取得歷程 ID
             int historyId = messageHistory.Id;
 
-            // 找出其他房間成員（不包含自己）
+            // 找出其他房間成員
             var roomMemberList = await _dbContext.RoomMembers
-                .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
+                .Where(rm => rm.RoomId == roomId)
                 .ToListAsync();
 
             await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
@@ -487,7 +487,7 @@ namespace Gesprach.Services.Room
                             MessageId = m.Id,
                             FileName = m.Chatfile.FileName,
                             FileUrl = m.Chatfile.FileUrl,
-                            Order = m.OrderIndex // <<< 這裡要塞排序欄位
+                            Order = m.OrderIndex
                         })
                         .OrderBy(f => f.Order) // 確保有序
                         .ToList();
@@ -500,7 +500,7 @@ namespace Gesprach.Services.Room
                         MessageId = h.Message.Id,
                         FileName = h.Message.Chatfile.FileName,
                         FileUrl = h.Message.Chatfile.FileUrl,
-                        Order = h.Message.OrderIndex // <<< 單筆同樣塞
+                        Order = h.Message.OrderIndex
                     });
                 }
 

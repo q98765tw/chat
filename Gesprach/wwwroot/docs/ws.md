@@ -518,7 +518,7 @@ Content: 訊息內容
 }
 ```
 
-收到的人
+房間內所有人(包含自己)
 ```json
 {
     "webSocketId": "get-message",
@@ -544,7 +544,7 @@ message: 訊息內容
 
 發送用api
 
-收到的人
+房間內所有人(包含自己)
 ```json
 {
     "webSocketId": "get-message",
@@ -614,7 +614,7 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 }
 ```
 
-收到的人
+房間內所有人(包含自己)
 ```json
 {
     "webSocketId": "message-anchor",
