@@ -540,7 +540,7 @@ namespace Gesprach.Services.Room
                     Unread = unread,
                     MemberCount = memberCount,
                     RoomName = roomName ?? string.Empty,
-                    RoomAvatar = roomAvatar ?? string.Empty,
+                    RoomAvatar = FoldName + roomAvatar ?? string.Empty,
                     Files = files,
                     Create = h.Create
                 });
