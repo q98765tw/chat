@@ -456,18 +456,20 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
                 "files": [
                     {
                         "chatfileId": 17,
+                        "messageId": 19,
                         "fileName": "777268051.284731.mp4",
                         "fileUrl": "/uploads/chatfiles/935a9bff-636e-4aa5-87e7-71244d054dda_777268051.284731.mp4",
                         "order": 1
                     },
                     {
                         "chatfileId": 18,
+                        "messageId": 20,
                         "fileName": "20220712192715_614ec.jpeg",
                         "fileUrl": "/uploads/chatfiles/165ddb50-0cc5-4d82-81cd-49760c4fd8d6_20220712192715_614ec.jpeg",
                         "order": 2
                     }
                 ]
-            }
+            },
         ],
         "code": 1,
         "msg": null
@@ -637,7 +639,7 @@ MessageAnchorId: 訊息錨點ID
 列表最新聊天訊息
 ```json
 {
-  "webSocketId": "last-chat"
+  "webSocketId": "last-chat",
   "type": 14,
   "payload": {
   }
@@ -658,22 +660,24 @@ MessageAnchorId: 訊息錨點ID
                 "messageId": 25,
                 "userId": 1,
                 "content": "要有喔",
-                "unread": 13,
+                "unread": 12,
                 "memberCount": 2,
                 "roomName": "測試User帳號",
-                "roomAvatar": "uploads/SampleAvatar.png",
+                "roomAvatar": "SampleAvatar.png",
                 "files": [
                     {
                         "chatfileId": 21,
+                        "messageId": 25,
                         "fileName": "20220712192715_614ec.jpeg",
                         "fileUrl": "/uploads/chatfiles/87df5dfc-e6f5-4f40-92d3-bee558b4bf7d_20220712192715_614ec.jpeg",
-                        "order": null
+                        "order": 1
                     },
                     {
                         "chatfileId": 22,
+                        "messageId": 26,
                         "fileName": "SampleAvatar.png",
                         "fileUrl": "/uploads/chatfiles/d76ccb9c-fc89-486e-95f7-831bfec2400e_SampleAvatar.png",
-                        "order": null
+                        "order": 2
                     }
                 ],
                 "create": "2025-08-20T07:35:28.061Z"
@@ -684,10 +688,10 @@ MessageAnchorId: 訊息錨點ID
                 "messageId": 22,
                 "userId": 2,
                 "content": "我超好",
-                "unread": 2,
+                "unread": 1,
                 "memberCount": 2,
                 "roomName": "wemomo",
-                "roomAvatar": "uploads/SampleAvatar.png",
+                "roomAvatar": "SampleAvatar.png",
                 "files": [],
                 "create": "2025-08-20T06:52:53.076Z"
             }

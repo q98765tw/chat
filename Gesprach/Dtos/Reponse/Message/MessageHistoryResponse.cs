@@ -18,6 +18,7 @@ namespace Gesprach.Dtos.Reponse.Message
     public class MessageHistoryFile
     {
         public int ChatfileId { get; set; }
+        public int MessageId { get; set; }
         public string FileName { get; set; }
         public string FileUrl { get; set; }
         public int? Order { get; set; } // 檔案順序
