@@ -413,6 +413,12 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.Rule)
                     .IsRequired();
 
+                entity.Property(e => e.PinTime)
+                    .HasColumnType("timestamp(3)")
+                    .HasConversion(
+                        e => e,
+                        e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
                     .HasConversion(

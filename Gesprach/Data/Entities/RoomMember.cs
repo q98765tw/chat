@@ -19,6 +19,10 @@ namespace Gesprach.Data.Entities
         /// 已讀錨點
         /// </summary>
         public int? LastMessageAnchor { get; set; }
+        /// <summary>
+        /// 釘選時間
+        /// </summary>
+        public DateTime? PinTime { get; set; }
         public virtual Room Room { get; set; }
         public virtual User User { get; set; }
     }

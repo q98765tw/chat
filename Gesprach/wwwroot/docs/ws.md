@@ -53,6 +53,8 @@ Type: WebSocketMessageType
 
 列表最新聊天訊息:Type = 14,
 
+釘選聊天室:Type = 15,
+
 新好友邀請:Type = 101,
     
 好友邀請同意:Type = 102,
@@ -721,6 +723,37 @@ ChatfileId: 聊天檔案ID
 FileName: 檔案名稱  
 FileUrl: 檔案URL  
 Order: 檔案順序  
+
+
+### [15] Room_Pin_Updated
+聊天室釘選更新
+```json
+{
+  "webSocketId": "top",
+  "type": 15,
+  "payload": {
+    "roomId": 1,
+    "isPin":true
+  }
+}
+```
+
+通知自己
+```json
+{
+    "webSocketId": "1_1755847880993",
+    "type": 15,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "isPin": true,
+        "pinTime": "2025-08-22T07:23:02.304253Z"
+    },
+    "error": null
+}
+```
+roomId: 聊天室ID  
+isPin: 是否釘選 (true: 釘選, false: 取消釘選)  
 
 
 ### [101] 收到好友邀請

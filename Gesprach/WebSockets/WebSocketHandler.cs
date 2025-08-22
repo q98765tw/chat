@@ -365,6 +365,21 @@ namespace Gesprach.WebSockets
                     return await messageService.GetLastMessagesAsync(pack.UserId);
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.Room_Pin_Updated)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var roomService = scope.ServiceProvider.GetRequiredService<IRoomService>();
+                    await roomService.PinRoomUpdate(
+                        userId: pack.UserId,
+                        roomId: request.Payload["roomId"].Value<int>(),
+                        isPin: request.Payload["isPin"].Value<bool>());
+
+                    // 返回 null 不需要自動回覆
+                    return null;
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)
@@ -381,9 +396,9 @@ namespace Gesprach.WebSockets
         private async Task HandleRequestAsync(
             WebSocket socket,
             WebSocketRequest request,
-            Func<IServiceScope, Task<object>> handler)
+            Func<IServiceScope, Task<object?>> handler) // 允許回傳 null
         {
-            // 檢查Type所需欄位
+            // 檢查 Type 所需欄位
             if (WebSocketPayloadSchema.RequiredFields.TryGetValue(request.Type, out var requiredFields))
             {
                 string? invalidField = requiredFields
@@ -391,7 +406,6 @@ namespace Gesprach.WebSockets
                         !request.Payload.TryGetValue(field, out var value)
                         || value == null
                         || value.Type == JTokenType.Null);
-                // 欄位要存在且不能為null或空
                 if (invalidField != null)
                 {
                     await _responseSender.SendErrorAsync(socket, $"Missing required field: {invalidField}", request.WebSocketId);
@@ -403,7 +417,12 @@ namespace Gesprach.WebSockets
             {
                 using var scope = _serviceScopeFactory.CreateScope();
                 var result = await handler(scope);
-                await _responseSender.SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+
+                // ✅ 若 handler 回傳 null，就不要回覆
+                if (result != null)
+                {
+                    await _responseSender.SendResponseAsync(socket, result, request.WebSocketId, request.Type);
+                }
             }, socket, request.WebSocketId, request.Type);
         }
     }

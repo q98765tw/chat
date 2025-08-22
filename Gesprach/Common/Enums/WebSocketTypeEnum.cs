@@ -59,6 +59,10 @@
         /// </summary>
         Message_Last_Chat = 14,
         /// <summary>
+        /// 釘選聊天室更新
+        /// </summary>
+        Room_Pin_Updated = 15,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

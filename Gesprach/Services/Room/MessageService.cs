@@ -338,6 +338,13 @@ namespace Gesprach.Services.Room
             return new(result);
         }
 
+        /// <summary>
+        /// 已讀錨點
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <param name="messageId"></param>
+        /// <returns></returns>
         public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId)
         {
             var roomMember = await _dbContext.RoomMembers
@@ -369,7 +376,7 @@ namespace Gesprach.Services.Room
             // 取得歷程 ID
             int historyId = messageHistory.Id;
 
-            // 找出其他房間成員
+            // 找出房間成員
             var roomMemberList = await _dbContext.RoomMembers
                 .Where(rm => rm.RoomId == roomId)
                 .ToListAsync();

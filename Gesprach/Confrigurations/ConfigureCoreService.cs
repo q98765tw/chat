@@ -43,6 +43,7 @@ namespace Gesprach.Confrigurations
             services.AddSingleton<IpAddressHelper>();
             services.AddSingleton<FileFormatCheckHelper>();
             services.AddScoped<IMessageService, MessageService>();
+            services.AddScoped<IRoomService, RoomService>();
             //services.AddScoped<FileService>();
             //// 後台
             //services.AddScoped<AdminService>();

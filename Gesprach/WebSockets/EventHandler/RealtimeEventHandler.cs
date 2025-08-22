@@ -188,5 +188,30 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
+        public async Task SendToUserAsync(int userId, object payload, string eventKey, WebSocketTypeEnum type)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => o.UserId == userId);
+
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(
+                    pack.WebSocket,
+                    payload,
+                    eventKey,
+                    type
+                ));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "SendToUserAsync 發送訊息失敗 UserId:{UserId}", userId);
+            }
+        }
     }
 }
