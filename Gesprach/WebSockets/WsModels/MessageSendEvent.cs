@@ -8,6 +8,7 @@ namespace Gesprach.WebSockets.WsModels
         public List<int> TargetUserIds { get; set; }
         public int RoomId { get; set; }
         public int UserId { get; set; }
+        public int? MessageId { get; set; }
         public int? BundleMessageId { get; set; }
         public string? Content { get; set; }
         public DateTime Create { get; set; }

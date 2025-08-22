@@ -61,6 +61,7 @@ namespace Gesprach.WebSockets.EventHandler
                 {
                     roomId = data.RoomId,
                     userId = data.UserId,
+                    messageId = data.MessageId,
                     bundleMessageId = data.BundleMessageId,
                     message = data.Content,
                     create = data.Create,
@@ -72,7 +73,7 @@ namespace Gesprach.WebSockets.EventHandler
                         type = f.Type,
                         order = f.Order
                     }).ToList()
-                }, "get-message", data.MessageType));
+                }, $"{data.UserId}_{new DateTimeOffset(data.Create).ToUnixTimeMilliseconds()}", data.MessageType));
             }
 
             try

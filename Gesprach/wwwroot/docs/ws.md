@@ -396,6 +396,7 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
 
 ```json
 {
+  "webSocketId": "history",
   "type": 10,
   "payload": {
     "historyId": 8
@@ -406,7 +407,7 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
 回覆
 ```json
 {
-    "webSocketId": null,
+    "webSocketId": "history",
     "type": 10,
     "success": true,
     "data": {
@@ -496,6 +497,7 @@ Content: 訊息內容
 
 ```json
 {
+  "webSocketId": "uid_timeStamp",
   "type": 11,
   "payload": {
     "roomId": 123,
@@ -507,7 +509,7 @@ Content: 訊息內容
 回覆
 ```json
 {
-    "webSocketId": null,
+    "webSocketId": "2_1755831539600",
     "type": 11,
     "success": true,
     "data": {
@@ -521,15 +523,16 @@ Content: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "get-message",
+    "webSocketId": "2_1755831539600",
     "type": 11,
     "success": true,
     "data": {
         "roomId": 1,
-        "userId": 1,
+        "userId": 2,
+        "messageId": 35,
         "bundleMessageId": null,
-        "message": "嗨!你好",
-        "create": "2025-08-19T07:02:09.138Z",
+        "message": "今天天氣很好",
+        "create": "2025-08-22T02:58:59.6Z",
         "files": []
     },
     "error": null
@@ -547,7 +550,7 @@ message: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "get-message",
+    "webSocketId": "uid_timeStamp",
     "type": 12,
     "success": true,
     "data": {
@@ -592,6 +595,7 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 
 ```json
 {
+"webSocketId": "message-anchor",
   "type": 13,
   "payload": {
     "roomId": 1,
@@ -603,7 +607,7 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 回覆
 ```json
 {
-    "webSocketId": null,
+    "webSocketId": "message-anchor",
     "type": 13,
     "success": true,
     "data": {

@@ -61,7 +61,7 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
-            int historyId;
+            int messageId;
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
@@ -85,8 +85,7 @@ namespace Gesprach.Services.Room
                 await _dbContext.MessageHistories.AddAsync(messageHistory);
                 await _dbContext.SaveChangesAsync();
 
-                // 取出該歷程 ID
-                historyId = messageHistory.Id;
+                messageId = message.Id; // ✅ 記錄 MessageId
                 await transaction.CommitAsync();
             }
             catch (Exception ex)
@@ -95,7 +94,7 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, ex.Message);
             }
 
-            //發送ws訊息
+            // 發送 ws 訊息
             var userIdList = await _dbContext.RoomMembers
                 .Where(o => o.RoomId == roomId)
                 .Select(rm => rm.UserId)
@@ -103,8 +102,10 @@ namespace Gesprach.Services.Room
 
             await _handler.MessageSendAsync(new MessageSendEvent
             {
+
                 RoomId = roomId,
                 UserId = userId,
+                MessageId = messageId,
                 BundleMessageId = null,
                 TargetUserIds = userIdList,
                 Content = content,
