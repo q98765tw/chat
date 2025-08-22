@@ -345,7 +345,7 @@ namespace Gesprach.Services.Room
         /// <param name="roomId"></param>
         /// <param name="messageId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId)
+        public async Task<ResponseModel?> MessageAnchorAsync(int userId, int roomId, int messageId)
         {
             var roomMember = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
@@ -360,7 +360,21 @@ namespace Gesprach.Services.Room
                 .FirstOrDefaultAsync(mh => mh.RoomId == roomId && mh.UserId == userId && mh.MessageId == messageId);
             if (existHistory != null)
             {
-                return new(ResponseCode.SUCCESS);
+                // 如果已存在歷史記錄，仍然要發送 WebSocket 通知，但不需要自動回覆
+                var existingRoomMemberList = await _dbContext.RoomMembers
+                    .Where(rm => rm.RoomId == roomId)
+                    .ToListAsync();
+
+                await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
+                {
+                    TargetUserIds = existingRoomMemberList.Select(o => o.UserId).ToList(),
+                    RoomId = roomId,
+                    UserId = userId,
+                    MessageAnchorId = messageId,
+                    HistoryId = existHistory.Id
+                });
+
+                return null; // 返回 null，表示不需要自動回覆
             }
 
             var messageHistory = new MessageHistory
@@ -387,10 +401,11 @@ namespace Gesprach.Services.Room
                 RoomId = roomId,
                 UserId = userId,
                 MessageAnchorId = messageId,
-                HistoryId = historyId // 加入歷程 ID
+                HistoryId = historyId
             });
 
-            return new(ResponseCode.SUCCESS);
+            // 返回 null，表示不需要自動回覆
+            return null;
         }
 
         /// <summary>

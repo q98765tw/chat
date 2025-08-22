@@ -607,20 +607,6 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 }
 ```
 
-回覆
-```json
-{
-    "webSocketId": "message-anchor",
-    "type": 13,
-    "success": true,
-    "data": {
-        "code": 1,
-        "msg": null
-    },
-    "error": null
-}
-```
-
 房間內所有人(包含自己)
 ```json
 {
@@ -629,9 +615,9 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
     "success": true,
     "data": {
         "roomId": 1,
-        "historyId": 13,
+        "historyId": 4,
         "userId": 2,
-        "messageAnchorId": 11
+        "messageAnchorId": 3
     },
     "error": null
 }
@@ -640,6 +626,17 @@ RoomId: 聊天室ID
 historyId: 聊天歷史紀錄ID  
 UserId: 用戶ID  
 MessageAnchorId: 訊息錨點ID  
+
+錯誤時
+```json
+{
+    "webSocketId": "message-anchor",
+    "type": 0,
+    "success": false,
+    "data": null,
+    "error": "Missing required field: messageId"
+}
+```
 
 
 ### [14] Message_Last_Chat
