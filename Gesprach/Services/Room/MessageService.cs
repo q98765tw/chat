@@ -44,7 +44,7 @@ namespace Gesprach.Services.Room
         /// <param name="roomId"></param>
         /// <param name="content"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> SendMessageAsync(int userId, int roomId, string content)
+        public async Task<ResponseModel?> SendMessageAsync(int userId, int roomId, string content)
         {
             // 驗證內容
             bool isValid = Regex.IsMatch(content ?? "", @"^(?![\r\n]+$)[\s\S]{0,100}$");
@@ -85,7 +85,7 @@ namespace Gesprach.Services.Room
                 await _dbContext.MessageHistories.AddAsync(messageHistory);
                 await _dbContext.SaveChangesAsync();
 
-                messageId = message.Id; // ✅ 記錄 MessageId
+                messageId = message.Id;
                 await transaction.CommitAsync();
             }
             catch (Exception ex)
@@ -94,7 +94,7 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, ex.Message);
             }
 
-            // 發送 ws 訊息
+            // 發送 WebSocket 訊息
             var userIdList = await _dbContext.RoomMembers
                 .Where(o => o.RoomId == roomId)
                 .Select(rm => rm.UserId)
@@ -102,7 +102,6 @@ namespace Gesprach.Services.Room
 
             await _handler.MessageSendAsync(new MessageSendEvent
             {
-
                 RoomId = roomId,
                 UserId = userId,
                 MessageId = messageId,
@@ -111,10 +110,11 @@ namespace Gesprach.Services.Room
                 Content = content,
                 Create = DateTimeHelper.PrunedUtcNow(),
                 MessageType = WebSocketTypeEnum.Message_Added_Text,
-                Files = new List<MessageFileDto>(), // 空清單
+                Files = new List<MessageFileDto>(),
             });
 
-            return new(ResponseCode.SUCCESS);
+            // 返回 null，表示不需要自動回覆
+            return null;
         }
 
         /// <summary>

@@ -508,39 +508,40 @@ Content: 訊息內容
 }
 ```
 
-回覆
-```json
-{
-    "webSocketId": "2_1755831539600",
-    "type": 11,
-    "success": true,
-    "data": {
-        "code": 1,
-        "msg": null
-    },
-    "error": null
-}
-```
-
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "2_1755831539600",
+    "webSocketId": "1_1755852383634",
     "type": 11,
     "success": true,
     "data": {
         "roomId": 1,
-        "userId": 2,
-        "messageId": 35,
+        "userId": 1,
+        "messageId": 3,
         "bundleMessageId": null,
-        "message": "今天天氣很好",
-        "create": "2025-08-22T02:58:59.6Z",
+        "message": "再看看",
+        "create": "2025-08-22T08:46:23.634Z",
         "files": []
     },
     "error": null
 }
 ```
-message: 訊息內容
+roomId: 聊天室ID  
+userId: 用戶ID  
+messageId: 訊息ID  
+bundleMessageId: 訊息包ID (如果有的話)  
+message: 訊息內容  
+
+錯誤時
+```json
+{
+    "webSocketId": "uid_timeStamp",
+    "type": 0,
+    "success": false,
+    "data": null,
+    "error": "Missing required field: content"
+}
+```
 
 
 ### [12] Message_Added_File
@@ -757,6 +758,19 @@ Order: 檔案順序
 ```
 roomId: 聊天室ID  
 isPin: 是否釘選 (true: 釘選, false: 取消釘選)  
+pinTime: 釘選時間 (如果有的話)
+
+
+錯誤時
+```json
+{
+    "webSocketId": "top",
+    "type": 0,
+    "success": false,
+    "data": null,
+    "error": "Invalid request payload"
+}
+```
 
 
 ### [101] 收到好友邀請
