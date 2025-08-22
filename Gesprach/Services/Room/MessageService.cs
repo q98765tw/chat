@@ -437,11 +437,13 @@ namespace Gesprach.Services.Room
                 .ToListAsync();
             var memberCountMap = memberCounts.ToDictionary(x => x.RoomId, x => x.Count);
 
-            var anchors = await _dbContext.RoomMembers
+            // 批次取得：自己在各房的錨點 + 釘選時間
+            var anchorsAndPin = await _dbContext.RoomMembers
                 .Where(rm => rm.UserId == userId && roomIds.Contains(rm.RoomId))
-                .Select(rm => new { rm.RoomId, rm.LastMessageAnchor })
+                .Select(rm => new { rm.RoomId, rm.LastMessageAnchor, rm.PinTime })
                 .ToListAsync();
-            var anchorMap = anchors.ToDictionary(x => x.RoomId, x => x.LastMessageAnchor);
+            var anchorMap = anchorsAndPin.ToDictionary(x => x.RoomId, x => x.LastMessageAnchor);
+            var pinMap = anchorsAndPin.ToDictionary(x => x.RoomId, x => x.PinTime);
 
             var peers = await _dbContext.RoomMembers
                 .Where(rm => roomIds.Contains(rm.RoomId) && rm.UserId != userId)
@@ -550,7 +552,8 @@ namespace Gesprach.Services.Room
                     RoomName = roomName ?? string.Empty,
                     RoomAvatar = FoldName + roomAvatar ?? string.Empty,
                     Files = files,
-                    Create = h.Create
+                    Create = h.Create,
+                    PinTime = pinMap.TryGetValue(h.RoomId, out var pt) ? pt : null
                 });
             }
 

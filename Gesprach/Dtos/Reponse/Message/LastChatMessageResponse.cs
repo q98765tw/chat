@@ -17,6 +17,10 @@
         public int MemberCount { get; set; }
         public string RoomName { get; set; } = string.Empty;
         public string RoomAvatar { get; set; } = string.Empty;
+        /// <summary>
+        /// 釘選時間
+        /// </summary>
+        public DateTime? PinTime { get; set; }
         public List<MessageHistoryFile> Files { get; set; } = new();
         public DateTime Create { get; set; }
     }

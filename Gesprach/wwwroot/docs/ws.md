@@ -670,6 +670,7 @@ MessageAnchorId: 訊息錨點ID
                 "memberCount": 2,
                 "roomName": "測試User帳號",
                 "roomAvatar": "SampleAvatar.png",
+                "pinTime": "2025-08-22T08:16:50.013Z",
                 "files": [
                     {
                         "chatfileId": 21,
@@ -698,6 +699,7 @@ MessageAnchorId: 訊息錨點ID
                 "memberCount": 2,
                 "roomName": "wemomo",
                 "roomAvatar": "SampleAvatar.png",
+                "pinTime": null,
                 "files": [],
                 "create": "2025-08-20T06:52:53.076Z"
             }
@@ -718,6 +720,7 @@ MemberCount: 成員數量
 RoomName: 聊天室名稱  
 RoomAvatar: 聊天室頭像  
 Create: 創建時間  
+PinTime:釘選時間  
 Files: 檔案列表  
 ChatfileId: 聊天檔案ID  
 FileName: 檔案名稱  
