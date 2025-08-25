@@ -567,14 +567,12 @@ message: 訊息內容
                 "messageId": 19,
                 "fileName": "777268051.284731.mp4",
                 "fileUrl": "/uploads/chatfiles/935a9bff-636e-4aa5-87e7-71244d054dda_777268051.284731.mp4",
-                "type": 1,
                 "order": 1
             },
             {
                 "messageId": 20,
                 "fileName": "20220712192715_614ec.jpeg",
                 "fileUrl": "/uploads/chatfiles/165ddb50-0cc5-4d82-81cd-49760c4fd8d6_20220712192715_614ec.jpeg",
-                "type": 1,
                 "order": 2
             }
         ]

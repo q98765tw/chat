@@ -70,7 +70,6 @@ namespace Gesprach.WebSockets.EventHandler
                         messageId = f.MessageId,
                         fileName = f.FileName,
                         fileUrl = f.FileUrl,
-                        type = f.Type,
                         order = f.Order
                     }).ToList()
                 }, $"{data.UserId}_{new DateTimeOffset(data.Create).ToUnixTimeMilliseconds()}", data.MessageType));
