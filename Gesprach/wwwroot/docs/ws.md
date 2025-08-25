@@ -770,6 +770,99 @@ pinTime: 釘選時間 (如果有的話)
 ```
 
 
+### [16] Single_MessageHistory
+單一聊天室歷史紀錄
+```json
+{
+  "webSocketId": "history",
+  "type": 16,
+  "payload": {
+    "roomId":2,
+    "historyId": 0
+  }
+}
+```
+roomId: 聊天室ID  
+historyId: 聊天歷史紀錄ID (從哪一筆開始抓, 0表示從第一筆開始抓)  
+
+回覆
+```json
+{
+    "webSocketId": "history",
+    "type": 16,
+    "success": true,
+    "data": {
+        "data": [
+            {
+                "historyId": 5,
+                "userId": 1,
+                "roomId": 2,
+                "bundleMessageId": null,
+                "messageId": null,
+                "create": "2025-08-25T03:20:46.5Z",
+                "action": 4,
+                "content": "",
+                "files": []
+            },
+            {
+                "historyId": 6,
+                "userId": 3,
+                "roomId": 2,
+                "bundleMessageId": null,
+                "messageId": null,
+                "create": "2025-08-25T03:20:46.5Z",
+                "action": 4,
+                "content": "",
+                "files": []
+            },
+            {
+                "historyId": 7,
+                "userId": 3,
+                "roomId": 2,
+                "bundleMessageId": null,
+                "messageId": 6,
+                "create": "2025-08-25T03:28:06.611Z",
+                "action": 0,
+                "content": "嗨!你好",
+                "files": []
+            },
+            {
+                "historyId": 8,
+                "userId": 1,
+                "roomId": 2,
+                "bundleMessageId": 3,
+                "messageId": 7,
+                "create": "2025-08-25T03:34:09.245Z",
+                "action": 0,
+                "content": "挖",
+                "files": [
+                    {
+                        "chatfileId": 5,
+                        "messageId": 7,
+                        "fileName": "derpy-tiger-derpy.gif",
+                        "fileUrl": "/uploads/chatfiles/d0ca4f2b-f68d-41ab-b189-de636a1b370e_derpy-tiger-derpy.gif",
+                        "order": 1
+                    }
+                ]
+            }
+        ],
+        "code": 1,
+        "msg": null
+    },
+    "error": null
+}
+```
+HistoryId: 聊天歷史紀錄ID  
+UserId: 用戶ID  
+RoomId: 聊天室ID  
+BundleMessageid: 訊息包ID (如果有的話)  
+MessageId: 訊息ID  
+ChatfileId: 聊天檔案ID (如果有的話)  
+FileName: 檔案名稱 (如果有的話)  
+FileUrl: 檔案URL (如果有的話)  
+Create: 創建時間  
+
+
 ### [101] 收到好友邀請
 
 ```json

@@ -230,6 +230,12 @@ namespace Gesprach.Services.Room
             }
         }
 
+        /// <summary>
+        /// 歷史訊息(全部)
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="historyId"></param>
+        /// <returns></returns>
         public async Task<ResponseDataModel<List<MessageHistoryResponse>>> SyncMessageHistoryAsync(int userId, int historyId)
         {
             var roomList = await _dbContext.RoomMembers
@@ -575,6 +581,126 @@ namespace Gesprach.Services.Room
             // 依建立時間倒序
             result = result.OrderByDescending(r => r.Create).ToList();
 
+            return new(result);
+        }
+
+        /// <summary>
+        /// 個別聊天室歷史訊息
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <param name="historyId"></param>
+        /// <returns></returns>
+        public async Task<ResponseDataModel<List<MessageHistoryResponse>>> GetRoomMessageHistoryAsync(
+            int userId, int roomId, int historyId)
+        {
+            // 確認使用者是否在該房間
+            bool isMember = await _dbContext.RoomMembers
+                .AnyAsync(rm => rm.UserId == userId && rm.RoomId == roomId);
+
+            if (!isMember)
+                return new(ResponseCode.USER_NOT_FOUND, "使用者不在此房間");
+
+            // 撈指定聊天室大於某 HistoryId 的歷史訊息
+            var historyList = await _dbContext.MessageHistories
+                .Where(mh => mh.RoomId == roomId && mh.Id > historyId)
+                .OrderBy(mh => mh.Id)
+                .Include(mh => mh.Message)
+                    .ThenInclude(m => m.Chatfile) // 單一訊息檔案
+                .Include(mh => mh.Message)
+                    .ThenInclude(m => m.BundleMessage)
+                .Include(mh => mh.BundleMessage) // 確保可以直接取到 BundleMessage
+                    .ThenInclude(bm => bm.Messages)
+                        .ThenInclude(m => m.Chatfile) // 取 bundle message 的檔案
+                .AsNoTracking()
+                .ToListAsync();
+
+            if (!historyList.Any())
+                return new(ResponseCode.SUCCESS);
+
+            var result = new List<MessageHistoryResponse>();
+
+            // 用 group 區分單一訊息與 bundle message
+            var groupedHistories = historyList.GroupBy(h =>
+                h.BundleMessageId.HasValue ? $"bundle_{h.BundleMessageId}" : $"single_{h.Id}"
+            );
+
+            foreach (var group in groupedHistories)
+            {
+                var first = group.First();
+
+                // 準備檔案
+                var files = new List<MessageHistoryFile>();
+
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    files = first.BundleMessage.Messages
+                        .Where(m => m.Chatfile != null)
+                        .Select(m => new MessageHistoryFile
+                        {
+                            ChatfileId = m.Chatfile.Id,
+                            MessageId = m.Id,
+                            FileName = m.Chatfile.FileName,
+                            FileUrl = m.Chatfile.FileUrl,
+                            Order = m.OrderIndex
+                        })
+                        .Distinct()
+                        .ToList();
+                }
+                else
+                {
+                    files = group
+                        .Where(h => h.Message?.Chatfile != null)
+                        .Select(h => new MessageHistoryFile
+                        {
+                            ChatfileId = h.Message.Chatfile.Id,
+                            FileName = h.Message.Chatfile.FileName,
+                            FileUrl = h.Message.Chatfile.FileUrl
+                        })
+                        .Distinct()
+                        .ToList();
+                }
+
+                // 內容：BundleMessage -> MessageRemark，否則取單一訊息
+                string content = string.Empty;
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    content = first.BundleMessage.MessageRemark ?? string.Empty;
+                }
+                else
+                {
+                    content = group
+                        .Where(h => h.Message != null)
+                        .Select(h => h.Message.Content)
+                        .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
+                        ?? string.Empty;
+                }
+
+                // MessageId：如果是 bundle，抓第一個 message.Id
+                int? messageIdForOutput = first.MessageId;
+                if (!messageIdForOutput.HasValue && first.BundleMessage != null)
+                {
+                    messageIdForOutput = first.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => (int?)m.Id)
+                        .FirstOrDefault();
+                }
+
+                result.Add(new MessageHistoryResponse
+                {
+                    HistoryId = first.Id,
+                    UserId = first.UserId,
+                    RoomId = first.RoomId,
+                    BundleMessageId = first.BundleMessageId,
+                    MessageId = messageIdForOutput,
+                    Create = first.Create,
+                    Action = first.Action,
+                    Content = content,
+                    Files = files
+                });
+            }
+
+            result = result.OrderBy(r => r.HistoryId).ToList();
             return new(result);
         }
 

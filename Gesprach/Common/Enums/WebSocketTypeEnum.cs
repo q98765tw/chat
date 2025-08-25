@@ -63,6 +63,10 @@
         /// </summary>
         Room_Pin_Updated = 15,
         /// <summary>
+        /// 單一聊天室歷史紀錄
+        /// </summary>
+        Single_MessageHistory = 16,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

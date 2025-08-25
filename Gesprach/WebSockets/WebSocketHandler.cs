@@ -380,6 +380,18 @@ namespace Gesprach.WebSockets
                     return null;
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.Single_MessageHistory)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.GetRoomMessageHistoryAsync(
+                        userId: pack.UserId,
+                        roomId: request.Payload["roomId"].Value<int>(),
+                        historyId: request.Payload["historyId"].Value<int>());
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)
