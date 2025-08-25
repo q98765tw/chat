@@ -55,6 +55,10 @@ Type: WebSocketMessageType
 
 釘選聊天室:Type = 15,
 
+單一聊天室歷史紀錄:Type = 16,
+
+設定聊天置頂:Type = 17,
+
 新好友邀請:Type = 101,
     
 好友邀請同意:Type = 102,
@@ -861,6 +865,40 @@ FileUrl: 檔案URL (如果有的話)
 Create: 創建時間  
 Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 3: 已讀, 4: 建立房間)  
 Content: 訊息內容  
+
+
+### [17] Message_Pinned
+設定聊天置頂
+```json
+{
+  "webSocketId": "history",
+  "type": 17,
+  "payload": {
+    "roomId":1,
+    "messageId": 2,
+    "isPinned": true
+  }
+}
+```
+
+房間內所有人(包含自己)
+```json
+{
+    "webSocketId": "1_1756118648410",
+    "type": 17,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "userId": 1,
+        "messageId": 2,
+        "bundleMessageId": null,
+        "message": null,
+        "create": "2025-08-25T10:44:08.41Z",
+        "files": []
+    },
+    "error": null
+}
+```
 
 
 ### [101] 收到好友邀請

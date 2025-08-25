@@ -704,5 +704,90 @@ namespace Gesprach.Services.Room
             return new(result);
         }
 
+        /// <summary>
+        /// 置頂或取消置頂訊息
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <param name="messageId"></param>
+        /// <param name="isPinned">true: 置頂, false: 取消置頂</param>
+        /// <returns></returns>
+        public async Task<ResponseModel?> SetPinnedMessageAsync(int userId, int roomId, int messageId, bool isPinned)
+        {
+            // 檢查使用者是否在房間中
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 檢查訊息是否存在
+                var message = await _dbContext.Messages
+                    .FirstOrDefaultAsync(m => m.Id == messageId && m.RoomId == roomId);
+                if (message == null)
+                {
+                    return new(ResponseCode.MESSAGE_NOT_FOUND);
+                }
+
+                // 取得或建立 PinnedMessage
+                var pinned = await _dbContext.PinnedMessages
+                    .FirstOrDefaultAsync(p => p.RoomId == roomId && p.MessageId == messageId);
+
+                if (pinned == null)
+                {
+                    pinned = new PinnedMessage
+                    {
+                        RoomId = roomId,
+                        MessageId = messageId,
+                        UserId = userId,
+                        IsPinned = isPinned
+                    };
+                    await _dbContext.PinnedMessages.AddAsync(pinned);
+                }
+                else
+                {
+                    pinned.IsPinned = isPinned;
+                    pinned.UserId = userId; // 更新操作人
+                    _dbContext.PinnedMessages.Update(pinned);
+                }
+
+                await _dbContext.SaveChangesAsync();
+
+                // 建立訊息歷史紀錄
+                var history = new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = roomId,
+                    MessageId = messageId,
+                    Action = isPinned ? MessageHistoryAction.Message_Pinned : MessageHistoryAction.Message_Unpinned
+                };
+                await _dbContext.MessageHistories.AddAsync(history);
+                await _dbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR, ex.Message);
+            }
+
+            // 通知房間成員
+            var userIdList = await _dbContext.RoomMembers
+                .Where(rm => rm.RoomId == roomId)
+                .Select(rm => rm.UserId)
+                .ToListAsync();
+
+            // 發送 WebSocket 通知
+            await _handler.PinnedMessageNotifyAsync(roomId, userId, messageId, isPinned, userIdList);
+
+            return null;
+        }
+
+
     }
 }

@@ -36,6 +36,7 @@ namespace Gesprach.Data.Persistence
         public virtual DbSet<MessageHistory> MessageHistories { get; set; }
         public virtual DbSet<UserProblem> UserProblems { get; set; }
         public virtual DbSet<BundleMessage> BundleMessages { get; set; }
+        public virtual DbSet<PinnedMessage> PinnedMessages { get; set; }
 
         public virtual DbSet<Chatfile> Chatfiles { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -623,6 +624,27 @@ namespace Gesprach.Data.Persistence
                         .HasConversion(
                         e => e,
                         e => e.HasValue ? DateTime.SpecifyKind(e.Value, DateTimeKind.Utc) : null);
+            });
+
+            modelBuilder.Entity<PinnedMessage>(entity =>
+            {
+                entity.Property(e => e.IsPinned)
+                .IsRequired();
+
+                entity.HasOne(d => d.Room)
+                    .WithMany(p => p.PinnedMessages)
+                    .HasForeignKey(d => d.RoomId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.User)
+                    .WithMany(p => p.PinnedMessages)
+                    .HasForeignKey(d => d.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.Message)
+                    .WithMany(p => p.PinnedMessages)
+                    .HasForeignKey(d => d.MessageId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
 

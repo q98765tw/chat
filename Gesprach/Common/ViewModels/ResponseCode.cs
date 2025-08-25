@@ -253,5 +253,10 @@
         /// 黑名單不存在
         /// </summary>
         BLACKLIST_NOT_FOUND = -5004,
+
+        /// <summary>
+        /// 訊息不存在
+        /// </summary>
+        MESSAGE_NOT_FOUND = -6001,
     }
 }

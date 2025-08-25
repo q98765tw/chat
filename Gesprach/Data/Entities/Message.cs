@@ -37,6 +37,7 @@ namespace Gesprach.Data.Entities
         public virtual BundleMessage BundleMessage { get; set; }
         public virtual Chatfile Chatfile { get; set; }
         public virtual ICollection<Message> InverseReplyMessage { get; set; }
+        public virtual ICollection<PinnedMessage> PinnedMessages { get; set; }
 
     }
 }

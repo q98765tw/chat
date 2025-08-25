@@ -67,6 +67,10 @@
         /// </summary>
         Single_MessageHistory = 16,
         /// <summary>
+        /// 訊息置頂
+        /// </summary>
+        Message_Pinned = 17,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

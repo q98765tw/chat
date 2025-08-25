@@ -9,6 +9,7 @@ namespace Gesprach.Data.Entities
         public RoomState State { get; set; }
         public virtual ICollection<Message> Messages { get; set; }
         public virtual ICollection<RoomMember> RoomMembers { get; set; }
+        public virtual ICollection<PinnedMessage> PinnedMessages { get; set; }
 
     }
 }

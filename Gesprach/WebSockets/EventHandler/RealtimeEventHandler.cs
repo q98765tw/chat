@@ -1,4 +1,5 @@
-﻿using Gesprach.Common.Enums;
+﻿using Gesprach.Common;
+using Gesprach.Common.Enums;
 using Gesprach.WebSockets.WsModels;
 using Gesprach.WebSockets.WsServices;
 using System.Reflection.Metadata;
@@ -187,6 +188,14 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
+        /// <summary>
+        /// 通知自己聊天室置頂
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="payload"></param>
+        /// <param name="eventKey"></param>
+        /// <param name="type"></param>
+        /// <returns></returns>
         public async Task SendToUserAsync(int userId, object payload, string eventKey, WebSocketTypeEnum type)
         {
             var packs = _manager.GetAllConnections()
@@ -210,6 +219,34 @@ namespace Gesprach.WebSockets.EventHandler
             catch (Exception ex)
             {
                 //_logger.LogError(ex, "SendToUserAsync 發送訊息失敗 UserId:{UserId}", userId);
+            }
+        }
+
+        public async Task PinnedMessageNotifyAsync(int roomId, int userId, int messageId, bool isPinned, List<int> targetUserIds)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => targetUserIds.Contains(o.UserId));
+
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
+                {
+                    roomId = roomId,
+                    userId = userId,
+                    messageId = messageId,
+                    isPinned = isPinned,
+                    create = DateTimeHelper.PrunedUtcNow()
+                }, $"pinned_{messageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}", WebSocketTypeEnum.Message_Pinned));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                // _logger.LogError(ex, "PinnedMessageNotifyAsync 發送置頂通知失敗");
             }
         }
     }

@@ -392,6 +392,19 @@ namespace Gesprach.WebSockets
                         historyId: request.Payload["historyId"].Value<int>());
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.Message_Pinned)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.SetPinnedMessageAsync(
+                        userId: pack.UserId,
+                        roomId: request.Payload["roomId"].Value<int>(),
+                        messageId: request.Payload["messageId"].Value<int>(),
+                        isPinned: request.Payload["isPinned"].Value<bool>());
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)
