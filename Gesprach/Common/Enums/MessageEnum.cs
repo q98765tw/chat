@@ -12,6 +12,14 @@
             /// 照片或圖片
             /// </summary>
             image = 1,
+            /// <summary>
+            /// 影片
+            /// </summary>
+            video = 2,
+            /// <summary>
+            /// 一般檔案
+            /// </summary>
+            file = 3,
         }
         public enum MessageState
         {

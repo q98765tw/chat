@@ -167,7 +167,8 @@ namespace Gesprach.Services.Room
                     await _dbContext.Chatfiles.AddAsync(chatfile);
                     await _dbContext.SaveChangesAsync();
 
-                    var messageType = MessageType.image; // 這裡可以判斷檔案類型
+                    var messageType = GetMessageType(Path.GetExtension(fileName), contentType);
+
                     var message = new Data.Entities.Message
                     {
                         UserId = userId,
@@ -227,6 +228,24 @@ namespace Gesprach.Services.Room
                 await transaction.RollbackAsync();
                 _logger.LogError(ex, "發送檔案訊息失敗 UserId: {UserId}, RoomId: {RoomId}", userId, roomId);
                 return new(ResponseCode.ERROR, $"發送訊息失敗: {ex.Message}");
+            }
+        }
+
+        private MessageType GetMessageType(string extension, string contentType)
+        {
+            var imageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif" };
+            var videoExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mov", ".avi", ".mkv", ".webm" };
+            if (imageExtensions.Contains(extension) || contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            {
+                return MessageType.image;
+            }
+            else if (videoExtensions.Contains(extension) || contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase))
+            {
+                return MessageType.video;
+            }
+            else
+            {
+                return MessageType.file; // 預設為一般檔案
             }
         }
 
