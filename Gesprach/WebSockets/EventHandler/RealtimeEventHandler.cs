@@ -95,7 +95,6 @@ namespace Gesprach.WebSockets.EventHandler
             var anchorData = new
             {
                 data.RoomId,
-                data.HistoryId,
                 data.UserId,
                 data.MessageAnchorId
             };

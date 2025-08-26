@@ -379,58 +379,57 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
-            roomMember.LastMessageAnchor = messageId;
-
-            var existHistory = await _dbContext.MessageHistories
-                .FirstOrDefaultAsync(mh => mh.RoomId == roomId && mh.UserId == userId && mh.MessageId == messageId);
-            if (existHistory != null)
+            // 檢查訊息是否存在
+            var messageExists = await _dbContext.Messages
+                .AnyAsync(m => m.Id == messageId && m.RoomId == roomId);
+            if (!messageExists)
             {
-                // 如果已存在歷史記錄，仍然要發送 WebSocket 通知，但不需要自動回覆
-                var existingRoomMemberList = await _dbContext.RoomMembers
-                    .Where(rm => rm.RoomId == roomId)
-                    .ToListAsync();
-
-                await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
-                {
-                    TargetUserIds = existingRoomMemberList.Select(o => o.UserId).ToList(),
-                    RoomId = roomId,
-                    UserId = userId,
-                    MessageAnchorId = messageId,
-                    HistoryId = existHistory.Id
-                });
-
-                return null; // 返回 null，表示不需要自動回覆
+                return new(ResponseCode.MESSAGE_NOT_FOUND);
             }
 
-            var messageHistory = new MessageHistory
-            {
-                UserId = userId,
-                RoomId = roomId,
-                MessageId = messageId,
-                Action = MessageHistoryAction.Reed_Anchor
-            };
-            await _dbContext.MessageHistories.AddAsync(messageHistory);
+            // 直接更新已讀錨點
+            roomMember.LastMessageAnchor = messageId;
+
             await _dbContext.SaveChangesAsync();
 
-            // 取得歷程 ID
-            int historyId = messageHistory.Id;
-
-            // 找出房間成員
+            // 取得房間成員列表，用於WebSocket通知
             var roomMemberList = await _dbContext.RoomMembers
                 .Where(rm => rm.RoomId == roomId)
+                .Select(rm => rm.UserId)
                 .ToListAsync();
 
+            // 發送WebSocket通知
             await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
             {
-                TargetUserIds = roomMemberList.Select(o => o.UserId).ToList(),
+                TargetUserIds = roomMemberList,
                 RoomId = roomId,
                 UserId = userId,
                 MessageAnchorId = messageId,
-                HistoryId = historyId
             });
 
-            // 返回 null，表示不需要自動回覆
             return null;
+        }
+
+        public async Task<ResponseDataModel<List<RoomMemberReadStatusDto>>> GetRoomMemberReadStatusAsync(int userId, int roomId)
+        {
+            // 檢查使用者是否在房間中
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            var memberReadStatus = await _dbContext.RoomMembers
+                .Where(rm => rm.RoomId == roomId)
+                .Select(rm => new RoomMemberReadStatusDto
+                {
+                    UserId = rm.UserId,
+                    LastMessageAnchor = rm.LastMessageAnchor
+                })
+                .ToListAsync();
+
+            return new(memberReadStatus);
         }
 
         /// <summary>

@@ -89,6 +89,26 @@ namespace Gesprach.Controllers.Room
             extension is ".mp4" or ".mov" or ".avi" or ".mkv" or ".webm";
 
         /// <summary>
+        /// 獲得已讀訊息錨點
+        /// </summary>
+        /// <param name="roomId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpGet("getlastmessageanchor")]
+        public async Task<IActionResult> GetRoomMemberReadStatus(int roomId)
+        {
+            var userId = GetUserId().Value;
+            var result = await _messageService.GetRoomMemberReadStatusAsync(userId, roomId);
+
+            if (result.Code != ResponseCode.SUCCESS)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result.Data);
+        }
+
+        /// <summary>
         /// 置頂訊息列表
         /// </summary>
         /// <param name="roomId"></param>

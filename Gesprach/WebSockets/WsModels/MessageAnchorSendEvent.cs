@@ -6,6 +6,5 @@
         public int UserId { get; set; }
         public int MessageAnchorId { get; set; }
         public List<int> TargetUserIds { get; set; } = new();
-        public int? HistoryId { get; set; }
     }
 }

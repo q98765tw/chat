@@ -493,7 +493,7 @@ ChatfileId: 聊天檔案ID (如果有的話)
 FileName: 檔案名稱 (如果有的話)  
 FileUrl: 檔案URL (如果有的話)  
 Create: 創建時間  
-Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 3: 已讀, 4: 建立房間)  
+Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 4: 建立房間)  
 Content: 訊息內容  
 
 
@@ -617,9 +617,8 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
     "success": true,
     "data": {
         "roomId": 1,
-        "historyId": 4,
-        "userId": 2,
-        "messageAnchorId": 3
+        "userId": 1,
+        "messageAnchorId": 2
     },
     "error": null
 }
@@ -863,7 +862,7 @@ ChatfileId: 聊天檔案ID (如果有的話)
 FileName: 檔案名稱 (如果有的話)  
 FileUrl: 檔案URL (如果有的話)  
 Create: 創建時間  
-Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 3: 已讀, 4: 建立房間)  
+Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 4: 建立房間)  
 Content: 訊息內容  
 
 
