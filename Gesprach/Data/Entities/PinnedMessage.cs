@@ -8,7 +8,6 @@ namespace Gesprach.Data.Entities
         public int RoomId { get; set; }
         public int MessageId { get; set; }
         public int UserId { get; set; }
-        public bool IsPinned { get; set; }
 
         public virtual Room Room { get; set; }
         public virtual Message Message { get; set; }

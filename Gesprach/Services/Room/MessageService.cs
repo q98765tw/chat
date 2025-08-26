@@ -733,41 +733,40 @@ namespace Gesprach.Services.Room
                     return new(ResponseCode.MESSAGE_NOT_FOUND);
                 }
 
-                // 取得或建立 PinnedMessage
-                var pinned = await _dbContext.PinnedMessages
+                // 查找現有的置頂記錄
+                var existingPinned = await _dbContext.PinnedMessages
                     .FirstOrDefaultAsync(p => p.RoomId == roomId && p.MessageId == messageId);
 
-                if (pinned == null)
+                if (isPinned)
                 {
-                    pinned = new PinnedMessage
+                    // 要置頂：如果不存在就新增
+                    if (existingPinned == null)
                     {
-                        RoomId = roomId,
-                        MessageId = messageId,
-                        UserId = userId,
-                        IsPinned = isPinned
-                    };
-                    await _dbContext.PinnedMessages.AddAsync(pinned);
+                        var pinned = new PinnedMessage
+                        {
+                            RoomId = roomId,
+                            MessageId = messageId,
+                            UserId = userId,
+                        };
+                        await _dbContext.PinnedMessages.AddAsync(pinned);
+                    }
+                    // 如果已經存在就不用做任何事（或者更新操作人和時間）
+                    else
+                    {
+                        existingPinned.UserId = userId;
+                        _dbContext.PinnedMessages.Update(existingPinned);
+                    }
                 }
                 else
                 {
-                    pinned.IsPinned = isPinned;
-                    pinned.UserId = userId; // 更新操作人
-                    _dbContext.PinnedMessages.Update(pinned);
+                    // 要取消置頂：如果存在就刪除
+                    if (existingPinned != null)
+                    {
+                        _dbContext.PinnedMessages.Remove(existingPinned);
+                    }
                 }
 
                 await _dbContext.SaveChangesAsync();
-
-                // 建立訊息歷史紀錄
-                var history = new MessageHistory
-                {
-                    UserId = userId,
-                    RoomId = roomId,
-                    MessageId = messageId,
-                    Action = isPinned ? MessageHistoryAction.Message_Pinned : MessageHistoryAction.Message_Unpinned
-                };
-                await _dbContext.MessageHistories.AddAsync(history);
-                await _dbContext.SaveChangesAsync();
-
                 await transaction.CommitAsync();
             }
             catch (Exception ex)
@@ -782,12 +781,51 @@ namespace Gesprach.Services.Room
                 .Select(rm => rm.UserId)
                 .ToListAsync();
 
-            // 發送 WebSocket 通知
             await _handler.PinnedMessageNotifyAsync(roomId, userId, messageId, isPinned, userIdList);
 
             return null;
         }
 
+        /// <summary>
+        /// 置頂訊息列表
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <returns></returns>
+        public async Task<ResponseDataModel<List<PinnedMessageDto>>> GetPinnedMessagesAsync(int userId, int roomId)
+        {
+            // 檢查使用者是否在房間中
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
 
+            var query = from p in _dbContext.PinnedMessages
+                        join m in _dbContext.Messages on p.MessageId equals m.Id
+                        join messageUser in _dbContext.Users on m.UserId equals messageUser.Id
+                        join pinnedUser in _dbContext.Users on p.UserId equals pinnedUser.Id
+                        join bm in _dbContext.BundleMessages on m.BundleMessageId equals bm.Id into bundleGroup
+                        from bundle in bundleGroup.DefaultIfEmpty()
+                        where p.RoomId == roomId
+                        select new PinnedMessageDto
+                        {
+                            MessageId = m.Id,
+                            Content = !string.IsNullOrEmpty(m.FileUrl) && bundle != null
+                                     ? (bundle.MessageRemark ?? m.Content)
+                                     : m.Content,
+                            FileUrl = m.FileUrl,
+                            UserId = m.UserId ?? 0,
+                            MessageCreatedAt = m.Create,
+                            PinnedByUserId = p.UserId,
+                            PinnedByUserName = pinnedUser.NickName,
+                            PinTime = p.Create
+                        };
+
+            var pinnedMessages = await query.OrderBy(p => p.PinTime).ToListAsync();
+
+            return new(pinnedMessages);
+        }
     }
 }

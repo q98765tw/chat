@@ -52,14 +52,6 @@
             /// 建立房間
             /// </summary>
             CreateRoom = 4,
-            /// <summary>
-            /// 訊息置頂
-            /// </summary>
-            Message_Pinned = 5,
-            /// <summary>
-            /// 訊息取消置頂
-            /// </summary>
-            Message_Unpinned = 6,
         }
     }
 }

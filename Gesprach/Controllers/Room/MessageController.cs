@@ -88,5 +88,24 @@ namespace Gesprach.Controllers.Room
         private bool IsVideo(string extension) =>
             extension is ".mp4" or ".mov" or ".avi" or ".mkv" or ".webm";
 
+        /// <summary>
+        /// 置頂訊息列表
+        /// </summary>
+        /// <param name="roomId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpGet("getpinned-messages")]
+        public async Task<IActionResult> GetPinnedMessages(int roomId)
+        {
+            var userId = GetUserId().Value;
+            var result = await _messageService.GetPinnedMessagesAsync(userId, roomId);
+
+            if (result.Code != ResponseCode.SUCCESS)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result.Data);
+        }
     }
 }

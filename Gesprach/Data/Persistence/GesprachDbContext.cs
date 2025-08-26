@@ -628,9 +628,6 @@ namespace Gesprach.Data.Persistence
 
             modelBuilder.Entity<PinnedMessage>(entity =>
             {
-                entity.Property(e => e.IsPinned)
-                .IsRequired();
-
                 entity.HasOne(d => d.Room)
                     .WithMany(p => p.PinnedMessages)
                     .HasForeignKey(d => d.RoomId)

@@ -12,5 +12,6 @@ namespace Gesprach.Services.Room
         Task<ResponseDataModel<List<LastChatMessageResponse>>> GetLastMessagesAsync(int userId);
         Task<ResponseDataModel<List<MessageHistoryResponse>>> GetRoomMessageHistoryAsync(int userId, int roomId, int historyId);
         Task<ResponseModel?> SetPinnedMessageAsync(int userId, int roomId, int messageId, bool isPinned);
+        Task<ResponseDataModel<List<PinnedMessageDto>>> GetPinnedMessagesAsync(int userId, int roomId);
     }
 }
