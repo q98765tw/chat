@@ -884,17 +884,15 @@ Content: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "1_1756118648410",
+    "webSocketId": "pinned_2_1756191200526",
     "type": 17,
     "success": true,
     "data": {
         "roomId": 1,
-        "userId": 1,
+        "userId": 2,
         "messageId": 2,
-        "bundleMessageId": null,
-        "message": null,
-        "create": "2025-08-25T10:44:08.41Z",
-        "files": []
+        "isPinned": false,
+        "create": "2025-08-26T06:53:20.526Z"
     },
     "error": null
 }
