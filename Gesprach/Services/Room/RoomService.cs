@@ -1,9 +1,11 @@
 ﻿using Gesprach.Common.Enums;
 using Gesprach.Common.ViewModels;
 using Gesprach.Data.Persistence;
+using Gesprach.Dtos.Reponse.Room;
 using Gesprach.Services.Utility;
 using Gesprach.WebSockets.EventHandler;
 using Microsoft.EntityFrameworkCore;
+using static Gesprach.Common.Enums.RoomEnum;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Gesprach.Services.Room
@@ -58,5 +60,43 @@ namespace Gesprach.Services.Room
 
             return new ResponseModel(ResponseCode.SUCCESS);
         }
+
+        public async Task<ResponseDataModel<PrivateRoomIdResponse>> GetPrivateRoomIdAsync(int userId1, int userId2)
+        {
+            if (userId1 == userId2)
+            {
+                return new(ResponseCode.USER_NOT_FOUND, "不能和自己建立私聊房間");
+            }
+
+            var roomId = await (
+                from room in _dbContext.Rooms
+                where room.Type == RoomType.One
+                   && room.State == RoomState.Normal
+                join member1 in _dbContext.RoomMembers on room.Id equals member1.RoomId
+                join member2 in _dbContext.RoomMembers on room.Id equals member2.RoomId
+                where member1.UserId == userId1
+                   && member2.UserId == userId2
+                   && member1.State == MemberState.Join
+                   && member2.State == MemberState.Join
+                where _dbContext.RoomMembers
+                    .Count(rm => rm.RoomId == room.Id && rm.State == MemberState.Join) == 2
+                select room.Id
+            ).FirstOrDefaultAsync();
+
+            if (roomId == 0)
+            {
+                return new(ResponseCode.ROOM_NOT_FOUND, "找不到私聊房間");
+            }
+
+            return new ResponseDataModel<PrivateRoomIdResponse>
+            {
+                Code = ResponseCode.SUCCESS,
+                Data = new PrivateRoomIdResponse
+                {
+                    RoomId = roomId
+                }
+            };
+        }
+
     }
 }

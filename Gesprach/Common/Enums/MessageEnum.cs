@@ -52,10 +52,6 @@
             /// 刪除消息
             /// </summary>
             DeleteMessage = 2,
-            /// <summary>
-            /// 建立房間
-            /// </summary>
-            CreateRoom = 4,
         }
     }
 }

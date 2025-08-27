@@ -414,6 +414,17 @@ namespace Gesprach.WebSockets
                     return await messageService.GetChatRoomBaseStateAsync(pack.UserId);
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.PersonalChatRoomCreate)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var roomService = scope.ServiceProvider.GetRequiredService<IRoomService>();
+                    return await roomService.GetPrivateRoomIdAsync(
+                        userId: pack.UserId,
+                        otherUserId: request.Payload["otherUserId"].Value<int>());
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)

@@ -75,6 +75,10 @@
         /// </summary>
         SyncChatRoomBaseState = 18,
         /// <summary>
+        /// 房間號碼創建
+        /// </summary>
+        PersonalChatRoomCreate = 19,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

@@ -241,26 +241,6 @@ namespace Gesprach.Services.Contacts
                     new RoomMember { UserId = senderUserId, RoomId = room.Id, Rule = MemberRule.Normal }
                 );
 
-                // 寫入 MessageHistory（雙方）
-                var receiverHistory = new MessageHistory
-                {
-                    UserId = receiverUserId,
-                    RoomId = room.Id,
-                    BundleMessageId = null,
-                    MessageId = null,
-                    Action = MessageHistoryAction.CreateRoom
-                };
-
-                var senderHistory = new MessageHistory
-                {
-                    UserId = senderUserId,
-                    RoomId = room.Id,
-                    BundleMessageId = null,
-                    MessageId = null,
-                    Action = MessageHistoryAction.CreateRoom
-                };
-
-                await _dbContext.MessageHistories.AddRangeAsync(receiverHistory, senderHistory);
                 await _dbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
@@ -276,7 +256,6 @@ namespace Gesprach.Services.Contacts
                     AccepterId = receiverUserId,
                     AccepterName = receiver?.NickName,
                     RoomId = room.Id,
-                    HistoryId = senderHistory.Id // 加入對應的歷程 ID
                 });
 
                 await _handler.FriendInviteAcceptedAsync(new FriendInviteAcceptedEvent
@@ -285,7 +264,6 @@ namespace Gesprach.Services.Contacts
                     AccepterId = senderUserId,
                     AccepterName = sender?.NickName,
                     RoomId = room.Id,
-                    HistoryId = receiverHistory.Id // 加入對應的歷程 ID
                 });
 
                 return new(ResponseCode.SUCCESS);

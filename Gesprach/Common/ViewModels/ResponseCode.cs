@@ -258,5 +258,10 @@
         /// 訊息不存在
         /// </summary>
         MESSAGE_NOT_FOUND = -6001,
+
+        /// <summary>
+        /// 房間不存在
+        /// </summary>
+        ROOM_NOT_FOUND = -6002,
     }
 }

@@ -950,6 +950,37 @@ unread: 未讀訊息數量
 uid: 聊天室對方用戶ID (如果是一對一的話)  
 
 
+### [19] PersonalChatRoomCreate
+建立個人聊天室
+```json
+{
+  "webSocketId": "history",
+  "type": 19,
+  "payload": {
+    "otherUserId":1,
+  }
+}
+```
+
+回覆
+```json
+{
+    "webSocketId": "history",
+    "type": 19,
+    "success": true,
+    "data": {
+        "data": {
+            "roomId": 1
+        },
+        "code": 1,
+        "msg": null
+    },
+    "error": null
+}
+```
+
+
+
 
 ### [101] 收到好友邀請
 
