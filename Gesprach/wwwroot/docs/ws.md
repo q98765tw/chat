@@ -667,13 +667,12 @@ MessageAnchorId: 訊息錨點ID
                 "senderId": 2,
                 "unread": 2,
                 "create": "2025-08-27T05:41:23.6Z",
-                "content": [
+                "content": 
                     {
                         "type": "Text",
                         "text": "嗨!你好",
                         "files": []
                     }
-                ]
             }
         ],
         "code": 1,
@@ -693,23 +692,21 @@ MessageAnchorId: 訊息錨點ID
                 "roomId": 1,
                 "messageId": 10,
                 "senderId": 2,
-                "unread": 3,
+                "unread": 6,
                 "create": "2025-08-27T05:46:26.803Z",
-                "content": [
-                    {
-                        "type": "image",
-                        "text": "這個",
-                        "files": [
-                            {
-                                "chatfileId": 5,
-                                "messageId": 10,
-                                "fileName": "bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
-                                "fileUrl": "/uploads/chatfiles/93a940f0-10ba-4ca1-a788-fc52c5175551_bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
-                                "order": 1
-                            }
-                        ]
-                    }
-                ]
+                "content": {
+                    "type": "image",
+                    "text": "這個",
+                    "files": [
+                        {
+                            "chatfileId": 5,
+                            "messageId": 10,
+                            "fileName": "bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                            "fileUrl": "/uploads/chatfiles/93a940f0-10ba-4ca1-a788-fc52c5175551_bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                            "order": 1
+                        }
+                    ]
+                }
             }
         ],
         "code": 1,
