@@ -255,21 +255,21 @@ userIdB: 被移除的好友ID
   "type": 6,
   "webSocketId": "remove1",
   "payload": {
-    "userIdB": 2002
+    "userIdB": 2
   }
 }
 ```
 
-回覆
+回覆(ws給自己多裝置)
 
 ```json
 {
-    "webSocketId": "remove1",
+    "webSocketId": "friend_removed",
     "type": 6,
     "success": true,
     "data": {
-        "code": 1,
-        "msg": null
+        "userId": 2,
+        "message": "好友已移除"
     },
     "error": null
 }
@@ -291,15 +291,15 @@ blackUserId: 被加入黑名單的用戶ID
 }
 ```
 
-回覆
+回覆(ws給自己多裝置)
 ```json
 {
-    "webSocketId": "black1",
+    "webSocketId": "blacklist_added",
     "type": 7,
     "success": true,
     "data": {
-        "code": 1,
-        "msg": null
+        "blackUserId": 2,
+        "message": "已加入黑名單"
     },
     "error": null
 }
@@ -322,15 +322,15 @@ blackUserId: 被移除黑名單的用戶ID
 }
 ```
 
-回覆
+回覆(ws給自己多裝置)
 ```json
 {
-    "webSocketId": "black2",
+    "webSocketId": "blacklist_removed",
     "type": 8,
     "success": true,
     "data": {
-        "code": 1,
-        "msg": null
+        "blackUserId": 2,
+        "message": "已移除黑名單"
     },
     "error": null
 }
@@ -1007,15 +1007,14 @@ InviterName: 發送者名稱
 接受人:
 ```json
 {
-    "webSocketId": "3fc6ad19-cda3-4304-ad12-f462f3da687c",
+    "webSocketId": "438a72a7-6d95-45c7-b8a1-904387a9e4e8",
     "type": 102,
     "success": true,
     "data": {
-        "receiverId": 2,
-        "accepterId": 1,
-        "accepterName": "測試User帳號",
-        "roomId": 5,
-        "historyId": 26
+        "receiverId": 1,
+        "accepterId": 2,
+        "accepterName": "測試User帳號2",
+        "roomId": 3
     },
     "error": null
 }
@@ -1024,15 +1023,14 @@ InviterName: 發送者名稱
 被接受人:
 ```json
 {
-    "webSocketId": "008008bf-0d4c-4601-91e7-0f0acdb8dd83",
+    "webSocketId": "005af329-3099-4120-9bad-77769b81c643",
     "type": 102,
     "success": true,
     "data": {
-        "receiverId": 1,
-        "accepterId": 2,
-        "accepterName": "測試User帳號2",
-        "roomId": 5,
-        "historyId": 27
+        "receiverId": 2,
+        "accepterId": 1,
+        "accepterName": "測試User帳號",
+        "roomId": 3
     },
     "error": null
 }

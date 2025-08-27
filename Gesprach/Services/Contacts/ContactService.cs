@@ -334,27 +334,33 @@ namespace Gesprach.Services.Contacts
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
+
             // 檢查是否為好友
             var friend = await _dbContext.Friends
                 .Where(o => o.UserIdA == Math.Min(userIdA, userIdB) &&
                             o.UserIdB == Math.Max(userIdA, userIdB))
                 .FirstOrDefaultAsync();
+
             if (friend == null)
             {
                 return new(ResponseCode.FRIEND_NOT_FOUND);
             }
+
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
                 _dbContext.Friends.Remove(friend);
+
                 var friendRequest = await _dbContext.FriendRequests
                     .Where(fr => (fr.SenderUserId == userIdA && fr.ReceiverUserId == userIdB) ||
                                  (fr.SenderUserId == userIdB && fr.ReceiverUserId == userIdA))
                     .FirstOrDefaultAsync();
+
                 if (friendRequest != null)
                 {
                     _dbContext.FriendRequests.Remove(friendRequest);
                 }
+
                 var history = new ConactHistory
                 {
                     UserId = userIdA,
@@ -362,8 +368,22 @@ namespace Gesprach.Services.Contacts
                     Action = FriendHistoryAction.Friend_removed
                 };
                 await _dbContext.ConactHistories.AddAsync(history);
+
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                // 發送 WS 通知自己
+                await _handler.SendToUserAsync(
+                    userIdA,
+                    new
+                    {
+                        userId = userIdB,
+                        message = "好友已移除"
+                    },
+                    eventKey: "friend_removed",
+                    type: WebSocketTypeEnum.Friend_removed
+                );
+
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
@@ -373,6 +393,7 @@ namespace Gesprach.Services.Contacts
                 return new(ResponseCode.ERROR);
             }
         }
+
         public async Task<ResponseModel> AddBlacklistAsync(int userId, int blackUserId)
         {
             var sender = await _dbContext.Users.FindAsync(userId);
@@ -381,13 +402,15 @@ namespace Gesprach.Services.Contacts
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
-            // 檢查是否已經在黑名單中
+
             var isBlacklisted = await _dbContext.Blacklists.AnyAsync(o =>
-                (o.UserId == userId && o.BlackUserId == blackUserId));
+                o.UserId == userId && o.BlackUserId == blackUserId);
+
             if (isBlacklisted)
             {
                 return new(ResponseCode.SUCCESS);
             }
+
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
             {
@@ -397,6 +420,7 @@ namespace Gesprach.Services.Contacts
                     BlackUserId = blackUserId
                 };
                 await _dbContext.Blacklists.AddAsync(blacklist);
+
                 var history = new ConactHistory
                 {
                     UserId = userId,
@@ -404,8 +428,22 @@ namespace Gesprach.Services.Contacts
                     Action = FriendHistoryAction.Blacklist_added
                 };
                 await _dbContext.ConactHistories.AddAsync(history);
+
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                //  WS 通知自己
+                await _handler.SendToUserAsync(
+                    userId,
+                    new
+                    {
+                        blackUserId,
+                        message = "已加入黑名單"
+                    },
+                    eventKey: "blacklist_added",
+                    type: WebSocketTypeEnum.Blacklist_added
+                );
+
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
@@ -415,7 +453,8 @@ namespace Gesprach.Services.Contacts
                 return new(ResponseCode.ERROR);
             }
         }
-        public async Task<ResponseModel> RemoveBlacklistAsync(int userId, List<int> blackUserId)
+
+        public async Task<ResponseModel> RemoveBlacklistAsync(int userId, List<int> blackUserIds)
         {
             var sender = await _dbContext.Users.FindAsync(userId);
             if (sender == null)
@@ -424,16 +463,16 @@ namespace Gesprach.Services.Contacts
             }
 
             var receivers = await _dbContext.Users
-                .Where(u => blackUserId.Contains(u.Id))
+                .Where(u => blackUserIds.Contains(u.Id))
                 .ToListAsync();
 
-            if (receivers.Count != blackUserId.Count)
+            if (receivers.Count != blackUserIds.Count)
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
             var blacklists = await _dbContext.Blacklists
-                .Where(o => o.UserId == userId && blackUserId.Contains(o.BlackUserId))
+                .Where(o => o.UserId == userId && blackUserIds.Contains(o.BlackUserId))
                 .ToListAsync();
 
             if (!blacklists.Any())
@@ -456,6 +495,22 @@ namespace Gesprach.Services.Contacts
                 await _dbContext.ConactHistories.AddRangeAsync(histories);
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                //  WS 通知自己
+                foreach (var blackUserId in blackUserIds)
+                {
+                    await _handler.SendToUserAsync(
+                        userId,
+                        new
+                        {
+                            blackUserId,
+                            message = "已移除黑名單"
+                        },
+                        eventKey: "blacklist_removed",
+                        type: WebSocketTypeEnum.Blacklist_removed
+                    );
+                }
+
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
@@ -465,5 +520,6 @@ namespace Gesprach.Services.Contacts
                 return new(ResponseCode.ERROR);
             }
         }
+
     }
 }
