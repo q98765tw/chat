@@ -7,7 +7,7 @@
             /// <summary>
             /// 一般文字
             /// </summary>
-            Text = 0,
+            text = 0,
             /// <summary>
             /// 照片或圖片
             /// </summary>
