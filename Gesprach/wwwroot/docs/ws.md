@@ -923,12 +923,22 @@ Content: 訊息內容
             {
                 "roomId": 1,
                 "type": 0,
-                "isPin": false,
+                "pinTime": "2025-08-22T07:38:18.739Z",
                 "roomName": null,
                 "avatarUrl": null,
-                "anchorMessageId": 2,
-                "unread": 2,
+                "anchorMessageId": null,
+                "unread": 1,
                 "uid": 2
+            },
+            {
+                "roomId": 33,
+                "type": 0,
+                "pinTime": null,
+                "roomName": null,
+                "avatarUrl": null,
+                "anchorMessageId": null,
+                "unread": 0,
+                "uid": 3
             }
         ],
         "code": 1,
