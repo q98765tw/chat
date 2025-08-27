@@ -12,7 +12,7 @@ namespace Gesprach.Dtos.Reponse.Message
         /// </summary>
         public int Unread { get; set; }
         public DateTime Create { get; set; }
-        public List<ContentType> Content { get; set; } = new();
+        public ContentType Content { get; set; } = new();
         
     }
     public class ContentType

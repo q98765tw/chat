@@ -488,7 +488,7 @@ namespace Gesprach.Services.Room
 
                 if (h.BundleMessageId.HasValue && h.BundleMessage != null)
                 {
-                    // 🔹修正：取得 bundle 中第一個訊息的 type，而不是固定設為 Text
+                    // 🔹取得 bundle 中第一個訊息的 type
                     var firstMessage = h.BundleMessage.Messages?.OrderBy(m => m.Id).FirstOrDefault();
                     content.Type = firstMessage?.Type.ToString() ?? MessageType.Text.ToString();
 
@@ -545,7 +545,7 @@ namespace Gesprach.Services.Room
                     SenderId = h.UserId,
                     Unread = unreadMap.TryGetValue(h.RoomId, out var ur) ? ur : 0,
                     Create = h.Create,
-                    Content = new List<ContentType> { content }
+                    Content = content
                 });
             }
 
