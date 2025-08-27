@@ -490,7 +490,7 @@ namespace Gesprach.Services.Room
                 {
                     // 🔹取得 bundle 中第一個訊息的 type
                     var firstMessage = h.BundleMessage.Messages?.OrderBy(m => m.Id).FirstOrDefault();
-                    content.Type = firstMessage?.Type.ToString() ?? MessageType.Text.ToString();
+                    content.Type = firstMessage?.Type.ToString() ?? MessageType.text.ToString();
 
                     content.Text = h.BundleMessage.MessageRemark
                         ?? h.BundleMessage.Messages?
