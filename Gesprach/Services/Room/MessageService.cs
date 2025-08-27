@@ -877,7 +877,7 @@ namespace Gesprach.Services.Room
                 {
                     RoomId = ur.RoomId,
                     Type = ur.RoomType,
-                    IsPin = ur.PinTime != null,
+                    PinTime = ur.PinTime,
                     RoomName = roomName,
                     AvatarUrl = avatarUrl,
                     AnchorMessageId = ur.LastMessageAnchor,

@@ -6,7 +6,7 @@ namespace Gesprach.Dtos.Reponse.Message
     {
         public int RoomId { get; set; }
         public RoomType Type { get; set; } // 0 -> 1對1 / 1 -> 群組
-        public bool IsPin { get; set; }
+        public DateTime? PinTime { get; set; }
         public string? RoomName { get; set; } // 群聊才給
         public string? AvatarUrl { get; set; } // 群聊才給
         public int? AnchorMessageId { get; set; }
