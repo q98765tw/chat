@@ -71,6 +71,10 @@
         /// </summary>
         Message_Pinned = 17,
         /// <summary>
+        /// 聊天室狀態
+        /// </summary>
+        SyncChatRoomBaseState = 18,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

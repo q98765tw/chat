@@ -405,6 +405,15 @@ namespace Gesprach.WebSockets
                         isPinned: request.Payload["isPinned"].Value<bool>());
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.SyncChatRoomBaseState)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.GetChatRoomBaseStateAsync(pack.UserId);
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)

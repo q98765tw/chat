@@ -59,6 +59,8 @@ Type: WebSocketMessageType
 
 設定聊天置頂:Type = 17,
 
+取得聊天室狀態:Type = 18,
+
 新好友邀請:Type = 101,
     
 好友邀請同意:Type = 102,
@@ -661,46 +663,17 @@ MessageAnchorId: 訊息錨點ID
         "data": [
             {
                 "roomId": 1,
-                "historyId": 19,
-                "messageId": 25,
-                "userId": 1,
-                "content": "要有喔",
-                "unread": 12,
-                "memberCount": 2,
-                "roomName": "測試User帳號",
-                "roomAvatar": "SampleAvatar.png",
-                "pinTime": "2025-08-22T08:16:50.013Z",
-                "files": [
+                "messageId": 9,
+                "senderId": 2,
+                "unread": 2,
+                "create": "2025-08-27T05:41:23.6Z",
+                "content": [
                     {
-                        "chatfileId": 21,
-                        "messageId": 25,
-                        "fileName": "20220712192715_614ec.jpeg",
-                        "fileUrl": "/uploads/chatfiles/87df5dfc-e6f5-4f40-92d3-bee558b4bf7d_20220712192715_614ec.jpeg",
-                        "order": 1
-                    },
-                    {
-                        "chatfileId": 22,
-                        "messageId": 26,
-                        "fileName": "SampleAvatar.png",
-                        "fileUrl": "/uploads/chatfiles/d76ccb9c-fc89-486e-95f7-831bfec2400e_SampleAvatar.png",
-                        "order": 2
+                        "type": "Text",
+                        "text": "嗨!你好",
+                        "files": []
                     }
-                ],
-                "create": "2025-08-20T07:35:28.061Z"
-            },
-            {
-                "roomId": 2,
-                "historyId": 17,
-                "messageId": 22,
-                "userId": 2,
-                "content": "我超好",
-                "unread": 1,
-                "memberCount": 2,
-                "roomName": "wemomo",
-                "roomAvatar": "SampleAvatar.png",
-                "pinTime": null,
-                "files": [],
-                "create": "2025-08-20T06:52:53.076Z"
+                ]
             }
         ],
         "code": 1,
@@ -709,17 +682,50 @@ MessageAnchorId: 訊息錨點ID
     "error": null
 }
 ```
-RoomId: 聊天室ID  
-HistoryId: 聊天歷史紀錄ID  
+```json
+{
+    "webSocketId": "last-chat",
+    "type": 14,
+    "success": true,
+    "data": {
+        "data": [
+            {
+                "roomId": 1,
+                "messageId": 10,
+                "senderId": 2,
+                "unread": 3,
+                "create": "2025-08-27T05:46:26.803Z",
+                "content": [
+                    {
+                        "type": "image",
+                        "text": "這個",
+                        "files": [
+                            {
+                                "chatfileId": 5,
+                                "messageId": 10,
+                                "fileName": "bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                                "fileUrl": "/uploads/chatfiles/93a940f0-10ba-4ca1-a788-fc52c5175551_bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                                "order": 1
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "code": 1,
+        "msg": null
+    },
+    "error": null
+}
+```
+RoomId: 聊天室ID   
 MessageId: 訊息ID  
-UserId: 用戶ID  
+senderId: 發送用戶ID  
 Content: 訊息內容  
 Unread: 未讀訊息數量  
-MemberCount: 成員數量  
-RoomName: 聊天室名稱  
-RoomAvatar: 聊天室頭像  
-Create: 創建時間  
-PinTime:釘選時間  
+Create: 創建時間   
+Content Type: 訊息類型 (Text: 文字, image: 圖片, video: 影片)  
+Text: 文字內容  
 Files: 檔案列表  
 ChatfileId: 聊天檔案ID  
 FileName: 檔案名稱  
@@ -896,6 +902,53 @@ Content: 訊息內容
     "error": null
 }
 ```
+
+
+### [18] SyncChatRoomBaseState
+取得聊天室狀態
+```json
+{
+  "webSocketId": "room-state",
+  "type": 18,
+  "payload": {
+  }
+}
+```
+
+回覆
+```json
+{
+    "webSocketId": "room-state",
+    "type": 18,
+    "success": true,
+    "data": {
+        "data": [
+            {
+                "roomId": 1,
+                "type": 0,
+                "isPin": false,
+                "roomName": null,
+                "avatarUrl": null,
+                "anchorMessageId": 2,
+                "unread": 2,
+                "uid": 2
+            }
+        ],
+        "code": 1,
+        "msg": null
+    },
+    "error": null
+}
+```
+roomId: 聊天室ID  
+type: 聊天室類型 (0: 一對一, 1: 群組)  
+isPin: 是否釘選 (true: 釘選, false: 取消釘選)  
+roomName: 聊天室名稱 (如果有的話)  
+avatarUrl: 聊天室頭像 (如果有的話)  
+anchorMessageId: 訊息錨點ID (如果有的話)  
+unread: 未讀訊息數量  
+uid: 聊天室對方用戶ID (如果是一對一的話)  
+
 
 
 ### [101] 收到好友邀請
