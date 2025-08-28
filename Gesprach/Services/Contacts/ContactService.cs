@@ -110,30 +110,33 @@ namespace Gesprach.Services.Contacts
             {
                 return new(ResponseCode.USER_NOT_FOUND);
             }
-            //檢查是否為好友
+
+            // 檢查是否為好友
             var isFriend = await _dbContext.Friends.AnyAsync(o =>
                 (o.UserIdA == Math.Min(userIdA, userIdB) &&
-                o.UserIdB == Math.Max(userIdA, userIdB)));
+                 o.UserIdB == Math.Max(userIdA, userIdB)));
             if (isFriend)
             {
                 return new(ResponseCode.FRIEND_EXIST);
             }
-            //檢查好友滿額
+
+            // 檢查好友滿額
             var receiverFriendCount = await _dbContext.Friends
                 .CountAsync(o => o.UserIdA == userIdB || o.UserIdB == userIdB);
             if (receiverFriendCount >= AuthConstants.Constant.FriendMaxCount)
             {
                 return new(ResponseCode.FRIEND_MAX_COUNT);
             }
+
             var existingRequest = await _dbContext.FriendRequests
                 .Where(fr => fr.SenderUserId == userIdA && fr.ReceiverUserId == userIdB)
                 .FirstOrDefaultAsync();
-            // 檢查是否已經是好友
+
             if (existingRequest != null && existingRequest.InviteFriendType == InviteFriendType.accepted)
-            { 
+            {
                 return new(ResponseCode.FRIEND_EXIST);
             }
-            // 檢查是否已經發送過請求
+
             if (existingRequest != null && existingRequest.InviteFriendType == InviteFriendType.pending)
             {
                 return new(ResponseCode.SUCCESS);
@@ -156,6 +159,7 @@ namespace Gesprach.Services.Contacts
                 {
                     existingRequest.InviteFriendType = InviteFriendType.pending; // 更新為等待中
                 }
+
                 var friendHistory = new ConactHistory
                 {
                     UserId = userIdA,
@@ -163,16 +167,30 @@ namespace Gesprach.Services.Contacts
                     Action = FriendHistoryAction.Invite_friend_sent,
                 };
                 await _dbContext.ConactHistories.AddAsync(friendHistory);
+
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                //發送 WS 通知給 userIdB
+                // ====== 發送 WS 通知 ======
+                // 通知 Receiver（被邀請的人）
                 await _handler.NewFriendInviteAsync(new NewFriendInviteEvent
                 {
                     ReceiverId = userIdB,
                     InviterId = userIdA,
                     InviterName = sender.NickName
                 });
+
+                //  WS 通知自己
+                await _handler.SendToUserAsync(
+                    userIdA,
+                    new
+                    {
+                        userIdB,
+                        message = "已發送好友邀請"
+                    },
+                    eventKey: "blacklist_added",
+                    type: WebSocketTypeEnum.Blacklist_added
+                );
 
                 return new(ResponseCode.SUCCESS);
             }
@@ -183,6 +201,7 @@ namespace Gesprach.Services.Contacts
                 return new(ResponseCode.ERROR);
             }
         }
+
         /// <summary>
         /// 接受好友邀請
         /// </summary>
