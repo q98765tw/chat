@@ -65,7 +65,9 @@ Type: WebSocketMessageType
     
 好友邀請同意:Type = 102,
 
-好友個人資訊更新:Type = 103
+好友個人資訊更新:Type = 103,
+
+/更新未讀訊息數量:Type = 104,
 ```
 
 ## 關於websocketID
@@ -1066,3 +1068,20 @@ userId: 用戶ID
 avatar: 用戶頭像  
 nickname: 用戶暱稱  
 updateTime: 更新時間  
+
+
+### [200] Unread_Count_Changed
+更新未讀訊息數量
+```json
+{
+    "webSocketId": "chatroom_unread_1_1756352110216",
+    "type": 200,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "unread": 3,
+        "create": "2025-08-28T03:35:10.216Z"
+    },
+    "error": null
+}
+```

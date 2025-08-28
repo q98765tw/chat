@@ -90,5 +90,9 @@
         /// 好友個人資訊更新
         /// </summary>
         Friend_Info_Updated = 103,
+        /// <summary>
+        /// 未讀數更新
+        /// </summary>
+        Unread_Count_Changed = 200
     }
 }

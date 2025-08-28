@@ -95,7 +95,7 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, ex.Message);
             }
 
-            // 發送 WebSocket 訊息
+            // 發送 WebSocket 訊息給所有房間成員
             var userIdList = await _dbContext.RoomMembers
                 .Where(o => o.RoomId == roomId)
                 .Select(rm => rm.UserId)
@@ -114,7 +114,30 @@ namespace Gesprach.Services.Room
                 Files = new List<MessageFileDto>(),
             });
 
-            // 返回 null，表示不需要自動回覆
+            // ====== 推送未讀數更新 ======
+            // 獲取除了發送者之外的所有房間成員
+            var roomMembers = await _dbContext.RoomMembers
+                .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
+                .ToListAsync();
+
+            if (roomMembers.Any())
+            {
+                // 準備每個用戶的未讀數字典
+                var userUnreadCounts = new Dictionary<int, int>();
+
+                foreach (var member in roomMembers)
+                {
+                    int unreadCount = await _dbContext.Messages
+                        .Where(m => m.RoomId == roomId && m.Id > (member.LastMessageAnchor ?? 0))
+                        .CountAsync();
+
+                    userUnreadCounts[member.UserId] = unreadCount;
+                }
+
+                // 一次性發送所有用戶的未讀數更新
+                await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, userUnreadCounts);
+            }
+
             return null;
         }
 
@@ -222,6 +245,31 @@ namespace Gesprach.Services.Room
                 });
 
                 await transaction.CommitAsync();
+
+                // ====== 推送未讀數更新 ======
+                // 獲取除了發送者之外的所有房間成員
+                var roomMembers = await _dbContext.RoomMembers
+                    .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
+                    .ToListAsync();
+
+                if (roomMembers.Any())
+                {
+                    // 準備每個用戶的未讀數字典
+                    var userUnreadCounts = new Dictionary<int, int>();
+
+                    foreach (var member in roomMembers)
+                    {
+                        int unreadCount = await _dbContext.Messages
+                            .Where(m => m.RoomId == roomId && m.Id > (member.LastMessageAnchor ?? 0))
+                            .CountAsync();
+
+                        userUnreadCounts[member.UserId] = unreadCount;
+                    }
+
+                    // 一次性發送所有用戶的未讀數更新
+                    await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, userUnreadCounts);
+                }
+
                 return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
@@ -388,9 +436,15 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.MESSAGE_NOT_FOUND);
             }
 
+            // 檢查是否真的需要更新（避免不必要的更新）
+            if (roomMember.LastMessageAnchor >= messageId)
+            {
+                // 已讀錨點沒有前進，不需要更新
+                return null;
+            }
+
             // 直接更新已讀錨點
             roomMember.LastMessageAnchor = messageId;
-
             await _dbContext.SaveChangesAsync();
 
             // 取得房間成員列表，用於WebSocket通知
@@ -399,7 +453,7 @@ namespace Gesprach.Services.Room
                 .Select(rm => rm.UserId)
                 .ToListAsync();
 
-            // 發送WebSocket通知
+            // 發送已讀錨點WebSocket通知
             await _handler.MessageAnchorAsync(new MessageAnchorSendEvent
             {
                 TargetUserIds = roomMemberList,
@@ -407,6 +461,23 @@ namespace Gesprach.Services.Room
                 UserId = userId,
                 MessageAnchorId = messageId,
             });
+
+            // ====== 推送未讀數更新 ======
+            // 重要：只需要推送給當前用戶，因為其他用戶的未讀數沒有改變
+            // 當前用戶標記已讀後，只有他的未讀數會改變
+
+            // 計算當前用戶的新未讀數
+            int currentUserUnreadCount = await _dbContext.Messages
+                .Where(m => m.RoomId == roomId && m.Id > messageId)
+                .CountAsync();
+
+            // 只發送給當前用戶
+            var currentUserUnreadCounts = new Dictionary<int, int>
+            {
+                { userId, currentUserUnreadCount }
+            };
+
+            await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, currentUserUnreadCounts);
 
             return null;
         }

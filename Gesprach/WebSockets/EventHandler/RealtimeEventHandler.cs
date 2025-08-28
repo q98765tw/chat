@@ -2,7 +2,10 @@
 using Gesprach.Common.Enums;
 using Gesprach.WebSockets.WsModels;
 using Gesprach.WebSockets.WsServices;
+using Newtonsoft.Json;
+using System.Net.WebSockets;
 using System.Reflection.Metadata;
+using System.Text;
 
 namespace Gesprach.WebSockets.EventHandler
 {
@@ -248,5 +251,51 @@ namespace Gesprach.WebSockets.EventHandler
                 // _logger.LogError(ex, "PinnedMessageNotifyAsync 發送置頂通知失敗");
             }
         }
+
+        /// <summary>
+        /// 推送聊天室未讀數更新通知 - 支持每個用戶不同未讀數
+        /// </summary>
+        /// <param name="roomId">房間ID</param>
+        /// <param name="userUnreadCounts">用戶ID和對應未讀數的字典</param>
+        public async Task ChatRoomUnreadUpdateNotifyAsync(int roomId, Dictionary<int, int> userUnreadCounts)
+        {
+            if (!userUnreadCounts?.Any() == true) return;
+
+            var tasks = new List<Task>();
+
+            foreach (var kvp in userUnreadCounts)
+            {
+                int userId = kvp.Key;
+                int unreadCount = kvp.Value;
+
+                var packs = _manager.GetAllConnections()
+                    .Where(o => o.UserId == userId);
+
+                foreach (var pack in packs)
+                {
+                    tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
+                    {
+                        roomId = roomId,
+                        unread = unreadCount,
+                        create = DateTimeHelper.PrunedUtcNow()
+                    },
+                    $"chatroom_unread_{roomId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                    WebSocketTypeEnum.Unread_Count_Changed));
+                }
+            }
+
+            if (tasks.Any())
+            {
+                try
+                {
+                    await Task.WhenAll(tasks);
+                }
+                catch (Exception ex)
+                {
+                    //_logger.LogError(ex, "ChatRoomUnreadUpdateNotifyAsync 發送未讀更新通知失敗 RoomId:{RoomId}", roomId);
+                }
+            }
+        }
+
     }
 }
