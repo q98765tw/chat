@@ -185,7 +185,7 @@ namespace Gesprach.Services.Contacts
                     userIdA,
                     new
                     {
-                        userIdB,
+                        userId = userIdB,
                         message = "已發送好友邀請"
                     },
                     eventKey: "Invite_friend_sent",
