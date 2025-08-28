@@ -174,7 +174,7 @@ receiverId: 接收者ID
     "type": 3,
     "success": true,
     "data": {
-        "userIdB": 2,
+        "userId": 2,
         "message": "已發送好友邀請"
     },
     "error": null
