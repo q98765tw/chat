@@ -1041,6 +1041,57 @@ namespace Gesprach.Services.Room
                 WithdrawTime = DateTimeHelper.PrunedUtcNow()
             });
 
+            // ====== 推送未讀數更新 ======
+            var roomId = message.RoomId;
+
+            var roomMembers = await _dbContext.RoomMembers
+                .Where(rm => rm.RoomId == roomId && rm.UserId != userId)
+                .ToListAsync();
+
+            if (roomMembers.Any())
+            {
+                var userIds = roomMembers.Select(rm => rm.UserId).ToList();
+
+                // 一次撈出所有刪除紀錄
+                var deletedHistory = await _dbContext.MessageHistories
+                    .Where(mh => mh.RoomId == roomId &&
+                                 userIds.Contains(mh.UserId) &&
+                                 mh.Action == MessageHistoryAction.DeleteMessage &&
+                                 mh.MessageId.HasValue)
+                    .GroupBy(mh => mh.UserId)
+                    .Select(g => new
+                    {
+                        UserId = g.Key,
+                        MessageIds = g.Select(mh => mh.MessageId!.Value).ToList()
+                    })
+                    .ToListAsync();
+
+                // 建立 Dictionary<UserId, HashSet<MessageId>>
+                var deletedMap = deletedHistory.ToDictionary(
+                    x => x.UserId,
+                    x => x.MessageIds.ToHashSet()
+                );
+
+                var userUnreadCounts = new Dictionary<int, int>();
+
+                foreach (var member in roomMembers)
+                {
+                    deletedMap.TryGetValue(member.UserId, out var deletedIds);
+                    deletedIds ??= new HashSet<int>();
+
+                    int unreadCount = await _dbContext.Messages
+                        .Where(m => m.RoomId == roomId &&
+                                   m.Id > (member.LastMessageAnchor ?? 0) &&
+                                   m.State != MessageState.Withdrawn &&
+                                   !deletedIds.Contains(m.Id))
+                        .CountAsync();
+
+                    userUnreadCounts[member.UserId] = unreadCount;
+                }
+
+                await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, userUnreadCounts);
+            }
+
             return null;
         }
 
