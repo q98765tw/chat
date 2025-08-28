@@ -166,16 +166,16 @@ receiverId: 接收者ID
 }
 ```
 
-回覆
+通知自己
 
 ```json
 {
-    "webSocketId": "invite1",
+    "webSocketId": "Invite_friend_sent",
     "type": 3,
     "success": true,
     "data": {
-        "code": 1,
-        "msg": null
+        "userIdB": 2,
+        "message": "已發送好友邀請"
     },
     "error": null
 }

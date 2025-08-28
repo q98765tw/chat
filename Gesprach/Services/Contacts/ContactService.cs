@@ -188,8 +188,8 @@ namespace Gesprach.Services.Contacts
                         userIdB,
                         message = "已發送好友邀請"
                     },
-                    eventKey: "blacklist_added",
-                    type: WebSocketTypeEnum.Blacklist_added
+                    eventKey: "Invite_friend_sent",
+                    type: WebSocketTypeEnum.Invite_friend_sent
                 );
 
                 return new(ResponseCode.SUCCESS);
