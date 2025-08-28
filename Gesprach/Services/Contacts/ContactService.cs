@@ -256,8 +256,20 @@ namespace Gesprach.Services.Contacts
 
                 // 新增房間成員
                 await _dbContext.RoomMembers.AddRangeAsync(
-                    new RoomMember { UserId = receiverUserId, RoomId = room.Id, Rule = MemberRule.Normal },
-                    new RoomMember { UserId = senderUserId, RoomId = room.Id, Rule = MemberRule.Normal }
+                    new RoomMember
+                    {
+                        UserId = receiverUserId,
+                        RoomId = room.Id,
+                        Rule = MemberRule.Normal,
+                        State = MemberState.Join
+                    },
+                    new RoomMember
+                    {
+                        UserId = senderUserId,
+                        RoomId = room.Id,
+                        Rule = MemberRule.Normal,
+                        State = MemberState.Join
+                    }
                 );
 
                 await _dbContext.SaveChangesAsync();
@@ -388,10 +400,33 @@ namespace Gesprach.Services.Contacts
                 };
                 await _dbContext.ConactHistories.AddAsync(history);
 
+                // 找到雙方對應的 1v1 房間
+                var room = await _dbContext.Rooms
+                    .Where(r => r.Type == RoomType.One)
+                    .Where(r => _dbContext.RoomMembers.Any(m => m.RoomId == r.Id && m.UserId == userIdA) &&
+                                _dbContext.RoomMembers.Any(m => m.RoomId == r.Id && m.UserId == userIdB))
+                    .FirstOrDefaultAsync();
+
+                if (room != null)
+                {
+                    room.State = RoomState.Deleted;
+
+                    var roomMembers = await _dbContext.RoomMembers
+                        .Where(rm => rm.RoomId == room.Id &&
+                                     (rm.UserId == userIdA || rm.UserId == userIdB))
+                        .ToListAsync();
+
+                    foreach (var member in roomMembers)
+                    {
+                        member.State = MemberState.Quit; // 或者你要新增 MemberState.Deleted
+                        _dbContext.RoomMembers.Update(member);
+                    }
+                }
+
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                // 發送 WS 通知自己
+                // WS 通知自己
                 await _handler.SendToUserAsync(
                     userIdA,
                     new
