@@ -1018,6 +1018,34 @@ uid: 聊天室對方用戶ID (如果是一對一的話)
 ```
 
 
+### [21] Message_Deleted
+刪除訊息
+```json
+{
+  "webSocketId": "last-chat",
+  "type": 21,
+  "payload": {
+    "messageId":19
+  }
+}
+```
+
+通知自己
+```json
+{
+    "webSocketId": "message_deleted_19_1756370954809",
+    "type": 21,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "messageId": 19,
+        "deleteTime": "2025-08-28T08:49:14.808Z"
+    },
+    "error": null
+}
+```
+
+
 
 
 ### [101] 收到好友邀請

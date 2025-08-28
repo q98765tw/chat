@@ -6,7 +6,7 @@ namespace Gesprach.Data.Entities
     public class Message : BaseAuditableEntity
     {
         public int RoomId { get; set; }
-        public int? UserId { get; set; }
+        public int UserId { get; set; }
         public int? BundleMessageId { get; set; } = null;
         /// <summary>
         /// 回覆訊息的Id

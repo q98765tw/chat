@@ -580,7 +580,6 @@ namespace Gesprach.Services.Room
 
             foreach (var roomId in roomIds)
             {
-                // 找該房間該用戶可見的最後一則訊息
                 var lastMessage = await _dbContext.Messages
                     .Where(m => m.RoomId == roomId &&
                                m.State != MessageState.Withdrawn &&  // 排除撤回
@@ -589,51 +588,43 @@ namespace Gesprach.Services.Room
                     .OrderByDescending(m => m.Id)
                     .FirstOrDefaultAsync();
 
-                var content = new ContentType();
-                int? messageId = null;
-                int? senderId = null;
-                DateTime createTime = DateTime.MinValue;
-
-                if (lastMessage != null)
+                if (lastMessage == null)
                 {
-                    messageId = lastMessage.Id;
-                    senderId = lastMessage.UserId;
-                    createTime = lastMessage.Create;
-
-                    content.Type = lastMessage.Type.ToString();
-                    content.Text = lastMessage.Content ?? string.Empty;
-
-                    if (lastMessage.Chatfile != null)
-                    {
-                        content.Files.Add(new MessageHistoryFile
-                        {
-                            ChatfileId = lastMessage.Chatfile.Id,
-                            MessageId = lastMessage.Id,
-                            FileName = lastMessage.Chatfile.FileName,
-                            FileUrl = lastMessage.Chatfile.FileUrl,
-                            Order = lastMessage.OrderIndex
-                        });
-                    }
+                    // 沒有可見訊息 → 跳過，不加入 result
+                    continue;
                 }
-                else
+
+                var content = new ContentType
                 {
-                    // 沒有可見訊息的房間
-                    content.Type = "text";
-                    content.Text = "";
+                    Type = lastMessage.Type.ToString(),
+                    Text = lastMessage.Content ?? string.Empty
+                };
+
+                if (lastMessage.Chatfile != null)
+                {
+                    content.Files.Add(new MessageHistoryFile
+                    {
+                        ChatfileId = lastMessage.Chatfile.Id,
+                        MessageId = lastMessage.Id,
+                        FileName = lastMessage.Chatfile.FileName,
+                        FileUrl = lastMessage.Chatfile.FileUrl,
+                        Order = lastMessage.OrderIndex
+                    });
                 }
 
                 result.Add(new LastChatMessageResponse
                 {
                     RoomId = roomId,
-                    MessageId = messageId,
-                    SenderId = senderId ?? 0,
+                    MessageId = lastMessage.Id,
+                    SenderId = lastMessage.UserId,
                     Unread = unreadMap.TryGetValue(roomId, out var unreadCount) ? unreadCount : 0,
-                    Create = createTime,
+                    Create = lastMessage.Create,
                     Content = content
                 });
             }
 
             result = result.OrderByDescending(r => r.Create).ToList();
+
 
             return new(result);
         }
@@ -870,7 +861,7 @@ namespace Gesprach.Services.Room
                                      ? (bundle.MessageRemark ?? m.Content)
                                      : m.Content,
                             FileUrl = m.FileUrl,
-                            UserId = m.UserId ?? 0,
+                            UserId = m.UserId,
                             MessageCreatedAt = m.Create,
                             PinnedByUserId = p.UserId,
                             PinnedByUserName = pinnedUser.NickName,
