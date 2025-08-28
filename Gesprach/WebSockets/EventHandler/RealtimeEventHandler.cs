@@ -1,6 +1,7 @@
 ﻿using Gesprach.Common;
 using Gesprach.Common.Enums;
 using Gesprach.WebSockets.WsModels;
+using Gesprach.WebSockets.WsModels.Message;
 using Gesprach.WebSockets.WsServices;
 using Newtonsoft.Json;
 using System.Net.WebSockets;
@@ -297,5 +298,67 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
+        /// <summary>
+        /// 撤回訊息通知 - 發送給所有房間成員
+        /// </summary>
+        public async Task MessageWithdrawnNotifyAsync(MessageWithdrawnEvent data)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => data.TargetUserIds.Contains(o.UserId));
+
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
+                {
+                    roomId = data.RoomId,
+                    messageId = data.MessageId,
+                    userId = data.UserId,
+                    withdrawTime = data.WithdrawTime
+                },
+                $"message_withdrawn_{data.MessageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                WebSocketTypeEnum.Message_Withdrawn));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "MessageWithdrawnNotifyAsync 發送撤回通知失敗");
+            }
+        }
+
+        /// <summary>
+        /// 刪除訊息通知 - 只發送給刪除者
+        /// </summary>
+        public async Task MessageDeletedNotifyAsync(MessageDeletedEvent data)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => o.UserId == data.UserId);
+
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
+                {
+                    roomId = data.RoomId,
+                    messageId = data.MessageId,
+                    deleteTime = data.DeleteTime
+                },
+                $"message_deleted_{data.MessageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                WebSocketTypeEnum.Message_Deleted));
+            }
+
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "MessageDeletedNotifyAsync 發送刪除通知失敗");
+            }
+        }
     }
 }

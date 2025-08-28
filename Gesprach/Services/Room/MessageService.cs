@@ -8,7 +8,7 @@ using Gesprach.Dtos.Reponse.Message;
 using Gesprach.Services.Contacts;
 using Gesprach.Services.Utility;
 using Gesprach.WebSockets.EventHandler;
-using Gesprach.WebSockets.WsModels;
+using Gesprach.WebSockets.WsModels.Message;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
 using static Gesprach.Common.Enums.FriendEnum;
@@ -127,8 +127,21 @@ namespace Gesprach.Services.Room
 
                 foreach (var member in roomMembers)
                 {
+                    // 獲取該用戶已刪除的訊息ID列表
+                    var deletedMessageIds = await _dbContext.MessageHistories
+                        .Where(mh => mh.UserId == member.UserId &&
+                                     mh.RoomId == roomId &&
+                                     mh.Action == MessageHistoryAction.DeleteMessage &&
+                                     mh.MessageId.HasValue)
+                        .Select(mh => mh.MessageId.Value)
+                        .ToListAsync();
+
+                    // 計算未讀數：排除撤回和該用戶已刪除的訊息
                     int unreadCount = await _dbContext.Messages
-                        .Where(m => m.RoomId == roomId && m.Id > (member.LastMessageAnchor ?? 0))
+                        .Where(m => m.RoomId == roomId &&
+                                   m.Id > (member.LastMessageAnchor ?? 0) &&
+                                   m.State != MessageState.Withdrawn &&          // 排除已撤回訊息
+                                   !deletedMessageIds.Contains(m.Id))           // 排除該用戶已刪除的訊息
                         .CountAsync();
 
                     userUnreadCounts[member.UserId] = unreadCount;
@@ -259,8 +272,21 @@ namespace Gesprach.Services.Room
 
                     foreach (var member in roomMembers)
                     {
+                        // 獲取該用戶已刪除的訊息ID列表
+                        var deletedMessageIds = await _dbContext.MessageHistories
+                            .Where(mh => mh.UserId == member.UserId &&
+                                         mh.RoomId == roomId &&
+                                         mh.Action == MessageHistoryAction.DeleteMessage &&
+                                         mh.MessageId.HasValue)
+                            .Select(mh => mh.MessageId.Value)
+                            .ToListAsync();
+
+                        // 計算未讀數：排除撤回和該用戶已刪除的訊息
                         int unreadCount = await _dbContext.Messages
-                            .Where(m => m.RoomId == roomId && m.Id > (member.LastMessageAnchor ?? 0))
+                            .Where(m => m.RoomId == roomId &&
+                                       m.Id > (member.LastMessageAnchor ?? 0) &&
+                                       m.State != MessageState.Withdrawn &&          // 排除已撤回訊息
+                                       !deletedMessageIds.Contains(m.Id))           // 排除該用戶已刪除的訊息
                             .CountAsync();
 
                         userUnreadCounts[member.UserId] = unreadCount;
@@ -468,8 +494,15 @@ namespace Gesprach.Services.Room
 
             // 計算當前用戶的新未讀數
             int currentUserUnreadCount = await _dbContext.Messages
-                .Where(m => m.RoomId == roomId && m.Id > messageId)
+                .Where(m => m.RoomId == roomId
+                         && m.Id > messageId
+                         && m.State == MessageState.Normal) // 排除撤回
+                .Where(m => !_dbContext.MessageHistories
+                    .Any(h => h.MessageId == m.Id
+                           && h.UserId == userId
+                           && h.Action == MessageHistoryAction.DeleteMessage)) // 排除「自己刪掉的訊息」
                 .CountAsync();
+
 
             // 只發送給當前用戶
             var currentUserUnreadCounts = new Dictionary<int, int>
@@ -519,103 +552,83 @@ namespace Gesprach.Services.Room
             if (!roomIds.Any())
                 return new(ResponseCode.SUCCESS);
 
-            // 各房最後一筆歷程 Id
-            var lastHistoryPerRoom = await _dbContext.MessageHistories
-                .Where(mh => roomIds.Contains(mh.RoomId))
-                .GroupBy(mh => mh.RoomId)
-                .Select(g => new { RoomId = g.Key, LastHistoryId = g.Max(mh => mh.Id) })
+            // 獲取該用戶已刪除的訊息ID列表
+            var deletedMessageIds = await _dbContext.MessageHistories
+                .Where(mh => mh.UserId == userId &&
+                             roomIds.Contains(mh.RoomId) &&
+                             mh.Action == MessageHistoryAction.DeleteMessage &&
+                             mh.MessageId.HasValue)
+                .Select(mh => mh.MessageId.Value)
                 .ToListAsync();
 
-            var lastHistoryIds = lastHistoryPerRoom.Select(x => x.LastHistoryId).ToList();
+            // ====== 修正：找每個房間該用戶可見的最後一則訊息 ======
+            var result = new List<LastChatMessageResponse>();
 
-            // 撈最後歷程詳細（含 Message / BundleMessage / Chatfile）
-            var histories = await _dbContext.MessageHistories
-                .Where(mh => lastHistoryIds.Contains(mh.Id))
-                .Include(mh => mh.Message)
-                    .ThenInclude(m => m.Chatfile)
-                .Include(mh => mh.BundleMessage)
-                    .ThenInclude(bm => bm.Messages)
-                        .ThenInclude(m => m.Chatfile)
-                .AsNoTracking()
-                .ToListAsync();
-
-            // 批次計算未讀數
+            // ====== 修正：計算未讀數時排除撤回和已刪除訊息 ======
             var unreadPerRoom = await (
                 from rm in _dbContext.RoomMembers
                 where rm.UserId == userId && roomIds.Contains(rm.RoomId)
                 join m in _dbContext.Messages on rm.RoomId equals m.RoomId
-                where m.UserId != userId
-                      && (rm.LastMessageAnchor == null || m.Id > rm.LastMessageAnchor)
+                where m.State != MessageState.Withdrawn  // 排除已撤回訊息
+                      && !deletedMessageIds.Contains(m.Id)  // 排除該用戶已刪除的訊息
+                      && (rm.LastMessageAnchor == null || m.Id > rm.LastMessageAnchor)  // 在已讀錨點之後
                 group m by m.RoomId into g
                 select new { RoomId = g.Key, Unread = g.Count() }
             ).ToListAsync();
+
             var unreadMap = unreadPerRoom.ToDictionary(x => x.RoomId, x => x.Unread);
 
-            var result = new List<LastChatMessageResponse>(histories.Count);
-
-            foreach (var h in histories)
+            foreach (var roomId in roomIds)
             {
+                // 找該房間該用戶可見的最後一則訊息
+                var lastMessage = await _dbContext.Messages
+                    .Where(m => m.RoomId == roomId &&
+                               m.State != MessageState.Withdrawn &&  // 排除撤回
+                               !deletedMessageIds.Contains(m.Id))    // 排除該用戶已刪除
+                    .Include(m => m.Chatfile)
+                    .OrderByDescending(m => m.Id)
+                    .FirstOrDefaultAsync();
+
                 var content = new ContentType();
+                int? messageId = null;
+                int? senderId = null;
+                DateTime createTime = DateTime.MinValue;
 
-                if (h.BundleMessageId.HasValue && h.BundleMessage != null)
+                if (lastMessage != null)
                 {
-                    // 🔹取得 bundle 中第一個訊息的 type
-                    var firstMessage = h.BundleMessage.Messages?.OrderBy(m => m.Id).FirstOrDefault();
-                    content.Type = firstMessage?.Type.ToString() ?? MessageType.text.ToString();
+                    messageId = lastMessage.Id;
+                    senderId = lastMessage.UserId;
+                    createTime = lastMessage.Create;
 
-                    content.Text = h.BundleMessage.MessageRemark
-                        ?? h.BundleMessage.Messages?
-                            .Select(m => m.Content)
-                            .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
-                        ?? string.Empty;
+                    content.Type = lastMessage.Type.ToString();
+                    content.Text = lastMessage.Content ?? string.Empty;
 
-                    content.Files = h.BundleMessage.Messages
-                        .Where(m => m.Chatfile != null)
-                        .Select(m => new MessageHistoryFile
-                        {
-                            ChatfileId = m.Chatfile.Id,
-                            MessageId = m.Id,
-                            FileName = m.Chatfile.FileName,
-                            FileUrl = m.Chatfile.FileUrl,
-                            Order = m.OrderIndex
-                        })
-                        .OrderBy(f => f.Order)
-                        .ToList();
-                }
-                else if (h.Message != null)
-                {
-                    content.Type = h.Message.Type.ToString();
-                    content.Text = h.Message.Content ?? string.Empty;
-
-                    if (h.Message.Chatfile != null)
+                    if (lastMessage.Chatfile != null)
                     {
                         content.Files.Add(new MessageHistoryFile
                         {
-                            ChatfileId = h.Message.Chatfile.Id,
-                            MessageId = h.Message.Id,
-                            FileName = h.Message.Chatfile.FileName,
-                            FileUrl = h.Message.Chatfile.FileUrl,
-                            Order = h.Message.OrderIndex
+                            ChatfileId = lastMessage.Chatfile.Id,
+                            MessageId = lastMessage.Id,
+                            FileName = lastMessage.Chatfile.FileName,
+                            FileUrl = lastMessage.Chatfile.FileUrl,
+                            Order = lastMessage.OrderIndex
                         });
                     }
                 }
-
-                int? messageIdForOutput = h.MessageId;
-                if (!messageIdForOutput.HasValue && h.BundleMessage?.Messages != null)
+                else
                 {
-                    messageIdForOutput = h.BundleMessage.Messages
-                        .OrderBy(m => m.Id)
-                        .Select(m => (int?)m.Id)
-                        .FirstOrDefault();
+                    // 沒有可見訊息的房間
+                    content.Type = "text";
+                    content.Text = "";
                 }
 
                 result.Add(new LastChatMessageResponse
                 {
-                    RoomId = h.RoomId,
-                    MessageId = messageIdForOutput,
-                    SenderId = h.UserId,
-                    Unread = unreadMap.TryGetValue(h.RoomId, out var ur) ? ur : 0,
-                    Create = h.Create,
+                    RoomId = roomId,
+                    MessageId = messageId,
+                    SenderId = senderId ?? 0,
+                    Unread = unreadMap.TryGetValue(roomId, out var unreadCount) ? unreadCount : 0,
+                    Create = createTime,
                     Content = content
                 });
             }
@@ -960,5 +973,160 @@ namespace Gesprach.Services.Room
             return new(result);
         }
 
+        /// <summary>
+        /// 撤回訊息
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="messageId"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel?> WithdrawMessageAsync(int userId, int messageId)
+        {
+            // 查找訊息
+            var message = await _dbContext.Messages
+                .Include(m => m.Room)
+                .ThenInclude(r => r.RoomMembers)
+                .FirstOrDefaultAsync(m => m.Id == messageId);
+
+            if (message == null)
+            {
+                return new(ResponseCode.MESSAGE_NOT_FOUND);
+            }
+
+            // 檢查權限：只有訊息發送者才能撤回
+            if (message.UserId != userId)
+            {
+                return new(ResponseCode.UNAUTHORIZED, "只能撤回自己的訊息");
+            }
+
+            // 檢查訊息狀態：已撤回或已刪除的訊息不能再撤回
+            if (message.State != MessageState.Normal)
+            {
+                return new(ResponseCode.BAD_PARAMS, "訊息已被撤回或刪除");
+            }
+
+            // 檢查時間限制（可選）：例如只能撤回24小時內的訊息
+            // var timeLimit = TimeSpan.FromHours(24);
+            // if (DateTime.UtcNow - message.Created > timeLimit)
+            // {
+            //     return new(ResponseCode.BAD_PARAMS, "超過撤回時限");
+            // }
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 更新訊息狀態為撤回
+                message.State = MessageState.Withdrawn;
+                message.LastModified = DateTimeHelper.PrunedUtcNow();
+
+                // 記錄撤回動作到歷史表
+                var messageHistory = new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = message.RoomId,
+                    MessageId = messageId,
+                    BundleMessageId = message.BundleMessageId,
+                    Action = MessageHistoryAction.WithdrawMessage
+                };
+
+                await _dbContext.MessageHistories.AddAsync(messageHistory);
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR, ex.Message);
+            }
+
+            // 發送WebSocket通知給所有房間成員
+            var roomMemberIds = message.Room.RoomMembers.Select(rm => rm.UserId).ToList();
+
+            await _handler.MessageWithdrawnNotifyAsync(new MessageWithdrawnEvent
+            {
+                RoomId = message.RoomId,
+                MessageId = messageId,
+                UserId = userId,
+                TargetUserIds = roomMemberIds,
+                WithdrawTime = DateTimeHelper.PrunedUtcNow()
+            });
+
+            return null;
+        }
+
+        /// <summary>
+        /// 刪除訊息（對個人可見）
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="messageId"></param>
+        /// <returns></returns>
+        public async Task<ResponseModel?> DeleteMessageAsync(int userId, int messageId)
+        {
+            // 查找訊息
+            var message = await _dbContext.Messages
+                .Include(m => m.Room)
+                .FirstOrDefaultAsync(m => m.Id == messageId);
+
+            if (message == null)
+            {
+                return new(ResponseCode.MESSAGE_NOT_FOUND);
+            }
+
+            // 檢查訊息是否已被撤回
+            if (message.State == MessageState.Withdrawn)
+            {
+                return new(ResponseCode.BAD_PARAMS, "已撤回的訊息無法刪除");
+            }
+
+            // 檢查用戶是否在房間中
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == message.RoomId && rm.UserId == userId);
+
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            // 檢查該用戶是否已經刪除過這則訊息
+            var existingDeleteRecord = await _dbContext.MessageHistories
+                .FirstOrDefaultAsync(mh => mh.MessageId == messageId &&
+                                          mh.UserId == userId &&
+                                          mh.Action == MessageHistoryAction.DeleteMessage);
+
+            if (existingDeleteRecord != null)
+            {
+                return new(ResponseCode.BAD_PARAMS, "訊息已被刪除");
+            }
+
+            try
+            {
+                // 記錄刪除動作到歷史表（每個用戶可以有自己的刪除記錄）
+                var messageHistory = new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = message.RoomId,
+                    MessageId = messageId,
+                    BundleMessageId = message.BundleMessageId,
+                    Action = MessageHistoryAction.DeleteMessage
+                };
+
+                await _dbContext.MessageHistories.AddAsync(messageHistory);
+                await _dbContext.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                return new(ResponseCode.ERROR, ex.Message);
+            }
+
+            // 發送WebSocket通知（只發送給刪除者）
+            await _handler.MessageDeletedNotifyAsync(new MessageDeletedEvent
+            {
+                RoomId = message.RoomId,
+                MessageId = messageId,
+                UserId = userId,
+                DeleteTime = DateTimeHelper.PrunedUtcNow()
+            });
+
+            return null;
+        }
     }
 }

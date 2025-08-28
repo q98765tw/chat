@@ -1,7 +1,7 @@
 ﻿using Gesprach.Common.Enums;
 using static Gesprach.Common.Enums.MessageEnum;
 
-namespace Gesprach.WebSockets.WsModels
+namespace Gesprach.WebSockets.WsModels.Message
 {
     public class MessageSendEvent
     {

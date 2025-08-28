@@ -79,6 +79,14 @@
         /// </summary>
         PersonalChatRoomCreate = 19,
         /// <summary>
+        /// 撤回訊息
+        /// </summary>
+        Message_Withdrawn = 20,
+        /// <summary>
+        /// 刪除訊息
+        /// </summary>
+        Message_Deleted = 21,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

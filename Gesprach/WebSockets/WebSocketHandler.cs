@@ -425,6 +425,28 @@ namespace Gesprach.WebSockets
                         otherUserId: request.Payload["otherUserId"].Value<int>());
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.Message_Withdrawn)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.WithdrawMessageAsync(
+                        userId: pack.UserId,
+                        messageId: request.Payload["messageId"].Value<int>());
+                });
+            }
+
+            if (request.Type == WebSocketTypeEnum.Message_Deleted)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.DeleteMessageAsync(
+                        userId: pack.UserId,
+                        messageId: request.Payload["messageId"].Value<int>());
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)

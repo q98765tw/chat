@@ -15,5 +15,7 @@ namespace Gesprach.Services.Room
         Task<ResponseDataModel<List<PinnedMessageDto>>> GetPinnedMessagesAsync(int userId, int roomId);
         Task<ResponseDataModel<List<RoomMemberReadStatusDto>>> GetRoomMemberReadStatusAsync(int userId, int roomId);
         Task<ResponseDataModel<List<ChatRoomBaseStateResponse>>> GetChatRoomBaseStateAsync(int userId);
+        Task<ResponseModel?> WithdrawMessageAsync(int userId, int messageId);
+        Task<ResponseModel?> DeleteMessageAsync(int userId, int messageId);
     }
 }

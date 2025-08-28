@@ -41,15 +41,15 @@
         public enum MessageHistoryAction
         {
             /// <summary>
-            /// 發送消息
+            /// 發送訊息
             /// </summary>
             SendMessage = 0,
             /// <summary>
-            /// 撤回消息
+            /// 撤回訊息
             /// </summary>
             WithdrawMessage = 1,
             /// <summary>
-            /// 刪除消息
+            /// 刪除訊息
             /// </summary>
             DeleteMessage = 2,
         }

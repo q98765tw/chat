@@ -1,4 +1,4 @@
-﻿namespace Gesprach.WebSockets.WsModels
+﻿namespace Gesprach.WebSockets.WsModels.Message
 {
     public class MessageAnchorSendEvent
     {

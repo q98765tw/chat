@@ -989,6 +989,35 @@ uid: 聊天室對方用戶ID (如果是一對一的話)
 ```
 
 
+### [20] Message_Withdrawn
+撤回訊息
+```json
+{
+  "webSocketId": "last-chat",
+  "type": 20,
+  "payload": {
+    "messageId":13
+  }
+}
+```
+
+房間內所有人(包含自己)
+```json
+{
+    "webSocketId": "message_withdrawn_13_1756364375078",
+    "type": 20,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "messageId": 13,
+        "userId": 1,
+        "withdrawTime": "2025-08-28T06:59:35.077Z"
+    },
+    "error": null
+}
+```
+
+
 
 
 ### [101] 收到好友邀請
