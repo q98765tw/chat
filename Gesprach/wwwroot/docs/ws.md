@@ -905,7 +905,7 @@ Content: 訊息內容
   "type": 17,
   "payload": {
     "roomId":1,
-    "messageId": 2,
+    "messageId": 8,
     "isPinned": true
   }
 }
@@ -914,19 +914,25 @@ Content: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "pinned_2_1756191200526",
+    "webSocketId": "pinned_8_1756460769995",
     "type": 17,
     "success": true,
     "data": {
         "roomId": 1,
-        "userId": 2,
-        "messageId": 2,
-        "isPinned": false,
-        "create": "2025-08-26T06:53:20.526Z"
+        "userId": 1,
+        "messageId": 8,
+        "isPinned": true,
+        "type": 1,
+        "create": "2025-08-29T09:46:09.995Z"
     },
     "error": null
 }
 ```
+roomId: 聊天室ID  
+userId: 用戶ID  
+messageId: 訊息ID  
+isPinned: 是否置頂 (true: 置頂, false: 取消置頂)  
+type: 置頂訊息類型 (0: 一般文字, 1: 圖片或照片 2: 影片 3: 一般檔案)  
 
 
 ### [18] SyncChatRoomBaseState

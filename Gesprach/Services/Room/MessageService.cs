@@ -894,20 +894,21 @@ namespace Gesprach.Services.Room
 
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                // 通知房間成員 - 傳遞訊息類型
+                var userIdList = await _dbContext.RoomMembers
+                    .Where(rm => rm.RoomId == roomId)
+                    .Select(rm => rm.UserId)
+                    .ToListAsync();
+
+                await _handler.PinnedMessageNotifyAsync(roomId, userId, messageId, isPinned, userIdList, message.Type);
+
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 return new(ResponseCode.ERROR, ex.Message);
             }
-
-            // 通知房間成員
-            var userIdList = await _dbContext.RoomMembers
-                .Where(rm => rm.RoomId == roomId)
-                .Select(rm => rm.UserId)
-                .ToListAsync();
-
-            await _handler.PinnedMessageNotifyAsync(roomId, userId, messageId, isPinned, userIdList);
 
             return null;
         }
@@ -918,7 +919,7 @@ namespace Gesprach.Services.Room
         /// <param name="userId"></param>
         /// <param name="roomId"></param>
         /// <returns></returns>
-        public async Task<ResponseDataModel<List<PinnedMessageDto>>> GetPinnedMessagesAsync(int userId, int roomId)
+        public async Task<ResponseDataModel<List<PinnedMessageResponse>>> GetPinnedMessagesAsync(int userId, int roomId)
         {
             // 檢查使用者是否在房間中
             var roomMember = await _dbContext.RoomMembers
@@ -935,9 +936,10 @@ namespace Gesprach.Services.Room
                         join bm in _dbContext.BundleMessages on m.BundleMessageId equals bm.Id into bundleGroup
                         from bundle in bundleGroup.DefaultIfEmpty()
                         where p.RoomId == roomId
-                        select new PinnedMessageDto
+                        select new PinnedMessageResponse
                         {
                             MessageId = m.Id,
+                            MessageType = m.Type,
                             Content = !string.IsNullOrEmpty(m.FileUrl) && bundle != null
                                      ? (bundle.MessageRemark ?? m.Content)
                                      : m.Content,

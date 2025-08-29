@@ -1,8 +1,12 @@
-﻿namespace Gesprach.Dtos.Reponse.Message
+﻿using System.Net.WebSockets;
+using static Gesprach.Common.Enums.MessageEnum;
+
+namespace Gesprach.Dtos.Reponse.Message
 {
-    public class PinnedMessageDto
+    public class PinnedMessageResponse
     {
         public int MessageId { get; set; }
+        public MessageType MessageType { get; set; }
         /// <summary>
         /// 訊息內容
         /// </summary>

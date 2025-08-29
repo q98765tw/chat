@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using System.Net.WebSockets;
 using System.Reflection.Metadata;
 using System.Text;
+using static Gesprach.Common.Enums.MessageEnum;
 
 namespace Gesprach.WebSockets.EventHandler
 {
@@ -226,11 +227,10 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
-        public async Task PinnedMessageNotifyAsync(int roomId, int userId, int messageId, bool isPinned, List<int> targetUserIds)
+        public async Task PinnedMessageNotifyAsync(int roomId, int userId, int messageId, bool isPinned, List<int> targetUserIds, MessageType messageType)
         {
             var packs = _manager.GetAllConnections()
                 .Where(o => targetUserIds.Contains(o.UserId));
-
             List<Task> tasks = new();
             foreach (var pack in packs)
             {
@@ -240,10 +240,10 @@ namespace Gesprach.WebSockets.EventHandler
                     userId = userId,
                     messageId = messageId,
                     isPinned = isPinned,
+                    type = messageType, // 新增訊息類型
                     create = DateTimeHelper.PrunedUtcNow()
                 }, $"pinned_{messageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}", WebSocketTypeEnum.Message_Pinned));
             }
-
             try
             {
                 await Task.WhenAll(tasks);
