@@ -1047,6 +1047,33 @@ uid: 聊天室對方用戶ID (如果是一對一的話)
 
 
 
+### [22] DeleteRoomMessages
+刪除聊天室訊息
+```json
+{
+  "webSocketId": "history",
+  "type": 22,
+  "payload": {
+    "roomId":1,
+  }
+}
+```
+
+通知自己
+```json
+{
+    "webSocketId": "1_1756439510663",
+    "type": 22,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "message": "聊天室訊息已刪除"
+    },
+    "error": null
+}
+```
+
+
 
 ### [101] 收到好友邀請
 

@@ -544,15 +544,21 @@ namespace Gesprach.Services.Room
         /// <returns></returns>
         public async Task<ResponseDataModel<List<LastChatMessageResponse>>> GetLastMessagesAsync(int userId)
         {
-            var roomIds = await _dbContext.RoomMembers
+            // 撈聊天室成員，帶出 DeletedAt
+            var roomMembers = await _dbContext.RoomMembers
                 .Where(rm => rm.UserId == userId)
-                .Select(rm => rm.RoomId)
+                .Select(rm => new { rm.RoomId, rm.DeletedAt, rm.LastMessageAnchor })
                 .ToListAsync();
+
+            var roomIds = roomMembers.Select(rm => rm.RoomId).ToList();
 
             if (!roomIds.Any())
                 return new(ResponseCode.SUCCESS);
 
-            // 獲取該用戶已刪除的訊息ID列表
+            // 查出軟刪除時間對應
+            var deletedAtMap = roomMembers.ToDictionary(rm => rm.RoomId, rm => rm.DeletedAt);
+
+            // 該用戶刪除的訊息
             var deletedMessageIds = await _dbContext.MessageHistories
                 .Where(mh => mh.UserId == userId &&
                              roomIds.Contains(mh.RoomId) &&
@@ -561,39 +567,39 @@ namespace Gesprach.Services.Room
                 .Select(mh => mh.MessageId.Value)
                 .ToListAsync();
 
-            // ====== 修正：找每個房間該用戶可見的最後一則訊息 ======
-            var result = new List<LastChatMessageResponse>();
-
-            // ====== 修正：計算未讀數時排除撤回和已刪除訊息 ======
+            // ====== 計算未讀數 ======
             var unreadPerRoom = await (
                 from rm in _dbContext.RoomMembers
                 where rm.UserId == userId && roomIds.Contains(rm.RoomId)
                 join m in _dbContext.Messages on rm.RoomId equals m.RoomId
-                where m.State != MessageState.Withdrawn  // 排除已撤回訊息
-                      && !deletedMessageIds.Contains(m.Id)  // 排除該用戶已刪除的訊息
-                      && (rm.LastMessageAnchor == null || m.Id > rm.LastMessageAnchor)  // 在已讀錨點之後
+                where m.State != MessageState.Withdrawn
+                      && !deletedMessageIds.Contains(m.Id)
+                      && (rm.LastMessageAnchor == null || m.Id > rm.LastMessageAnchor)
                 group m by m.RoomId into g
                 select new { RoomId = g.Key, Unread = g.Count() }
             ).ToListAsync();
 
             var unreadMap = unreadPerRoom.ToDictionary(x => x.RoomId, x => x.Unread);
 
-            foreach (var roomId in roomIds)
+            // ====== 一次查出每個房間的最後一則訊息 ======
+            var lastMessages = await (
+                from m in _dbContext.Messages.Include(m => m.Chatfile)
+                where roomIds.Contains(m.RoomId)
+                      && m.State != MessageState.Withdrawn
+                      && !deletedMessageIds.Contains(m.Id)
+                group m by m.RoomId into g
+                select g.OrderByDescending(m => m.Id).FirstOrDefault()
+            ).ToListAsync();
+
+            // 過濾掉軟刪除之前的訊息
+            lastMessages = lastMessages
+                .Where(m => m != null && (!deletedAtMap[m.RoomId].HasValue || m.Create > deletedAtMap[m.RoomId].Value))
+                .ToList();
+
+            var result = new List<LastChatMessageResponse>();
+
+            foreach (var lastMessage in lastMessages.Where(m => m != null))
             {
-                var lastMessage = await _dbContext.Messages
-                    .Where(m => m.RoomId == roomId &&
-                               m.State != MessageState.Withdrawn &&  // 排除撤回
-                               !deletedMessageIds.Contains(m.Id))    // 排除該用戶已刪除
-                    .Include(m => m.Chatfile)
-                    .OrderByDescending(m => m.Id)
-                    .FirstOrDefaultAsync();
-
-                if (lastMessage == null)
-                {
-                    // 沒有可見訊息 → 跳過，不加入 result
-                    continue;
-                }
-
                 var content = new ContentType
                 {
                     Type = lastMessage.Type.ToString(),
@@ -614,17 +620,17 @@ namespace Gesprach.Services.Room
 
                 result.Add(new LastChatMessageResponse
                 {
-                    RoomId = roomId,
+                    RoomId = lastMessage.RoomId,
                     MessageId = lastMessage.Id,
                     SenderId = lastMessage.UserId,
-                    Unread = unreadMap.TryGetValue(roomId, out var unreadCount) ? unreadCount : 0,
+                    Unread = unreadMap.TryGetValue(lastMessage.RoomId, out var unreadCount) ? unreadCount : 0,
                     Create = lastMessage.Create,
                     Content = content
                 });
             }
 
+            // 按時間排序
             result = result.OrderByDescending(r => r.Create).ToList();
-
 
             return new(result);
         }
@@ -637,18 +643,28 @@ namespace Gesprach.Services.Room
         /// <param name="historyId"></param>
         /// <returns></returns>
         public async Task<ResponseDataModel<List<MessageHistoryResponse>>> GetRoomMessageHistoryAsync(
-            int userId, int roomId, int historyId)
+    int userId, int roomId, int historyId)
         {
             // 確認使用者是否在該房間
-            bool isMember = await _dbContext.RoomMembers
-                .AnyAsync(rm => rm.UserId == userId && rm.RoomId == roomId);
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.UserId == userId && rm.RoomId == roomId);
 
-            if (!isMember)
+            if (roomMember == null)
                 return new(ResponseCode.USER_NOT_FOUND, "使用者不在此房間");
 
+            DateTime? deletedAt = roomMember.DeletedAt;
+
             // 撈指定聊天室大於某 HistoryId 的歷史訊息
-            var historyList = await _dbContext.MessageHistories
-                .Where(mh => mh.RoomId == roomId && mh.Id > historyId)
+            var query = _dbContext.MessageHistories
+                .Where(mh => mh.RoomId == roomId && mh.Id > historyId);
+
+            // 如果使用者有刪除紀錄，只顯示刪除後的訊息
+            if (deletedAt.HasValue)
+            {
+                query = query.Where(mh => mh.Create >= deletedAt.Value);
+            }
+
+            var historyList = await query
                 .OrderBy(mh => mh.Id)
                 .Include(mh => mh.Message)
                     .ThenInclude(m => m.Chatfile) // 單一訊息檔案
@@ -1170,5 +1186,57 @@ namespace Gesprach.Services.Room
 
             return null;
         }
+
+        /// <summary>
+        /// 刪除聊天室紀錄（軟刪除）
+        /// </summary>
+        public async Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId)
+        {
+            var rm = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(x => x.UserId == userId && x.RoomId == roomId);
+
+            if (rm == null)
+                return new(ResponseCode.USER_NOT_FOUND, "使用者不在該聊天室內");
+
+            using var tx = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 取當前房最新訊息 Id（用來重置未讀基準）
+                var lastMsgId = await _dbContext.Messages
+                    .Where(m => m.RoomId == roomId)
+                    .OrderByDescending(m => m.Id)
+                    .Select(m => (int?)m.Id)
+                    .FirstOrDefaultAsync() ?? 0;
+
+                rm.DeletedAt = DateTime.UtcNow;
+                rm.LastMessageAnchor = lastMsgId; // 重置未讀，避免舊訊息被算進未讀
+
+                _dbContext.RoomMembers.Update(rm);
+                await _dbContext.SaveChangesAsync();
+
+                //（選擇性）寫一筆歷程，代表「我把對話隱藏了」
+                await _dbContext.MessageHistories.AddAsync(new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = roomId,
+                    Action = MessageHistoryAction.DeleteRoomMessage,
+                });
+                await _dbContext.SaveChangesAsync();
+
+                await tx.CommitAsync();
+            }
+            catch (Exception ex)
+            {
+                await tx.RollbackAsync();
+                return new(ResponseCode.ERROR, ex.Message);
+            }
+
+            // ws通知自己
+            await _handler.SendToUserAsync(userId, new { roomId, message = "聊天室訊息已刪除" }, $"{userId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}", WebSocketTypeEnum.DeleteRoomMessages);
+
+            // 回傳 null 代表不需要框架層再回覆一次（依你現有慣例）
+            return null;
+        }
+
     }
 }

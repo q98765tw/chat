@@ -52,6 +52,10 @@
             /// 刪除訊息
             /// </summary>
             DeleteMessage = 2,
+            /// <summary>
+            /// 刪除聊天室訊息(對自己)
+            /// </summary>
+            DeleteRoomMessage = 3,
         }
     }
 }

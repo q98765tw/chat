@@ -447,6 +447,17 @@ namespace Gesprach.WebSockets
                         messageId: request.Payload["messageId"].Value<int>());
                 });
             }
+
+            if (request.Type == WebSocketTypeEnum.DeleteRoomMessages)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.HideRoomForUserAsync(
+                        userId: pack.UserId,
+                        roomId: request.Payload["roomId"].Value<int>());
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)

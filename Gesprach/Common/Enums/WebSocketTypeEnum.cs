@@ -87,6 +87,10 @@
         /// </summary>
         Message_Deleted = 21,
         /// <summary>
+        /// 刪除聊天室訊息
+        /// </summary>
+        DeleteRoomMessages = 22,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

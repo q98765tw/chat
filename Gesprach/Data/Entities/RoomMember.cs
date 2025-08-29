@@ -23,6 +23,11 @@ namespace Gesprach.Data.Entities
         /// 釘選時間
         /// </summary>
         public DateTime? PinTime { get; set; }
+        /// <summary>
+        /// 刪除聊天紀錄時間
+        /// </summary>
+        public DateTime? DeletedAt { get; set; }
+
         public virtual Room Room { get; set; }
         public virtual User User { get; set; }
     }
