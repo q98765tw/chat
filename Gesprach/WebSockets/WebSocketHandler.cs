@@ -308,10 +308,14 @@ namespace Gesprach.WebSockets
                 await HandleRequestAsync(socket, request, async scope =>
                 {
                     var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    int roomId = request.Payload["roomId"].Value<int>();
+                    string content = request.Payload["content"].Value<string>();
+                    int? replyMessageId = request.Payload["replyMessageId"]?.Value<int>();
                     return await messageService.SendMessageAsync(
                         userId: pack.UserId,
-                        roomId: request.Payload["roomId"].Value<int>(),
-                        content: request.Payload["content"].Value<string>());
+                        roomId: roomId,
+                        content: content,
+                        replyMessageId: replyMessageId);
                 });
             }
 

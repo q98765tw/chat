@@ -46,7 +46,7 @@ namespace Gesprach.Services.Room
         /// <param name="roomId"></param>
         /// <param name="content"></param>
         /// <returns></returns>
-        public async Task<ResponseModel?> SendMessageAsync(int userId, int roomId, string content)
+        public async Task<ResponseModel?> SendMessageAsync(int userId, int roomId, string content, int? replyMessageId = null)
         {
             // 驗證內容
             bool isValid = Regex.IsMatch(content ?? "", @"^(?![\r\n]+$)[\s\S]{0,100}$");
@@ -63,6 +63,18 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
+            // 如果有回覆訊息，要檢查那則訊息是否存在於同一個房間
+            if (replyMessageId.HasValue)
+            {
+                var replyMsgExists = await _dbContext.Messages
+                    .AnyAsync(m => m.Id == replyMessageId.Value && m.RoomId == roomId);
+
+                if (!replyMsgExists)
+                {
+                    return new(ResponseCode.BAD_PARAMS, "回覆的訊息不存在或不屬於該聊天室");
+                }
+            }
+
             int messageId;
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
@@ -73,6 +85,7 @@ namespace Gesprach.Services.Room
                     UserId = userId,
                     RoomId = roomId,
                     Content = content,
+                    ReplyMessageId = replyMessageId
                 };
                 await _dbContext.Messages.AddAsync(message);
                 await _dbContext.SaveChangesAsync();
@@ -83,6 +96,7 @@ namespace Gesprach.Services.Room
                     UserId = userId,
                     RoomId = roomId,
                     MessageId = message.Id,
+                    Action = MessageHistoryAction.SendMessage
                 };
                 await _dbContext.MessageHistories.AddAsync(messageHistory);
                 await _dbContext.SaveChangesAsync();
@@ -96,12 +110,13 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, ex.Message);
             }
 
-            // 發送 WebSocket 訊息給所有房間成員
+            // 找房間成員
             var userIdList = await _dbContext.RoomMembers
                 .Where(o => o.RoomId == roomId)
                 .Select(rm => rm.UserId)
                 .ToListAsync();
 
+            // WS 推送訊息事件
             await _handler.MessageSendAsync(new MessageSendEvent
             {
                 RoomId = roomId,
@@ -113,6 +128,7 @@ namespace Gesprach.Services.Room
                 Create = DateTimeHelper.PrunedUtcNow(),
                 MessageType = WebSocketTypeEnum.Message_Added_Text,
                 Files = new List<MessageFileDto>(),
+                ReplyMessageId = replyMessageId
             });
 
             // ====== 推送未讀數更新 ======
@@ -160,12 +176,29 @@ namespace Gesprach.Services.Room
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel> SendBundleMessageAsync(int userId, int roomId, string? remark, List<(string FileName, string ContentType, byte[] FileData)> files)
+        public async Task<ResponseModel> SendBundleMessageAsync(
+            int userId,
+            int roomId,
+            string? remark,
+            List<(string FileName, string ContentType, byte[] FileData)> files,
+            int? replyMessageId = null)
         {
             var roomMember = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
             if (roomMember == null)
                 return new(ResponseCode.USER_NOT_FOUND, "用戶不在該聊天室中");
+
+            // 如果有回覆訊息，要檢查是否存在於同一房間
+            if (replyMessageId.HasValue)
+            {
+                var replyMsgExists = await _dbContext.Messages
+                    .AnyAsync(m => m.Id == replyMessageId.Value && m.RoomId == roomId);
+
+                if (!replyMsgExists)
+                {
+                    return new(ResponseCode.BAD_PARAMS, "回覆的訊息不存在或不屬於該聊天室");
+                }
+            }
 
             using var transaction = await _dbContext.Database.BeginTransactionAsync();
             try
@@ -217,7 +250,8 @@ namespace Gesprach.Services.Room
                         State = MessageState.Normal,
                         Content = string.Empty,
                         FileUrl = fileSaveResult.FileUrl,
-                        OrderIndex = order++ // 設定順序
+                        OrderIndex = order++,
+                        ReplyMessageId = replyMessageId // 🚀 這裡放上回覆 Id
                     };
                     await _dbContext.Messages.AddAsync(message);
                     await _dbContext.SaveChangesAsync();
@@ -225,12 +259,12 @@ namespace Gesprach.Services.Room
                     createdMessages.Add(message);
                 }
 
-                // 只新增一個 MessageHistory，MessageId 設為 null
+                // 建立歷史紀錄
                 var messageHistory = new MessageHistory
                 {
                     UserId = userId,
                     RoomId = roomId,
-                    MessageId = null, // Bundle 訊息不關聯特定單一訊息
+                    MessageId = null,
                     BundleMessageId = bundle.Id,
                     Action = MessageHistoryAction.SendMessage,
                 };
@@ -238,7 +272,7 @@ namespace Gesprach.Services.Room
 
                 await _dbContext.SaveChangesAsync();
 
-                // ✅ 一次廣播整組 Bundle
+                // ✅ 廣播整組 Bundle
                 await _handler.MessageSendAsync(new MessageSendEvent
                 {
                     RoomId = roomId,
@@ -255,7 +289,8 @@ namespace Gesprach.Services.Room
                         FileUrl = m.FileUrl,
                         Type = m.Type,
                         Order = m.OrderIndex
-                    }).ToList()
+                    }).ToList(),
+                    ReplyMessageId = replyMessageId
                 });
 
                 await transaction.CommitAsync();
@@ -286,8 +321,8 @@ namespace Gesprach.Services.Room
                         int unreadCount = await _dbContext.Messages
                             .Where(m => m.RoomId == roomId &&
                                        m.Id > (member.LastMessageAnchor ?? 0) &&
-                                       m.State != MessageState.Withdrawn &&          // 排除已撤回訊息
-                                       !deletedMessageIds.Contains(m.Id))           // 排除該用戶已刪除的訊息
+                                       m.State != MessageState.Withdrawn &&
+                                       !deletedMessageIds.Contains(m.Id))
                             .CountAsync();
 
                         userUnreadCounts[member.UserId] = unreadCount;
@@ -421,6 +456,20 @@ namespace Gesprach.Services.Room
                         .FirstOrDefault();
                 }
 
+                // ReplyMessageId：如果是 bundle，抓第一個有值的 ReplyMessageId
+                int? replyMessageIdForOutput = null;
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    replyMessageIdForOutput = first.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => m.ReplyMessageId)
+                        .FirstOrDefault(r => r.HasValue);
+                }
+                else
+                {
+                    replyMessageIdForOutput = first.Message?.ReplyMessageId;
+                }
+
                 result.Add(new MessageHistoryResponse
                 {
                     HistoryId = first.Id,
@@ -428,6 +477,7 @@ namespace Gesprach.Services.Room
                     RoomId = first.RoomId,
                     BundleMessageId = first.BundleMessageId,
                     MessageId = messageIdForOutput,
+                    ReplyMessageId = replyMessageIdForOutput,
                     Create = first.Create,
                     Action = first.Action,
                     Content = content,
@@ -643,8 +693,7 @@ namespace Gesprach.Services.Room
         /// <param name="roomId"></param>
         /// <param name="historyId"></param>
         /// <returns></returns>
-        public async Task<ResponseDataModel<List<MessageHistoryResponse>>> GetRoomMessageHistoryAsync(
-    int userId, int roomId, int historyId)
+        public async Task<ResponseDataModel<List<MessageHistoryResponse>>> GetRoomMessageHistoryAsync(int userId, int roomId, int historyId)
         {
             // 確認使用者是否在該房間
             var roomMember = await _dbContext.RoomMembers
@@ -748,6 +797,20 @@ namespace Gesprach.Services.Room
                         .FirstOrDefault();
                 }
 
+                // ReplyMessageId：如果是 bundle，抓第一個有值的 ReplyMessageId
+                int? replyMessageIdForOutput = null;
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    replyMessageIdForOutput = first.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => m.ReplyMessageId)
+                        .FirstOrDefault(r => r.HasValue);
+                }
+                else
+                {
+                    replyMessageIdForOutput = first.Message?.ReplyMessageId;
+                }
+
                 result.Add(new MessageHistoryResponse
                 {
                     HistoryId = first.Id,
@@ -758,7 +821,8 @@ namespace Gesprach.Services.Room
                     Create = first.Create,
                     Action = first.Action,
                     Content = content,
-                    Files = files
+                    Files = files,
+                    ReplyMessageId = replyMessageIdForOutput
                 });
             }
 

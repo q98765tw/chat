@@ -9,6 +9,10 @@ namespace Gesprach.Dtos.Reponse.Message
         public int RoomId { get; set; }
         public int? BundleMessageId { get; set; }
         public int? MessageId { get; set; }
+        /// <summary>
+        /// 要回覆的訊息 ID
+        /// </summary>
+        public int? ReplyMessageId { get; set; }
         public DateTime Create { get; set; }
         public MessageHistoryAction Action { get; set; }
         public string Content { get; set; } = string.Empty;

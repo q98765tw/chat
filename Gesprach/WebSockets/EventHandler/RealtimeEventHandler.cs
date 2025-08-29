@@ -68,6 +68,7 @@ namespace Gesprach.WebSockets.EventHandler
                     userId = data.UserId,
                     messageId = data.MessageId,
                     bundleMessageId = data.BundleMessageId,
+                    replyMessageId = data.ReplyMessageId,
                     message = data.Content,
                     create = data.Create,
                     files = data.Files.Select(f => new

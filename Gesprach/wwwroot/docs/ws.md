@@ -503,15 +503,16 @@ Content: 訊息內容
 
 ### [11] Message_Added_Text
 
-發送聊天訊息
+發送聊天訊息(沒有要回覆replyMessageId不給就好)
 
 ```json
 {
   "webSocketId": "uid_timeStamp",
   "type": 11,
   "payload": {
-    "roomId": 123,
-    "content": "嗨!你好"
+    "roomId": 1,
+    "content": "吃早餐",
+    "replyMessageId": 3
   }
 }
 ```
@@ -519,16 +520,17 @@ Content: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "1_1755852383634",
+    "webSocketId": "1_1756457320701",
     "type": 11,
     "success": true,
     "data": {
         "roomId": 1,
         "userId": 1,
-        "messageId": 3,
+        "messageId": 5,
         "bundleMessageId": null,
-        "message": "再看看",
-        "create": "2025-08-22T08:46:23.634Z",
+        "replyMessageId": 3,
+        "message": "吃早餐",
+        "create": "2025-08-29T08:48:40.701Z",
         "files": []
     },
     "error": null
@@ -800,54 +802,77 @@ historyId: 聊天歷史紀錄ID (從哪一筆開始抓, 0表示從第一筆開�
     "data": {
         "data": [
             {
-                "historyId": 5,
+                "historyId": 11,
                 "userId": 1,
-                "roomId": 2,
+                "roomId": 1,
                 "bundleMessageId": null,
                 "messageId": null,
-                "create": "2025-08-25T03:20:46.5Z",
-                "action": 4,
+                "replyMessageId": null,
+                "create": "2025-08-29T07:28:50.897Z",
+                "action": 3,
                 "content": "",
                 "files": []
             },
             {
-                "historyId": 6,
-                "userId": 3,
-                "roomId": 2,
+                "historyId": 12,
+                "userId": 1,
+                "roomId": 1,
                 "bundleMessageId": null,
-                "messageId": null,
-                "create": "2025-08-25T03:20:46.5Z",
-                "action": 4,
-                "content": "",
+                "messageId": 4,
+                "replyMessageId": 3,
+                "create": "2025-08-29T08:45:46.941Z",
+                "action": 0,
+                "content": "早安",
                 "files": []
             },
             {
-                "historyId": 7,
-                "userId": 3,
-                "roomId": 2,
+                "historyId": 13,
+                "userId": 1,
+                "roomId": 1,
+                "bundleMessageId": null,
+                "messageId": 5,
+                "replyMessageId": 3,
+                "create": "2025-08-29T08:48:40.659Z",
+                "action": 0,
+                "content": "吃早餐",
+                "files": []
+            },
+            {
+                "historyId": 14,
+                "userId": 1,
+                "roomId": 1,
                 "bundleMessageId": null,
                 "messageId": 6,
-                "create": "2025-08-25T03:28:06.611Z",
+                "replyMessageId": null,
+                "create": "2025-08-29T08:49:41.232Z",
                 "action": 0,
-                "content": "嗨!你好",
+                "content": "出門",
                 "files": []
             },
             {
-                "historyId": 8,
+                "historyId": 15,
                 "userId": 1,
-                "roomId": 2,
-                "bundleMessageId": 3,
+                "roomId": 1,
+                "bundleMessageId": 1,
                 "messageId": 7,
-                "create": "2025-08-25T03:34:09.245Z",
+                "replyMessageId": 3,
+                "create": "2025-08-29T09:13:50.55Z",
                 "action": 0,
-                "content": "挖",
+                "content": "這個",
                 "files": [
                     {
-                        "chatfileId": 5,
+                        "chatfileId": 1,
                         "messageId": 7,
-                        "fileName": "derpy-tiger-derpy.gif",
-                        "fileUrl": "/uploads/chatfiles/d0ca4f2b-f68d-41ab-b189-de636a1b370e_derpy-tiger-derpy.gif",
+                        "fileName": "bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                        "fileUrl": "/uploads/chatfiles/e616f3e6-69fb-42ad-9fae-49d528fb356e_bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
                         "order": 1
+                    },
+                    {
+                        "chatfileId": 2,
+                        "messageId": 8,
+                        "fileName": "derpy-tiger-derpy.gif",
+                        "fileUrl": "/uploads/chatfiles/ace251d0-65a0-48e4-b2f2-14530119f498_derpy-tiger-derpy.gif",
+                        "order": 2
                     }
                 ]
             }
@@ -863,6 +888,7 @@ UserId: 用戶ID
 RoomId: 聊天室ID  
 BundleMessageid: 訊息包ID (如果有的話)  
 MessageId: 訊息ID  
+ReplyMessageId: 回覆訊息ID (如果有的話)
 ChatfileId: 聊天檔案ID (如果有的話)  
 FileName: 檔案名稱 (如果有的話)  
 FileUrl: 檔案URL (如果有的話)  

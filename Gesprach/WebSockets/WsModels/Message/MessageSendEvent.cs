@@ -10,6 +10,10 @@ namespace Gesprach.WebSockets.WsModels.Message
         public int UserId { get; set; }
         public int? MessageId { get; set; }
         public int? BundleMessageId { get; set; }
+        /// <summary>
+        /// 回覆的訊息 ID
+        /// </summary>
+        public int? ReplyMessageId { get; set; }
         public string? Content { get; set; }
         public DateTime Create { get; set; }
         public WebSocketTypeEnum MessageType { get; set; }

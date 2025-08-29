@@ -6,6 +6,10 @@ namespace Gesprach.Dtos.Request.Room
     {
         [Required]
         public int RoomId { get; set; }
+        /// <summary>
+        /// 要回覆的訊息 ID
+        /// </summary>
+        public int? ReplyMessageId { get; set; }
 
         /// <summary>最多 10 個圖片或影片檔案</summary>
         [Required]

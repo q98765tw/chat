@@ -78,7 +78,8 @@ namespace Gesprach.Controllers.Room
                 userId,
                 request.RoomId,
                 request.Remark,
-                fileDataList
+                fileDataList,
+                request.ReplyMessageId
             );
         }
 
