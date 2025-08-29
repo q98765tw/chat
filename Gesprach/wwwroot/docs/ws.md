@@ -563,26 +563,28 @@ message: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "uid_timeStamp",
+    "webSocketId": "1_1756458830415",
     "type": 12,
     "success": true,
     "data": {
         "roomId": 1,
         "userId": 1,
-        "bundleMessageId": 8,
-        "message": "有順序的",
-        "create": "2025-08-19T07:02:54.229Z",
+        "messageId": null,
+        "bundleMessageId": 1,
+        "replyMessageId": 3,
+        "message": "這個",
+        "create": "2025-08-29T09:13:50.415Z",
         "files": [
             {
-                "messageId": 19,
-                "fileName": "777268051.284731.mp4",
-                "fileUrl": "/uploads/chatfiles/935a9bff-636e-4aa5-87e7-71244d054dda_777268051.284731.mp4",
+                "messageId": 7,
+                "fileName": "bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                "fileUrl": "/uploads/chatfiles/e616f3e6-69fb-42ad-9fae-49d528fb356e_bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
                 "order": 1
             },
             {
-                "messageId": 20,
-                "fileName": "20220712192715_614ec.jpeg",
-                "fileUrl": "/uploads/chatfiles/165ddb50-0cc5-4d82-81cd-49760c4fd8d6_20220712192715_614ec.jpeg",
+                "messageId": 8,
+                "fileName": "derpy-tiger-derpy.gif",
+                "fileUrl": "/uploads/chatfiles/ace251d0-65a0-48e4-b2f2-14530119f498_derpy-tiger-derpy.gif",
                 "order": 2
             }
         ]
