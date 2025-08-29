@@ -1051,7 +1051,7 @@ uid: 聊天室對方用戶ID (如果是一對一的話)
 刪除聊天室訊息
 ```json
 {
-  "webSocketId": "history",
+  "webSocketId": "delete",
   "type": 22,
   "payload": {
     "roomId":1,
@@ -1062,7 +1062,7 @@ uid: 聊天室對方用戶ID (如果是一對一的話)
 通知自己
 ```json
 {
-    "webSocketId": "1_1756439510663",
+    "webSocketId": "delete",
     "type": 22,
     "success": true,
     "data": {
