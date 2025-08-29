@@ -10,6 +10,7 @@ using Gesprach.Services.Utility;
 using Gesprach.WebSockets.EventHandler;
 using Gesprach.WebSockets.WsModels.Message;
 using Microsoft.EntityFrameworkCore;
+using System.Net.WebSockets;
 using System.Text.RegularExpressions;
 using static Gesprach.Common.Enums.FriendEnum;
 using static Gesprach.Common.Enums.MessageEnum;
@@ -1190,11 +1191,10 @@ namespace Gesprach.Services.Room
         /// <summary>
         /// 刪除聊天室紀錄（軟刪除）
         /// </summary>
-        public async Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId)
+        public async Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId, string webSocketId)
         {
             var rm = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.RoomId == roomId);
-
             if (rm == null)
                 return new(ResponseCode.USER_NOT_FOUND, "使用者不在該聊天室內");
 
@@ -1210,7 +1210,6 @@ namespace Gesprach.Services.Room
 
                 rm.DeletedAt = DateTime.UtcNow;
                 rm.LastMessageAnchor = lastMsgId; // 重置未讀，避免舊訊息被算進未讀
-
                 _dbContext.RoomMembers.Update(rm);
                 await _dbContext.SaveChangesAsync();
 
@@ -1222,7 +1221,6 @@ namespace Gesprach.Services.Room
                     Action = MessageHistoryAction.DeleteRoomMessage,
                 });
                 await _dbContext.SaveChangesAsync();
-
                 await tx.CommitAsync();
             }
             catch (Exception ex)
@@ -1231,12 +1229,15 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.ERROR, ex.Message);
             }
 
-            // ws通知自己
-            await _handler.SendToUserAsync(userId, new { roomId, message = "聊天室訊息已刪除" }, $"{userId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}", WebSocketTypeEnum.DeleteRoomMessages);
+            // 發送 WebSocket 通知給該用戶的所有裝置，使用前端傳入的 webSocketId
+            await _handler.SendToUserAsync(
+                userId,
+                new { roomId, message = "聊天室訊息已刪除" },
+                webSocketId, // 使用前端傳入的 webSocketId
+                WebSocketTypeEnum.DeleteRoomMessages
+            );
 
-            // 回傳 null 代表不需要框架層再回覆一次（依你現有慣例）
-            return null;
+            return null; // 成功但不需要額外回應
         }
-
     }
 }

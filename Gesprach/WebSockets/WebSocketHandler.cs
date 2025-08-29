@@ -455,7 +455,9 @@ namespace Gesprach.WebSockets
                     var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
                     return await messageService.HideRoomForUserAsync(
                         userId: pack.UserId,
-                        roomId: request.Payload["roomId"].Value<int>());
+                        roomId: request.Payload["roomId"]?.Value<int>() ?? 0,
+                        webSocketId: request.WebSocketId
+                    );
                 });
             }
         }

@@ -17,6 +17,6 @@ namespace Gesprach.Services.Room
         Task<ResponseDataModel<List<ChatRoomBaseStateResponse>>> GetChatRoomBaseStateAsync(int userId);
         Task<ResponseModel?> WithdrawMessageAsync(int userId, int messageId);
         Task<ResponseModel?> DeleteMessageAsync(int userId, int messageId);
-        Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId);
+        Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId, string webSocketId);
     }
 }
