@@ -50,36 +50,36 @@ namespace Gesprach.WebSockets.EventHandler
         }
 
         private async Task KickOldConnectionAsync(WebSocketPack pack)
+    {
+        try
         {
-            try
-            {
-                // 先發送被踢除通知
-                await _responseSender.SendResponseAsync(
-                    pack.WebSocket,
-                    new
-                    {
-                        reason = "login_elsewhere",
-                        message = "Your account has been logged in elsewhere",
-                        timestamp = DateTimeHelper.PrunedUtcNow()
-                    },
-                    "connection_kicked",
-                    WebSocketTypeEnum.Connection_Kicked
-                );
-
-                // 給一點時間讓訊息發送完成
-                await Task.Delay(100);
-            }
-            catch (Exception ex)
-            {
-                //_logger.LogWarning(ex, "發送踢除通知失敗，ConnectionId: {ConnectionId}", pack.ConnectionId);
-            }
-            finally
-            {
-                // 無論通知是否成功都要執行踢除
-                pack.Cancel();
-                await _manager.RemoveConnection(pack.ConnectionId, "newest connection");
-            }
+            // 先發送被踢除通知
+            await _responseSender.SendResponseAsync(
+                pack.WebSocket, 
+                new { 
+                    reason = "login_elsewhere",
+                    message = "Your account has been logged in elsewhere",
+                    timestamp = DateTimeHelper.PrunedUtcNow()
+                }, 
+                "connection_kicked", 
+                WebSocketTypeEnum.Connection_Kicked  // 你需要在 enum 中新增這個類型
+            );
+            
+            // 給一點時間讓訊息發送完成
+            await Task.Delay(100);
         }
+        catch (Exception ex)
+        {
+            // 即使通知失敗也要繼續執行踢除邏輯
+            //_logger.LogWarning(ex, "發送踢除通知失敗，ConnectionId: {ConnectionId}", pack.ConnectionId);
+        }
+        finally
+        {
+            // 無論通知是否成功都要執行踢除
+            pack.Cancel();
+            await _manager.RemoveConnection(pack.ConnectionId, "newest connection");
+        }
+    }
 
         public async Task MessageSendAsync(MessageSendEvent data)
         {
