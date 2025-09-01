@@ -385,6 +385,12 @@ historyId: 通訊錄歷史紀錄ID
                 "userId": 2,
                 "targetUserId": 1,
                 "action": 1
+            },
+            {
+                "historyId": 3,
+                "userId": 1,
+                "targetUserId": null,
+                "action": 7
             }
         ],
         "code": 1,
@@ -396,7 +402,7 @@ historyId: 通訊錄歷史紀錄ID
 HistoryId: 通訊錄歷史紀錄ID  
 UserId: 用戶ID  
 TargetUserId: 目標用戶ID  
-Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好友邀請, 3: 添加好友, 4: 移除好友, 5: 添加黑名單, 6: 移除黑名單)  
+Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好友邀請, 3: 添加好友, 4: 移除好友, 5: 添加黑名單, 6: 移除黑名單, 7: 個人資料更新)  
 
 
 

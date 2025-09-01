@@ -24,6 +24,7 @@
             Friend_removed = 4, //移除好友
             Blacklist_added = 5, //添加黑名單
             Blacklist_removed = 6, //移除黑名單
+            Friend_Updated = 7, //更新個人資訊
         }
     }
 }

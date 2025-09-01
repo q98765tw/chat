@@ -30,9 +30,21 @@ namespace Gesprach.Services.Contacts
         }
         public async Task<ResponseDataModel<List<ConactHistoryResponse>>> SyncConactHistoryAsync(int userId, int historyId)
         {
+            // 撈出我的好友清單 (UserId/TargetUserId 都可能是我)
+            var myFriendIds = await _dbContext.Friends
+                .Where(f => f.UserIdA == userId || f.UserIdB == userId)
+                .Select(f => f.UserIdA == userId ? f.UserIdB : f.UserIdA)
+                .ToListAsync();
+
             var history = await _dbContext.ConactHistories
-                .Where(o => o.UserId == userId || o.TargetUserId == userId)
                 .Where(o => o.Id > historyId)
+                .Where(o =>
+                    // 自己是發起人或被影響者
+                    o.UserId == userId ||
+                    o.TargetUserId == userId ||
+                    // 或者好友更新了個人資料（全域事件）
+                    (o.Action == FriendHistoryAction.Friend_Updated && myFriendIds.Contains(o.UserId))
+                )
                 .OrderBy(h => h.Id)
                 .Select(o => new ConactHistoryResponse
                 {
@@ -47,8 +59,10 @@ namespace Gesprach.Services.Contacts
             {
                 return new(ResponseCode.SUCCESS);
             }
+
             return new(history);
         }
+
         public async Task<ResponseDataModel<SearchAccountResponse>> SearchAccountAsync(int userId, string account, string phone)
         {
             var user = _dbContext.Users.AsQueryable();

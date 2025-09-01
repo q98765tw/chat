@@ -278,8 +278,7 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.UserId)
                     .IsRequired();
 
-                entity.Property(e => e.TargetUserId)
-                    .IsRequired();
+                entity.Property(e => e.TargetUserId);
 
                 entity.Property(e => e.Action)
                     .IsRequired();

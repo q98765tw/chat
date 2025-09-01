@@ -6,7 +6,7 @@ namespace Gesprach.Dtos.Reponse.Contact
     {
         public int HistoryId { get; set; }
         public int UserId { get; set; }
-        public int TargetUserId { get; set; }
+        public int? TargetUserId { get; set; }
         public FriendHistoryAction Action { get; set; }
     }
 }

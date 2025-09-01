@@ -257,6 +257,18 @@ namespace Gesprach.Services.Users
                 .Select(f => f.UserIdA == userId ? f.UserIdB : f.UserIdA)
                 .ToListAsync();
 
+            // 建立一筆全域的 ContactHistory
+            var history = new ConactHistory
+            {
+                UserId = user.Id, // 更新者本人
+                TargetUserId = null, // 全域事件，不針對單一好友
+                Action = FriendHistoryAction.Friend_Updated,
+            };
+
+            _dbContext.ConactHistories.Add(history);
+
+            await _dbContext.SaveChangesAsync();
+
             // 呼叫 WS
             if (friendIds.Any())
             {
@@ -297,6 +309,18 @@ namespace Gesprach.Services.Users
                             && f.FriendStatus == FriendStatus.Friend)
                 .Select(f => f.UserIdA == userId ? f.UserIdB : f.UserIdA)
                 .ToListAsync();
+
+            // 建立一筆全域的 ContactHistory
+            var history = new ConactHistory
+            {
+                UserId = user.Id, // 更新者本人
+                TargetUserId = null, // 全域事件，不針對單一好友
+                Action = FriendHistoryAction.Friend_Updated,
+            };
+
+            _dbContext.ConactHistories.Add(history);
+
+            await _dbContext.SaveChangesAsync();
 
             // 呼叫 WS
             if (friendIds.Any())
