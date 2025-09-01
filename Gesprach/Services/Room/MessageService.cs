@@ -597,9 +597,11 @@ namespace Gesprach.Services.Room
         {
             // 撈聊天室成員，帶出 DeletedAt
             var roomMembers = await _dbContext.RoomMembers
-                .Where(rm => rm.UserId == userId)
-                .Select(rm => new { rm.RoomId, rm.DeletedAt, rm.LastMessageAnchor })
-                .ToListAsync();
+            .Where(rm => rm.UserId == userId
+                         && rm.State == RoomEnum.MemberState.Join
+                         && rm.Room.State == RoomEnum.RoomState.Normal)
+            .Select(rm => new { rm.RoomId, rm.DeletedAt, rm.LastMessageAnchor })
+            .ToListAsync();
 
             var roomIds = roomMembers.Select(rm => rm.RoomId).ToList();
 
@@ -963,9 +965,11 @@ namespace Gesprach.Services.Room
         /// <returns></returns>
         public async Task<ResponseDataModel<List<ChatRoomBaseStateResponse>>> GetChatRoomBaseStateAsync(int userId)
         {
-            // 找出使用者所在的房間 (含 Room.Type)
+            // 找出使用者所在的房間 (限制 Room.State = Normal, Member.State = Join)
             var userRooms = await _dbContext.RoomMembers
-                .Where(rm => rm.UserId == userId)
+                .Where(rm => rm.UserId == userId
+                             && rm.State == RoomEnum.MemberState.Join
+                             && rm.Room.State == RoomEnum.RoomState.Normal)
                 .Select(rm => new
                 {
                     rm.RoomId,
@@ -983,7 +987,9 @@ namespace Gesprach.Services.Room
             // 批次計算未讀數
             var unreadPerRoom = await (
                 from rm in _dbContext.RoomMembers
-                where rm.UserId == userId && roomIds.Contains(rm.RoomId)
+                where rm.UserId == userId
+                      && roomIds.Contains(rm.RoomId)
+                      && rm.State == RoomEnum.MemberState.Join
                 join m in _dbContext.Messages on rm.RoomId equals m.RoomId
                 where m.UserId != userId
                       && (rm.LastMessageAnchor == null || m.Id > rm.LastMessageAnchor)
@@ -994,17 +1000,22 @@ namespace Gesprach.Services.Room
 
             // 一對一 → 取對方資料
             var peers = await _dbContext.RoomMembers
-                .Where(rm => roomIds.Contains(rm.RoomId) && rm.UserId != userId && rm.Room.Type == RoomType.One)
+                .Where(rm => roomIds.Contains(rm.RoomId)
+                             && rm.UserId != userId
+                             && rm.Room.Type == RoomEnum.RoomType.One
+                             && rm.State == RoomEnum.MemberState.Join)
                 .Select(rm => new { rm.RoomId, rm.UserId, rm.User.NickName, rm.User.Avatar })
                 .ToListAsync();
             var peerMap = peers
                 .GroupBy(x => x.RoomId)
                 .ToDictionary(g => g.Key, g => g.First());
 
-            // 群組 → 取 Room.Name / Avatar 群聊以後再說
+            // 群組 → 取 Room.Name / Avatar
             var groupRooms = await _dbContext.Rooms
-                .Where(r => roomIds.Contains(r.Id) && r.Type == RoomType.Group)
-                .Select(r => new { r.Id, /*r.Name, r.Avatar*/ })
+                .Where(r => roomIds.Contains(r.Id)
+                            && r.Type == RoomEnum.RoomType.Group
+                            && r.State == RoomEnum.RoomState.Normal)
+                .Select(r => new { r.Id /*, r.Name, r.Avatar*/ })
                 .ToListAsync();
             var groupMap = groupRooms.ToDictionary(r => r.Id, r => r);
 
@@ -1019,16 +1030,16 @@ namespace Gesprach.Services.Room
                 string? avatarUrl = null;
                 int? uid = null;
 
-                if (ur.RoomType == RoomType.One && peerMap.TryGetValue(ur.RoomId, out var peer))
+                if (ur.RoomType == RoomEnum.RoomType.One && peerMap.TryGetValue(ur.RoomId, out var peer))
                 {
                     // 一對一
                     uid = peer.UserId;
                 }
-                else if (ur.RoomType == RoomType.Group && groupMap.TryGetValue(ur.RoomId, out var group))
+                else if (ur.RoomType == RoomEnum.RoomType.Group && groupMap.TryGetValue(ur.RoomId, out var group))
                 {
-                    // 群聊
-                    //roomName = group.Name;
-                    //avatarUrl = group.Avatar;
+                    // 群聊 (之後可帶上群組名稱 / Avatar)
+                    // roomName = group.Name;
+                    // avatarUrl = group.Avatar;
                 }
 
                 result.Add(new ChatRoomBaseStateResponse
