@@ -1194,6 +1194,23 @@ nickname: 用戶暱稱
 updateTime: 更新時間  
 
 
+### [104] 被踢出連線
+被踢時會收到
+```json
+{
+    "webSocketId": "connection_kicked",
+    "type": 104,
+    "success": true,
+    "data": {
+        "reason": "login_elsewhere",
+        "message": "Your account has been logged in elsewhere",
+        "timestamp": "2025-09-01T06:01:30.446Z"
+    },
+    "error": null
+}
+```
+
+
 ### [200] Unread_Count_Changed
 更新未讀訊息數量
 ```json

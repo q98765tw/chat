@@ -103,6 +103,10 @@
         /// </summary>
         Friend_Info_Updated = 103,
         /// <summary>
+        /// 被踢出連線
+        /// </summary>
+        Connection_Kicked = 104,
+        /// <summary>
         /// 未讀數更新
         /// </summary>
         Unread_Count_Changed = 200
