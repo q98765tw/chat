@@ -1077,12 +1077,6 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.MESSAGE_NOT_FOUND);
             }
 
-            // 檢查權限：只有訊息發送者才能撤回
-            if (message.UserId != userId)
-            {
-                return new(ResponseCode.UNAUTHORIZED, "只能撤回自己的訊息");
-            }
-
             // 檢查訊息狀態：已撤回或已刪除的訊息不能再撤回
             if (message.State != MessageState.Normal)
             {

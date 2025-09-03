@@ -263,10 +263,5 @@
         /// 房間不存在
         /// </summary>
         ROOM_NOT_FOUND = -6002,
-
-        /// <summary>
-        /// 只能撤回自己的訊息
-        /// </summary>
-        UNAUTHORIZED = -6003,
     }
 }
