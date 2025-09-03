@@ -931,6 +931,15 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.USER_NOT_FOUND);
             }
 
+            // 找出該使用者刪除的訊息
+            var deletedMessageIds = await _dbContext.MessageHistories
+                .Where(mh => mh.UserId == userId
+                             && mh.RoomId == roomId
+                             && mh.Action == MessageHistoryAction.DeleteMessage
+                             && mh.MessageId.HasValue)
+                .Select(mh => mh.MessageId.Value)
+                .ToListAsync();
+
             var query = from p in _dbContext.PinnedMessages
                         join m in _dbContext.Messages on p.MessageId equals m.Id
                         join messageUser in _dbContext.Users on m.UserId equals messageUser.Id
@@ -938,6 +947,8 @@ namespace Gesprach.Services.Room
                         join bm in _dbContext.BundleMessages on m.BundleMessageId equals bm.Id into bundleGroup
                         from bundle in bundleGroup.DefaultIfEmpty()
                         where p.RoomId == roomId
+                              && m.State != MessageState.Withdrawn          // 過濾撤回
+                              && !deletedMessageIds.Contains(m.Id)          // 過濾刪除
                         select new PinnedMessageResponse
                         {
                             MessageId = m.Id,
