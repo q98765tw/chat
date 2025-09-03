@@ -949,6 +949,7 @@ namespace Gesprach.Services.Room
                         where p.RoomId == roomId
                               && m.State != MessageState.Withdrawn          // 過濾撤回
                               && !deletedMessageIds.Contains(m.Id)          // 過濾刪除
+                              && (!roomMember.DeletedAt.HasValue || m.Create > roomMember.DeletedAt.Value) // 過濾 DeletedAt 前訊息
                         select new PinnedMessageResponse
                         {
                             MessageId = m.Id,
