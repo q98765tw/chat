@@ -97,17 +97,10 @@ namespace Gesprach.Controllers.Room
         /// <returns></returns>
         [Authorize]
         [HttpGet("getlastmessageanchor")]
-        public async Task<IActionResult> GetRoomMemberReadStatus(int roomId)
+        public async Task<ResponseDataModel<List<RoomMemberReadStatusDto>>> GetRoomMemberReadStatusAsync(int roomId)
         {
             var userId = GetUserId().Value;
-            var result = await _messageService.GetRoomMemberReadStatusAsync(userId, roomId);
-
-            if (result.Code != ResponseCode.SUCCESS)
-            {
-                return BadRequest(result);
-            }
-
-            return Ok(result.Data);
+            return await _messageService.GetRoomMemberReadStatusAsync(userId, roomId);
         }
 
         /// <summary>
