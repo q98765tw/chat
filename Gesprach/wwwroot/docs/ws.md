@@ -894,12 +894,12 @@ historyId: 聊天歷史紀錄ID (從哪一筆開始抓, 0表示從第一筆開�
 HistoryId: 聊天歷史紀錄ID  
 UserId: 用戶ID  
 RoomId: 聊天室ID  
-BundleMessageid: 訊息包ID (如果有的話)  
+BundleMessageid: 訊息包ID (如果有的話)(檔案訊息才有)  
 MessageId: 訊息ID  
-ReplyMessageId: 回覆訊息ID (如果有的話)
-ChatfileId: 聊天檔案ID (如果有的話)  
-FileName: 檔案名稱 (如果有的話)  
-FileUrl: 檔案URL (如果有的話)  
+ReplyMessageId: 回覆訊息ID (如果有的話)  
+ChatfileId: 聊天檔案ID (如果有的話)(檔案訊息才有)  
+FileName: 檔案名稱 (如果有的話)(檔案訊息才有)  
+FileUrl: 檔案URL (如果有的話)(檔案訊息才有)  
 Create: 創建時間  
 Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 3: 刪除聊天室訊息)  
 Content: 訊息內容  
