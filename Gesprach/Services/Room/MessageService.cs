@@ -1115,7 +1115,6 @@ namespace Gesprach.Services.Room
                     UserId = userId,
                     RoomId = message.RoomId,
                     MessageId = messageId,
-                    BundleMessageId = message.BundleMessageId,
                     Action = MessageHistoryAction.WithdrawMessage
                 };
 
@@ -1247,7 +1246,6 @@ namespace Gesprach.Services.Room
                     UserId = userId,
                     RoomId = message.RoomId,
                     MessageId = messageId,
-                    BundleMessageId = message.BundleMessageId,
                     Action = MessageHistoryAction.DeleteMessage
                 };
 
