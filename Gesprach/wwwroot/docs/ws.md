@@ -904,6 +904,8 @@ Create: 創建時間
 Action: 操作類型 (0: 發送訊息, 1: 撤回訊息, 2: 刪除訊息, 3: 刪除聊天室訊息)  
 Content: 訊息內容  
 
+一綑訊息的資料說明:如果有一次發多張照片的訊息，類似上面的historyId:15這筆資料，外層的messageid會去抓這捆資料的第一筆的messageid，個別照片的messageid會放在files裡面
+
 
 ### [17] Message_Pinned
 設定聊天置頂
