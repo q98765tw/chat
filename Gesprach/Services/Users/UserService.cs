@@ -276,7 +276,7 @@ namespace Gesprach.Services.Users
                 {
                     TargetUserIds = friendIds,
                     UserId = user.Id,
-                    Avatar = user.Avatar,
+                    Avatar = FoldName + user.Avatar,
                     Nickname = user.NickName,
                     UpdateTime = DateTimeHelper.PrunedUtcNow()
                 });
@@ -329,7 +329,7 @@ namespace Gesprach.Services.Users
                 {
                     TargetUserIds = friendIds,
                     UserId = user.Id,
-                    Avatar = user.Avatar,
+                    Avatar = FoldName + user.Avatar,
                     Nickname = user.NickName,
                     UpdateTime = DateTimeHelper.PrunedUtcNow()
                 });
