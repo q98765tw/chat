@@ -878,12 +878,22 @@ namespace Gesprach.Services.Room
                         };
                         await _dbContext.PinnedMessages.AddAsync(pinned);
                     }
-                    // 如果已經存在就不用做任何事（或者更新操作人和時間）
                     else
                     {
+                        // 已經存在 → 更新操作人與時間
                         existingPinned.UserId = userId;
                         _dbContext.PinnedMessages.Update(existingPinned);
                     }
+
+                    // ✅ 寫入歷程
+                    var history = new MessageHistory
+                    {
+                        UserId = userId,
+                        RoomId = roomId,
+                        MessageId = messageId,
+                        Action = MessageHistoryAction.PinMessage
+                    };
+                    await _dbContext.MessageHistories.AddAsync(history);
                 }
                 else
                 {
@@ -897,14 +907,13 @@ namespace Gesprach.Services.Room
                 await _dbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                // 通知房間成員 - 傳遞訊息類型
+                // 通知房間成員
                 var userIdList = await _dbContext.RoomMembers
                     .Where(rm => rm.RoomId == roomId)
                     .Select(rm => rm.UserId)
                     .ToListAsync();
 
                 await _handler.PinnedMessageNotifyAsync(roomId, userId, messageId, isPinned, userIdList, message.Type);
-
             }
             catch (Exception ex)
             {

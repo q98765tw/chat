@@ -56,6 +56,10 @@
             /// 刪除聊天室訊息(對自己)
             /// </summary>
             DeleteRoomMessage = 3,
+            /// <summary>
+            /// 置頂訊息
+            /// </summary>
+            PinMessage = 4,
         }
     }
 }
