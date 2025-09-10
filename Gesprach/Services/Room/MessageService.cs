@@ -1281,7 +1281,7 @@ namespace Gesprach.Services.Room
         /// <summary>
         /// 刪除聊天室紀錄（軟刪除）
         /// </summary>
-        public async Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId, string webSocketId)
+        public async Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId)
         {
             var rm = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.RoomId == roomId);
@@ -1323,11 +1323,11 @@ namespace Gesprach.Services.Room
             await _handler.SendToUserAsync(
                 userId,
                 new { roomId, message = "聊天室訊息已刪除" },
-                webSocketId, // 使用前端傳入的 webSocketId
+                $"{userId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
                 WebSocketTypeEnum.DeleteRoomMessages
             );
 
-            return null; // 成功但不需要額外回應
+            return new ResponseModel(ResponseCode.SUCCESS, "聊天室訊息已刪除");
         }
     }
 }

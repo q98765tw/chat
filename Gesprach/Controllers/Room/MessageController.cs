@@ -128,11 +128,24 @@ namespace Gesprach.Controllers.Room
         /// <returns></returns>
         [Authorize]
         [HttpPost("pinroomupdate")]
-        public async Task<ResponseModel> PinRoomUpdate(int roomId, bool isPin)
+        public async Task<ResponseModel> PinRoomUpdate([FromBody] PinRoomUpdateRequest request)
         {
             var userId = GetUserId();
 
-            return await _roomService.PinRoomUpdate(userId.Value, roomId, isPin);
+            return await _roomService.PinRoomUpdate(userId.Value, request.RoomId, request.IsPin);
+        }
+
+        /// <summary>
+        /// 刪除聊天室（對使用者隱藏）
+        /// </summary>
+        /// <param name="roomId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("deleteroom")]
+        public async Task<ResponseModel?> HideRoomForUserAsync([FromForm][Required] int roomId)
+        {
+            var userId = GetUserId();
+            return await _messageService.HideRoomForUserAsync(userId.Value, roomId);
         }
     }
 }
