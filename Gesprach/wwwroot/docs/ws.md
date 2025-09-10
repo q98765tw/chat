@@ -744,27 +744,18 @@ Order: 檔案順序
 
 ### [15] Room_Pin_Updated
 聊天室釘選更新
-```json
-{
-  "webSocketId": "top",
-  "type": 15,
-  "payload": {
-    "roomId": 1,
-    "isPin":true
-  }
-}
-```
+api操作
 
-通知自己
+ws通知自己
 ```json
 {
-    "webSocketId": "1_1755847880993",
+    "webSocketId": "1_1757489057852",
     "type": 15,
     "success": true,
     "data": {
         "roomId": 1,
         "isPin": true,
-        "pinTime": "2025-08-22T07:23:02.304253Z"
+        "pinTime": "2025-09-10T07:24:17.844194Z"
     },
     "error": null
 }

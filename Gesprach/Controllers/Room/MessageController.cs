@@ -24,15 +24,18 @@ namespace Gesprach.Controllers.Room
     public class MessageController : WebController
     {
         private readonly IMessageService _messageService;
+        private readonly IRoomService _roomService;
         private readonly TokenService _tokenService;
         public MessageController(
             IMessageService messageService,
+            IRoomService roomService,
             TokenService tokenService,
             GesprachDbContext dbContext,
             ILogger<MessageController> logger
         ) : base(dbContext, logger)
         {
             _messageService = messageService;
+            _roomService = roomService;
             _tokenService = tokenService;
         }
 
@@ -114,6 +117,22 @@ namespace Gesprach.Controllers.Room
         {
             var userId = GetUserId().Value;
             return await _messageService.GetPinnedMessagesAsync(userId, roomId);
+        }
+
+        /// <summary>
+        /// 置頂聊天室
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <param name="isPin"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("pinroomupdate")]
+        public async Task<ResponseModel> PinRoomUpdate(int roomId, bool isPin)
+        {
+            var userId = GetUserId();
+
+            return await _roomService.PinRoomUpdate(userId.Value, roomId, isPin);
         }
     }
 }

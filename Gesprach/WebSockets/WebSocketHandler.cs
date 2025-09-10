@@ -370,20 +370,20 @@ namespace Gesprach.WebSockets
                 });
             }
 
-            if (request.Type == WebSocketTypeEnum.Room_Pin_Updated)
-            {
-                await HandleRequestAsync(socket, request, async scope =>
-                {
-                    var roomService = scope.ServiceProvider.GetRequiredService<IRoomService>();
-                    await roomService.PinRoomUpdate(
-                        userId: pack.UserId,
-                        roomId: request.Payload["roomId"].Value<int>(),
-                        isPin: request.Payload["isPin"].Value<bool>());
+            //if (request.Type == WebSocketTypeEnum.Room_Pin_Updated)
+            //{
+            //    await HandleRequestAsync(socket, request, async scope =>
+            //    {
+            //        var roomService = scope.ServiceProvider.GetRequiredService<IRoomService>();
+            //        await roomService.PinRoomUpdate(
+            //            userId: pack.UserId,
+            //            roomId: request.Payload["roomId"].Value<int>(),
+            //            isPin: request.Payload["isPin"].Value<bool>());
 
-                    // 返回 null 不需要自動回覆
-                    return null;
-                });
-            }
+            //        // 返回 null 不需要自動回覆
+            //        return null;
+            //    });
+            //}
 
             if (request.Type == WebSocketTypeEnum.Single_MessageHistory)
             {
