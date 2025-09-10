@@ -142,10 +142,10 @@ namespace Gesprach.Controllers.Room
         /// <returns></returns>
         [Authorize]
         [HttpPost("deleteroom")]
-        public async Task<ResponseModel?> HideRoomForUserAsync([FromForm][Required] int roomId)
+        public async Task<ResponseModel?> HideRoomForUserAsync([FromBody] DeleteRoomRequest request)
         {
             var userId = GetUserId();
-            return await _messageService.HideRoomForUserAsync(userId.Value, roomId);
+            return await _messageService.HideRoomForUserAsync(userId.Value, request.RoomId);
         }
     }
 }
