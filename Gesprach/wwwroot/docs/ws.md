@@ -611,17 +611,7 @@ type: 檔案類型 (0: 文字, 1: 檔案(照片、影片))
 ### [13] Message_Reed_Anchor
 
 已讀錨點
-
-```json
-{
-"webSocketId": "message-anchor",
-  "type": 13,
-  "payload": {
-    "roomId": 1,
-    "messageId": 2
-  }
-}
-```
+api操作
 
 房間內所有人(包含自己)
 ```json
@@ -642,16 +632,6 @@ historyId: 聊天歷史紀錄ID
 UserId: 用戶ID  
 MessageAnchorId: 訊息錨點ID  
 
-錯誤時
-```json
-{
-    "webSocketId": "message-anchor",
-    "type": 0,
-    "success": false,
-    "data": null,
-    "error": "Missing required field: messageId"
-}
-```
 
 
 ### [14] Message_Last_Chat

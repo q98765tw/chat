@@ -563,7 +563,7 @@ namespace Gesprach.Services.Room
 
             await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, currentUserUnreadCounts);
 
-            return null;
+            return new ResponseModel(ResponseCode.SUCCESS, "已讀錨點成功");
         }
 
         public async Task<ResponseDataModel<List<RoomMemberReadStatusDto>>> GetRoomMemberReadStatusAsync(int userId, int roomId)

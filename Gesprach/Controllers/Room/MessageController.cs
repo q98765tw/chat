@@ -122,9 +122,6 @@ namespace Gesprach.Controllers.Room
         /// <summary>
         /// 置頂聊天室
         /// </summary>
-        /// <param name="userId"></param>
-        /// <param name="roomId"></param>
-        /// <param name="isPin"></param>
         /// <returns></returns>
         [Authorize]
         [HttpPost("pinroomupdate")]
@@ -138,7 +135,6 @@ namespace Gesprach.Controllers.Room
         /// <summary>
         /// 刪除聊天室（對使用者隱藏）
         /// </summary>
-        /// <param name="roomId"></param>
         /// <returns></returns>
         [Authorize]
         [HttpPost("deleteroom")]
@@ -146,6 +142,18 @@ namespace Gesprach.Controllers.Room
         {
             var userId = GetUserId();
             return await _messageService.HideRoomForUserAsync(userId.Value, request.RoomId);
+        }
+
+        /// <summary>
+        /// 已讀訊息錨點
+        /// </summary>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("messageanchor")]
+        public async Task<ResponseModel?> MessageAnchorAsync([FromBody] MessageAnchorRequest request)
+        {
+            var userId = GetUserId();
+            return await _messageService.MessageAnchorAsync(userId.Value, request.RoomId, request.MessageId);
         }
     }
 }
