@@ -765,17 +765,6 @@ isPin: 是否釘選 (true: 釘選, false: 取消釘選)
 pinTime: 釘選時間 (如果有的話)
 
 
-錯誤時
-```json
-{
-    "webSocketId": "top",
-    "type": 0,
-    "success": false,
-    "data": null,
-    "error": "Invalid request payload"
-}
-```
-
 
 ### [16] Single_MessageHistory
 單一聊天室歷史紀錄
