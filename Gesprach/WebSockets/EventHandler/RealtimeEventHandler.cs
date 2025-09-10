@@ -252,30 +252,38 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
-        public async Task PinnedMessageNotifyAsync(int roomId, int userId, int messageId, bool isPinned, List<int> targetUserIds, MessageType messageType)
+        public async Task PinnedMessageNotifyAsync(int roomId, int userId, int messageId, bool isPinned, List<int> targetUserIds, MessageType type, string content)
         {
             var packs = _manager.GetAllConnections()
                 .Where(o => targetUserIds.Contains(o.UserId));
+
             List<Task> tasks = new();
             foreach (var pack in packs)
             {
-                tasks.Add(_responseSender.SendResponseAsync(pack.WebSocket, new
-                {
-                    roomId = roomId,
-                    userId = userId,
-                    messageId = messageId,
-                    isPinned = isPinned,
-                    type = messageType, // 新增訊息類型
-                    create = DateTimeHelper.PrunedUtcNow()
-                }, $"pinned_{messageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}", WebSocketTypeEnum.Message_Pinned));
+                tasks.Add(_responseSender.SendResponseAsync(
+                    pack.WebSocket,
+                    new
+                    {
+                        roomId = roomId,
+                        userId = userId,
+                        messageId = messageId,
+                        isPinned = isPinned,
+                        type = type,
+                        content = content,
+                        create = DateTimeHelper.PrunedUtcNow()
+                    },
+                    $"pinned_{messageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                    WebSocketTypeEnum.Message_Pinned
+                ));
             }
+
             try
             {
                 await Task.WhenAll(tasks);
             }
             catch (Exception ex)
             {
-                // _logger.LogError(ex, "PinnedMessageNotifyAsync 發送置頂通知失敗");
+                //_logger.LogError(ex, "PinnedMessageNotifyAsync 發送置頂通知失敗 RoomId:{RoomId}, MessageId:{MessageId}", roomId, messageId);
             }
         }
 

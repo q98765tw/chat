@@ -913,7 +913,20 @@ namespace Gesprach.Services.Room
                     .Select(rm => rm.UserId)
                     .ToListAsync();
 
-                await _handler.PinnedMessageNotifyAsync(roomId, userId, messageId, isPinned, userIdList, message.Type);
+                // content 判斷
+                var content = message.Type == MessageType.text
+                    ? message.Content
+                    : message.FileUrl;
+
+                await _handler.PinnedMessageNotifyAsync(
+                    roomId,
+                    userId,
+                    messageId,
+                    isPinned,
+                    userIdList,
+                    message.Type,
+                    content
+                );
             }
             catch (Exception ex)
             {

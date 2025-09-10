@@ -904,16 +904,17 @@ Content: 訊息內容
 房間內所有人(包含自己)
 ```json
 {
-    "webSocketId": "pinned_8_1756460769995",
+    "webSocketId": "pinned_1_1757494483783",
     "type": 17,
     "success": true,
     "data": {
         "roomId": 1,
         "userId": 1,
-        "messageId": 8,
+        "messageId": 1,
         "isPinned": true,
-        "type": 1,
-        "create": "2025-08-29T09:46:09.995Z"
+        "type": 0,
+        "content": "吃早餐",
+        "create": "2025-09-10T08:54:43.783Z"
     },
     "error": null
 }
