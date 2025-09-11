@@ -96,6 +96,7 @@ namespace Gesprach.WebSockets.EventHandler
                     bundleMessageId = data.BundleMessageId,
                     replyMessageId = data.ReplyMessageId,
                     message = data.Content,
+                    uuid = data.Uuid,
                     create = data.Create,
                     files = data.Files.Select(f => new
                     {
@@ -287,7 +288,7 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
-        public async Task AnnouncementMessageNotifyAsync(int roomId, int userId, int messageId, int pinnedMessageId, List<int> targetUserIds, MessageType type, string content)
+        public async Task AnnouncementMessageNotifyAsync(int roomId, int userId, int messageId, int pinnedMessageId, List<int> targetUserIds, MessageType type, string content, string uuid)
         {
             var packs = _manager.GetAllConnections()
                 .Where(o => targetUserIds.Contains(o.UserId));
@@ -304,6 +305,7 @@ namespace Gesprach.WebSockets.EventHandler
                         pinnedMessageId = pinnedMessageId,
                         type = type,
                         content = content,
+                        uuid = uuid,
                         create = DateTimeHelper.PrunedUtcNow()
                     },
                     $"announcement_{messageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",

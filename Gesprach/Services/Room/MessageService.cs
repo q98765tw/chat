@@ -128,6 +128,7 @@ namespace Gesprach.Services.Room
                 BundleMessageId = null,
                 TargetUserIds = userIdList,
                 Content = content,
+                Uuid = uuid,
                 Create = DateTimeHelper.PrunedUtcNow(),
                 MessageType = WebSocketTypeEnum.Message_Added_Text,
                 Files = new List<MessageFileDto>(),
@@ -290,6 +291,7 @@ namespace Gesprach.Services.Room
                     TargetUserIds = targetUserIds,
                     BundleMessageId = bundle.Id,
                     Content = remark,
+                    Uuid = uuid,
                     Create = now,
                     MessageType = WebSocketTypeEnum.Message_Added_File,
                     Files = createdMessages.Select(m => new MessageFileDto
@@ -1075,7 +1077,8 @@ namespace Gesprach.Services.Room
                     pinMessageId,                // 被置頂的原始訊息ID
                     userIdList,
                     pinMessage.Type,
-                    content
+                    content,
+                    uuid
                 );
 
                 return new(ResponseCode.SUCCESS);

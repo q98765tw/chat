@@ -532,6 +532,7 @@ Content: 訊息內容
         "bundleMessageId": null,
         "replyMessageId": 3,
         "message": "吃早餐",
+        "uuid": "u123",
         "create": "2025-08-29T08:48:40.701Z",
         "files": []
     },
@@ -575,6 +576,7 @@ message: 訊息內容
         "bundleMessageId": 1,
         "replyMessageId": 3,
         "message": "這個",
+        "uuid": "u456",
         "create": "2025-08-29T09:13:50.415Z",
         "files": [
             {

@@ -15,6 +15,7 @@ namespace Gesprach.WebSockets.WsModels.Message
         /// </summary>
         public int? ReplyMessageId { get; set; }
         public string? Content { get; set; }
+        public string Uuid { get; set; }
         public DateTime Create { get; set; }
         public WebSocketTypeEnum MessageType { get; set; }
         public int? HistoryId { get; set; } // 新增歷程 ID
