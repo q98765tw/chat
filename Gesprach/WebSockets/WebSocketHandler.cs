@@ -311,10 +311,12 @@ namespace Gesprach.WebSockets
                     int roomId = request.Payload["roomId"].Value<int>();
                     string content = request.Payload["content"].Value<string>();
                     int? replyMessageId = request.Payload["replyMessageId"]?.Value<int>();
+                    string uuid = request.Payload["uuid"].Value<string>();
                     return await messageService.SendMessageAsync(
                         userId: pack.UserId,
                         roomId: roomId,
                         content: content,
+                        uuid: uuid,
                         replyMessageId: replyMessageId);
                 });
             }
@@ -474,6 +476,7 @@ namespace Gesprach.WebSockets
                         userId: pack.UserId,
                         roomId: request.Payload["roomId"].Value<int>(),
                         pinMessageId: request.Payload["pinMessageId"].Value<int>(),
+                        uuid: request.Payload["uuid"].Value<string>(),
                         content: request.Payload["content"]?.Value<string>() ?? "");
                 });
             }

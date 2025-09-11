@@ -45,8 +45,10 @@ namespace Gesprach.Services.Room
         /// <param name="userId"></param>
         /// <param name="roomId"></param>
         /// <param name="content"></param>
+        /// <param name="uuid"></param>
+        /// <param name="replyMessageId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel?> SendMessageAsync(int userId, int roomId, string content, int? replyMessageId = null)
+        public async Task<ResponseModel?> SendMessageAsync(int userId, int roomId, string content, string uuid, int? replyMessageId = null)
         {
             // 驗證內容
             bool isValid = Regex.IsMatch(content ?? "", @"^(?![\r\n]+$)[\s\S]{0,100}$");
@@ -85,7 +87,8 @@ namespace Gesprach.Services.Room
                     UserId = userId,
                     RoomId = roomId,
                     Content = content,
-                    ReplyMessageId = replyMessageId
+                    ReplyMessageId = replyMessageId,
+                    Uuid = uuid,
                 };
                 await _dbContext.Messages.AddAsync(message);
                 await _dbContext.SaveChangesAsync();
@@ -175,12 +178,18 @@ namespace Gesprach.Services.Room
         /// 發送聊天訊息（圖片）
         /// </summary>
         /// <param name="userId"></param>
+        /// <param name="roomId"></param>
+        /// <param name="remark"></param>
+        /// <param name="files"></param>
+        /// <param name="uuid"></param>
+        /// <param name="replyMessageId"></param>
         /// <returns></returns>
         public async Task<ResponseModel> SendBundleMessageAsync(
             int userId,
             int roomId,
             string? remark,
             List<(string FileName, string ContentType, byte[] FileData)> files,
+            string uuid,
             int? replyMessageId = null)
         {
             var roomMember = await _dbContext.RoomMembers
@@ -251,7 +260,8 @@ namespace Gesprach.Services.Room
                         Content = string.Empty,
                         FileUrl = fileSaveResult.FileUrl,
                         OrderIndex = order++,
-                        ReplyMessageId = replyMessageId // 🚀 這裡放上回覆 Id
+                        ReplyMessageId = replyMessageId,
+                        Uuid = uuid,
                     };
                     await _dbContext.Messages.AddAsync(message);
                     await _dbContext.SaveChangesAsync();
@@ -470,6 +480,37 @@ namespace Gesprach.Services.Room
                     replyMessageIdForOutput = first.Message?.ReplyMessageId;
                 }
 
+                // 取得 Uuid
+                string uuidForOutput = string.Empty;
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    // 如果是 bundle message，取第一個 Message 的 Uuid
+                    uuidForOutput = first.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => m.Uuid)
+                        .FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))
+                        ?? string.Empty;
+                }
+                else if (first.Message != null)
+                {
+                    // 如果是置頂訊息動作，需要找到置頂公告本身的 Uuid
+                    if (first.Action == MessageHistoryAction.PinMessage)
+                    {
+                        // 找到以被置頂訊息為 PinMessageId 的置頂公告 Message
+                        var pinAnnouncement = await _dbContext.Messages
+                            .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
+                            .OrderBy(m => m.Id)
+                            .FirstOrDefaultAsync();
+
+                        uuidForOutput = pinAnnouncement?.Uuid ?? string.Empty;
+                    }
+                    else
+                    {
+                        // 其他情況直接取 Message 的 Uuid
+                        uuidForOutput = first.Message.Uuid ?? string.Empty;
+                    }
+                }
+
                 result.Add(new MessageHistoryResponse
                 {
                     HistoryId = first.Id,
@@ -481,7 +522,8 @@ namespace Gesprach.Services.Room
                     Create = first.Create,
                     Action = first.Action,
                     Content = content,
-                    Files = files
+                    Files = files,
+                    Uuid = uuidForOutput
                 });
             }
 
@@ -813,6 +855,37 @@ namespace Gesprach.Services.Room
                     replyMessageIdForOutput = first.Message?.ReplyMessageId;
                 }
 
+                // 取得 Uuid
+                string uuidForOutput = string.Empty;
+                if (first.BundleMessageId.HasValue && first.BundleMessage != null)
+                {
+                    // 如果是 bundle message，取第一個 Message 的 Uuid
+                    uuidForOutput = first.BundleMessage.Messages
+                        ?.OrderBy(m => m.Id)
+                        .Select(m => m.Uuid)
+                        .FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))
+                        ?? string.Empty;
+                }
+                else if (first.Message != null)
+                {
+                    // 如果是置頂訊息動作，需要找到置頂公告本身的 Uuid
+                    if (first.Action == MessageHistoryAction.PinMessage)
+                    {
+                        // 找到以被置頂訊息為 PinMessageId 的置頂公告 Message
+                        var pinAnnouncement = await _dbContext.Messages
+                            .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
+                            .OrderBy(m => m.Id)
+                            .FirstOrDefaultAsync();
+
+                        uuidForOutput = pinAnnouncement?.Uuid ?? string.Empty;
+                    }
+                    else
+                    {
+                        // 其他情況直接取 Message 的 Uuid
+                        uuidForOutput = first.Message.Uuid ?? string.Empty;
+                    }
+                }
+
                 result.Add(new MessageHistoryResponse
                 {
                     HistoryId = first.Id,
@@ -824,7 +897,8 @@ namespace Gesprach.Services.Room
                     Action = first.Action,
                     Content = content,
                     Files = files,
-                    ReplyMessageId = replyMessageIdForOutput
+                    ReplyMessageId = replyMessageIdForOutput,
+                    Uuid = uuidForOutput
                 });
             }
 
@@ -928,8 +1002,9 @@ namespace Gesprach.Services.Room
         /// <param name="userId">操作使用者ID</param>
         /// <param name="roomId">房間ID</param>
         /// <param name="pinMessageId">被置頂的訊息ID</param>
+        /// <param name="uuid"></param>
         /// <param name="content">置頂內容</param>
-        public async Task<ResponseModel?> SendPinnedAnnouncementAsync(int userId, int roomId, int pinMessageId, string content = "")
+        public async Task<ResponseModel?> SendPinnedAnnouncementAsync(int userId, int roomId, int pinMessageId, string uuid, string content = "")
         {
             // 檢查使用者是否在房間中
             var roomMember = await _dbContext.RoomMembers
@@ -967,7 +1042,8 @@ namespace Gesprach.Services.Room
                     State = MessageState.Normal,
                     Content = content,
                     FileUrl = string.Empty,
-                    PinMessageId = pinMessageId // 關聯被置頂的訊息
+                    PinMessageId = pinMessageId, // 關聯被置頂的訊息
+                    Uuid = uuid,
                 };
 
                 await _dbContext.Messages.AddAsync(announcementMessage);

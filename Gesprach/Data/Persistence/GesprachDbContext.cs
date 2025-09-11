@@ -472,6 +472,10 @@ namespace Gesprach.Data.Persistence
                 entity.Property(e => e.OrderIndex)
                     .HasDefaultValue(0);
 
+                entity.Property(e => e.Uuid)
+                    .HasMaxLength(100)
+                    .IsRequired();
+
                 entity.Property(e => e.Create)
                     .HasColumnType("timestamp(3)")
                     .HasConversion(

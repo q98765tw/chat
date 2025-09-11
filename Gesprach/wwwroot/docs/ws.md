@@ -428,65 +428,60 @@ Action: 操作類型 (0: 發出好友邀請, 1: 接受好友邀請, 2: 拒絕好
     "success": true,
     "data": {
         "data": [
-        {
-                "historyId": 2,
-                "userId": 3,
-                "roomId": 2,
-                "bundleMessageid": null,
-                "messageId": null,
-                "create": "2025-08-11T08:20:48.863Z",
-                "action": 4,
-                "content": "",
-                "files": []
-            },
             {
-                "historyId": 3,
+                "historyId": 1,
                 "userId": 1,
-                "roomId": 2,
-                "bundleMessageid": null,
-                "messageId": null,
-                "create": "2025-08-11T08:20:48.863Z",
-                "action": 4,
-                "content": "",
-                "files": []
-            },
-            {
-                "historyId": 10,
-                "userId": 2,
                 "roomId": 1,
                 "bundleMessageId": null,
-                "messageId": 18,
-                "create": "2025-08-19T07:02:09.096Z",
+                "messageId": 1,
+                "replyMessageId": null,
+                "create": "2025-09-11T07:12:14.488Z",
                 "action": 0,
-                "content": "嗨!你好",
+                "content": "吃早餐",
+                "uuid": "u123",
                 "files": []
             },
             {
-                "historyId": 11,
+                "historyId": 2,
                 "userId": 1,
                 "roomId": 1,
-                "bundleMessageId": 8,
-                "messageId": 19,
-                "create": "2025-08-19T07:02:54.332Z",
+                "bundleMessageId": 1,
+                "messageId": 2,
+                "replyMessageId": null,
+                "create": "2025-09-11T07:21:44.487Z",
                 "action": 0,
-                "content": "有順序的",
+                "content": "測個",
+                "uuid": "u456",
                 "files": [
                     {
-                        "chatfileId": 17,
-                        "messageId": 19,
-                        "fileName": "777268051.284731.mp4",
-                        "fileUrl": "/uploads/chatfiles/935a9bff-636e-4aa5-87e7-71244d054dda_777268051.284731.mp4",
+                        "chatfileId": 1,
+                        "messageId": 2,
+                        "fileName": "1668165106671.gif",
+                        "fileUrl": "/uploads/chatfiles/f72adea6-b940-4940-9a1e-fac741cdcd3a_1668165106671.gif",
                         "order": 1
                     },
                     {
-                        "chatfileId": 18,
-                        "messageId": 20,
-                        "fileName": "20220712192715_614ec.jpeg",
-                        "fileUrl": "/uploads/chatfiles/165ddb50-0cc5-4d82-81cd-49760c4fd8d6_20220712192715_614ec.jpeg",
+                        "chatfileId": 2,
+                        "messageId": 3,
+                        "fileName": "bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
+                        "fileUrl": "/uploads/chatfiles/406efb2e-776e-4067-818a-540db48c53df_bt1iz42vjmokkskc808kwkco8syjyfc-1000x526.jpg",
                         "order": 2
                     }
                 ]
             },
+            {
+                "historyId": 3,
+                "userId": 1,
+                "roomId": 1,
+                "bundleMessageId": null,
+                "messageId": 1,
+                "replyMessageId": null,
+                "create": "2025-09-11T07:25:59.868Z",
+                "action": 4,
+                "content": "吃早餐",
+                "uuid": "u789",
+                "files": []
+            }
         ],
         "code": 1,
         "msg": null
@@ -518,6 +513,7 @@ Content: 訊息內容
   "payload": {
     "roomId": 1,
     "content": "吃早餐",
+    "uuid": "u123",
     "replyMessageId": 3
   }
 }
@@ -1068,6 +1064,7 @@ ws通知自己
   "payload": {
     "roomId":1,
     "pinMessageId": 1,
+    "uuid": "u789",
     "content":"置頂一號"
   }
 }

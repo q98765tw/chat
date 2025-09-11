@@ -18,6 +18,7 @@ namespace Gesprach.Dtos.Request.Room
 
         /// <summary>可選備註文字</summary>
         public string? Remark { get; set; }
+        public string Uuid { get; set; }
     }
 
 }

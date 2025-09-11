@@ -16,6 +16,10 @@ namespace Gesprach.Dtos.Reponse.Message
         public DateTime Create { get; set; }
         public MessageHistoryAction Action { get; set; }
         public string Content { get; set; } = string.Empty;
+        /// <summary>
+        /// 前端記錄鍵值
+        /// </summary>
+        public string Uuid { get; set; }
         public List<MessageHistoryFile> Files { get; set; } = new();
     }
 

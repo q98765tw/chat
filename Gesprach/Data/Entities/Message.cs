@@ -31,6 +31,10 @@ namespace Gesprach.Data.Entities
         /// 一綑訊息的順序
         /// </summary>
         public int? OrderIndex { get; set; } = null;
+        /// <summary>
+        /// 前端記錄鍵值
+        /// </summary>
+        public string Uuid { get; set; }
 
         public virtual User User { get; set; }
         public virtual Message ReplyMessage { get; set; }
