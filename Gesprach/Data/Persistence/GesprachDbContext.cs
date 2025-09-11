@@ -453,7 +453,8 @@ namespace Gesprach.Data.Persistence
                 entity.HasIndex(e => e.RoomId, "IX_Messages_RoomId");
                 entity.HasIndex(e => e.UserId, "IX_Messages_UserId");
                 entity.HasIndex(e => new { e.RoomId, e.UserId }, "IX_Messages_RoomId_UserId");
-                entity.HasIndex(e => e.ReplyMessageId, "IX_Messages_ReplyMessageId");
+                entity.HasIndex(e => e.ChatfileId, "IX_Messages_ChatfileId");
+                entity.HasIndex(e => e.PinMessageId, "IX_Messages_PinnedMessageId");
                 entity.HasIndex(e => e.Create, "IX_Messages_Create");
 
                 entity.Property(e => e.State)
@@ -506,6 +507,11 @@ namespace Gesprach.Data.Persistence
                 entity.HasOne(d => d.Chatfile)
                     .WithMany()
                     .HasForeignKey(d => d.ChatfileId)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(d => d.PinMessage)
+                    .WithMany(p => p.InversePinnedMessage)
+                    .HasForeignKey(d => d.PinMessageId)
                     .OnDelete(DeleteBehavior.SetNull);
             });
 

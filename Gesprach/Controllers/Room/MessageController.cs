@@ -155,5 +155,17 @@ namespace Gesprach.Controllers.Room
             var userId = GetUserId();
             return await _messageService.MessageAnchorAsync(userId.Value, request.RoomId, request.MessageId);
         }
+
+        /// <summary>
+        /// 釘選訊息
+        /// </summary>
+        /// <returns></returns>
+        [Authorize]
+        [HttpPost("serpinnedmessage")]
+        public async Task<ResponseModel?> SetPinnedMessageAsync([FromBody] SetPinnedMessageRequest request)
+        {
+            var userId = GetUserId();
+            return await _messageService.SetPinnedMessageAsync(userId.Value, request.RoomId, request.MessageId, request.IsPinned);
+        }
     }
 }

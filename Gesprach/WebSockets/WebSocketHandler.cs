@@ -397,18 +397,18 @@ namespace Gesprach.WebSockets
                 });
             }
 
-            if (request.Type == WebSocketTypeEnum.Message_Pinned)
-            {
-                await HandleRequestAsync(socket, request, async scope =>
-                {
-                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
-                    return await messageService.SetPinnedMessageAsync(
-                        userId: pack.UserId,
-                        roomId: request.Payload["roomId"].Value<int>(),
-                        messageId: request.Payload["messageId"].Value<int>(),
-                        isPinned: request.Payload["isPinned"].Value<bool>());
-                });
-            }
+            //if (request.Type == WebSocketTypeEnum.Message_Pinned)
+            //{
+            //    await HandleRequestAsync(socket, request, async scope =>
+            //    {
+            //        var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+            //        return await messageService.SetPinnedMessageAsync(
+            //            userId: pack.UserId,
+            //            roomId: request.Payload["roomId"].Value<int>(),
+            //            messageId: request.Payload["messageId"].Value<int>(),
+            //            isPinned: request.Payload["isPinned"].Value<bool>());
+            //    });
+            //}
 
             if (request.Type == WebSocketTypeEnum.SyncChatRoomBaseState)
             {
@@ -464,6 +464,19 @@ namespace Gesprach.WebSockets
             //        );
             //    });
             //}
+
+            if (request.Type == WebSocketTypeEnum.PinMessage_Announcement)
+            {
+                await HandleRequestAsync(socket, request, async scope =>
+                {
+                    var messageService = scope.ServiceProvider.GetRequiredService<IMessageService>();
+                    return await messageService.SendPinnedAnnouncementAsync(
+                        userId: pack.UserId,
+                        roomId: request.Payload["roomId"].Value<int>(),
+                        pinMessageId: request.Payload["pinMessageId"].Value<int>(),
+                        content: request.Payload["content"]?.Value<string>() ?? "");
+                });
+            }
         }
 
         private async Task HandleSafelyAsync(Func<Task> handler, WebSocket socket, string webSocketId, WebSocketTypeEnum type)

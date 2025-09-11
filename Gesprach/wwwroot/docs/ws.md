@@ -869,17 +869,7 @@ Content: 訊息內容
 
 ### [17] Message_Pinned
 設定聊天置頂
-```json
-{
-  "webSocketId": "history",
-  "type": 17,
-  "payload": {
-    "roomId":1,
-    "messageId": 8,
-    "isPinned": true
-  }
-}
-```
+api操作
 
 房間內所有人(包含自己)
 ```json
@@ -1064,6 +1054,39 @@ ws通知自己
     "data": {
         "roomId": 1,
         "message": "聊天室訊息已刪除"
+    },
+    "error": null
+}
+```
+
+
+### [23] 發送置頂公告
+```json
+{
+  "webSocketId": "history",
+  "type": 23,
+  "payload": {
+    "roomId":1,
+    "pinMessageId": 1,
+    "content":"置頂一號"
+  }
+}
+```
+
+房間內所有人(包含自己)
+```json
+{
+    "webSocketId": "announcement_2_1757560353646",
+    "type": 23,
+    "success": true,
+    "data": {
+        "roomId": 1,
+        "userId": 1,
+        "messageId": 2,
+        "pinnedMessageId": 1,
+        "type": 0,
+        "content": "置頂一號",
+        "create": "2025-09-11T03:12:33.646Z"
     },
     "error": null
 }

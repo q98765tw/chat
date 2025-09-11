@@ -91,6 +91,10 @@
         /// </summary>
         DeleteRoomMessages = 22,
         /// <summary>
+        /// 置頂訊息公告
+        /// </summary>
+        PinMessage_Announcement = 23,
+        /// <summary>
         /// 新好友邀請
         /// </summary>
         Friend_invite_received = 101,

@@ -833,13 +833,8 @@ namespace Gesprach.Services.Room
         }
 
         /// <summary>
-        /// 置頂或取消置頂訊息
+        /// 置頂或取消置頂訊息（不寫入歷程）
         /// </summary>
-        /// <param name="userId"></param>
-        /// <param name="roomId"></param>
-        /// <param name="messageId"></param>
-        /// <param name="isPinned">true: 置頂, false: 取消置頂</param>
-        /// <returns></returns>
         public async Task<ResponseModel?> SetPinnedMessageAsync(int userId, int roomId, int messageId, bool isPinned)
         {
             // 檢查使用者是否在房間中
@@ -884,16 +879,6 @@ namespace Gesprach.Services.Room
                         existingPinned.UserId = userId;
                         _dbContext.PinnedMessages.Update(existingPinned);
                     }
-
-                    // ✅ 寫入歷程
-                    var history = new MessageHistory
-                    {
-                        UserId = userId,
-                        RoomId = roomId,
-                        MessageId = messageId,
-                        Action = MessageHistoryAction.PinMessage
-                    };
-                    await _dbContext.MessageHistories.AddAsync(history);
                 }
                 else
                 {
@@ -927,14 +912,103 @@ namespace Gesprach.Services.Room
                     message.Type,
                     content
                 );
+
+                return new(ResponseCode.SUCCESS);
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 return new(ResponseCode.ERROR, ex.Message);
             }
+        }
 
-            return null;
+        /// <summary>
+        /// 發送置頂公告訊息
+        /// </summary>
+        /// <param name="userId">操作使用者ID</param>
+        /// <param name="roomId">房間ID</param>
+        /// <param name="pinMessageId">被置頂的訊息ID</param>
+        /// <param name="content">置頂內容</param>
+        public async Task<ResponseModel?> SendPinnedAnnouncementAsync(int userId, int roomId, int pinMessageId, string content = "")
+        {
+            // 檢查使用者是否在房間中
+            var roomMember = await _dbContext.RoomMembers
+                .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
+            if (roomMember == null)
+            {
+                return new(ResponseCode.USER_NOT_FOUND);
+            }
+
+            using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            try
+            {
+                // 檢查被置頂的訊息是否存在
+                var pinMessage = await _dbContext.Messages
+                    .FirstOrDefaultAsync(m => m.Id == pinMessageId && m.RoomId == roomId);
+                if (pinMessage == null)
+                {
+                    return new(ResponseCode.MESSAGE_NOT_FOUND);
+                }
+
+                // 如果沒有提供公告內容，使用被置頂訊息的內容
+                if (string.IsNullOrEmpty(content))
+                {
+                    content = pinMessage.Type == MessageType.text
+                        ? pinMessage.Content
+                        : pinMessage.FileUrl;
+                }
+
+                // 創建置頂公告訊息
+                var announcementMessage = new Data.Entities.Message
+                {
+                    RoomId = roomId,
+                    UserId = userId,
+                    Type = MessageType.pinned,
+                    State = MessageState.Normal,
+                    Content = content,
+                    FileUrl = string.Empty,
+                    PinMessageId = pinMessageId // 關聯被置頂的訊息
+                };
+
+                await _dbContext.Messages.AddAsync(announcementMessage);
+                await _dbContext.SaveChangesAsync(); // 先保存獲取MessageId
+
+                // 寫入歷程記錄
+                var history = new MessageHistory
+                {
+                    UserId = userId,
+                    RoomId = roomId,
+                    MessageId = pinMessageId, // 歷程記錄的是被置頂的原始訊息
+                    Action = MessageHistoryAction.PinMessage
+                };
+                await _dbContext.MessageHistories.AddAsync(history);
+
+                await _dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                // 通知房間成員（公告訊息通知）
+                var userIdList = await _dbContext.RoomMembers
+                    .Where(rm => rm.RoomId == roomId)
+                    .Select(rm => rm.UserId)
+                    .ToListAsync();
+
+                await _handler.AnnouncementMessageNotifyAsync(
+                    roomId,
+                    userId,
+                    announcementMessage.Id,      // 公告訊息ID
+                    pinMessageId,                // 被置頂的原始訊息ID
+                    userIdList,
+                    pinMessage.Type,
+                    content
+                );
+
+                return new(ResponseCode.SUCCESS);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return new(ResponseCode.ERROR, ex.Message);
+            }
         }
 
         /// <summary>

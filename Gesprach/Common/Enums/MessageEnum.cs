@@ -20,6 +20,10 @@
             /// 一般檔案
             /// </summary>
             file = 3,
+            /// <summary>
+            /// 置頂訊息
+            /// </summary>
+            pinned = 4,
         }
         public enum MessageState
         {

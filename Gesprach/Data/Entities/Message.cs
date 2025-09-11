@@ -12,6 +12,7 @@ namespace Gesprach.Data.Entities
         /// 回覆訊息的Id
         /// </summary>
         public int? ReplyMessageId { get; set; }
+        public int? PinMessageId { get; set; } = null;
         /// <summary>
         /// 聊天檔案Id
         /// </summary>
@@ -33,10 +34,12 @@ namespace Gesprach.Data.Entities
 
         public virtual User User { get; set; }
         public virtual Message ReplyMessage { get; set; }
+        public virtual Message PinMessage { get; set; }
         public virtual Room Room { get; set; }
         public virtual BundleMessage BundleMessage { get; set; }
         public virtual Chatfile Chatfile { get; set; }
         public virtual ICollection<Message> InverseReplyMessage { get; set; }
+        public virtual ICollection<Message> InversePinnedMessage { get; set; }
         public virtual ICollection<PinnedMessage> PinnedMessages { get; set; }
 
     }

@@ -287,6 +287,39 @@ namespace Gesprach.WebSockets.EventHandler
             }
         }
 
+        public async Task AnnouncementMessageNotifyAsync(int roomId, int userId, int messageId, int pinnedMessageId, List<int> targetUserIds, MessageType type, string content)
+        {
+            var packs = _manager.GetAllConnections()
+                .Where(o => targetUserIds.Contains(o.UserId));
+            List<Task> tasks = new();
+            foreach (var pack in packs)
+            {
+                tasks.Add(_responseSender.SendResponseAsync(
+                    pack.WebSocket,
+                    new
+                    {
+                        roomId = roomId,
+                        userId = userId,
+                        messageId = messageId,
+                        pinnedMessageId = pinnedMessageId,
+                        type = type,
+                        content = content,
+                        create = DateTimeHelper.PrunedUtcNow()
+                    },
+                    $"announcement_{messageId}_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                    WebSocketTypeEnum.PinMessage_Announcement
+                ));
+            }
+            try
+            {
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception ex)
+            {
+                //_logger.LogError(ex, "AnnouncementMessageNotifyAsync 發送公告通知失敗 RoomId:{RoomId}, MessageId:{MessageId}", roomId, messageId);
+            }
+        }
+
         /// <summary>
         /// 推送聊天室未讀數更新通知 - 支持每個用戶不同未讀數
         /// </summary>
