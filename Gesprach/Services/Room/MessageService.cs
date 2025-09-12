@@ -444,34 +444,20 @@ namespace Gesprach.Services.Room
                         .ToList();
                 }
 
+                // 內容
                 string content = string.Empty;
-
                 if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
-                    // 如果是 bundle，抓 remark
+                    // 一綑訊息：取 remark
                     content = first.BundleMessage.MessageRemark ?? string.Empty;
-                }
-                else if (first.Action == MessageHistoryAction.PinMessage && first.MessageId.HasValue)
-                {
-                    // 如果是置頂訊息，去抓置頂公告本身那筆訊息
-                    var pinAnnouncement = await _dbContext.Messages
-                        .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
-                        .OrderBy(m => m.Id)
-                        .FirstOrDefaultAsync();
-
-                    content = pinAnnouncement?.Content ?? string.Empty;
                 }
                 else
                 {
-                    // 否則就是一般訊息的內容
-                    content = group
-                        .Where(h => h.Message != null)
-                        .Select(h => h.Message.Content)
-                        .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
-                        ?? string.Empty;
+                    // 單一訊息：取 Message 的內容
+                    content = first.Message?.Content ?? string.Empty;
                 }
 
-                // 如果 MessageId 為 null 且有 BundleMessage，就抓第一個 Message.Id
+                // MessageId：如果是 bundle，抓第一個 message.Id
                 int? messageIdForOutput = first.MessageId;
                 if (!messageIdForOutput.HasValue && first.BundleMessage != null)
                 {
@@ -495,36 +481,23 @@ namespace Gesprach.Services.Room
                     replyMessageIdForOutput = first.Message?.ReplyMessageId;
                 }
 
-                // 取得 Uuid
+                // Uuid
                 string uuidForOutput = string.Empty;
                 if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
-                    // 如果是 bundle message，取第一個 Message 的 Uuid
+                    // 一綑訊息：取第一個子訊息的 Uuid
                     uuidForOutput = first.BundleMessage.Messages
                         ?.OrderBy(m => m.Id)
                         .Select(m => m.Uuid)
                         .FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))
                         ?? string.Empty;
                 }
-                else if (first.Message != null)
+                else
                 {
-                    // 如果是置頂訊息動作，需要找到置頂公告本身的 Uuid
-                    if (first.Action == MessageHistoryAction.PinMessage)
-                    {
-                        // 找到以被置頂訊息為 PinMessageId 的置頂公告 Message
-                        var pinAnnouncement = await _dbContext.Messages
-                            .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
-                            .OrderBy(m => m.Id)
-                            .FirstOrDefaultAsync();
-
-                        uuidForOutput = pinAnnouncement?.Uuid ?? string.Empty;
-                    }
-                    else
-                    {
-                        // 其他情況直接取 Message 的 Uuid
-                        uuidForOutput = first.Message.Uuid ?? string.Empty;
-                    }
+                    // 單一訊息：直接取 Message 的 Uuid
+                    uuidForOutput = first.Message?.Uuid ?? string.Empty;
                 }
+
 
                 result.Add(new MessageHistoryResponse
                 {
@@ -831,32 +804,17 @@ namespace Gesprach.Services.Room
                         .ToList();
                 }
 
-                // 內容：BundleMessage -> MessageRemark，否則取單一訊息
+                // 內容
                 string content = string.Empty;
-
                 if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
-                    // 如果是 bundle，抓 remark
+                    // 一綑訊息：取 remark
                     content = first.BundleMessage.MessageRemark ?? string.Empty;
-                }
-                else if (first.Action == MessageHistoryAction.PinMessage && first.MessageId.HasValue)
-                {
-                    // 如果是置頂訊息，去抓置頂公告本身那筆訊息
-                    var pinAnnouncement = await _dbContext.Messages
-                        .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
-                        .OrderBy(m => m.Id)
-                        .FirstOrDefaultAsync();
-
-                    content = pinAnnouncement?.Content ?? string.Empty;
                 }
                 else
                 {
-                    // 否則就是一般訊息的內容
-                    content = group
-                        .Where(h => h.Message != null)
-                        .Select(h => h.Message.Content)
-                        .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c))
-                        ?? string.Empty;
+                    // 單一訊息：取 Message 的內容
+                    content = first.Message?.Content ?? string.Empty;
                 }
 
                 // MessageId：如果是 bundle，抓第一個 message.Id
@@ -883,35 +841,21 @@ namespace Gesprach.Services.Room
                     replyMessageIdForOutput = first.Message?.ReplyMessageId;
                 }
 
-                // 取得 Uuid
+                // Uuid
                 string uuidForOutput = string.Empty;
                 if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
-                    // 如果是 bundle message，取第一個 Message 的 Uuid
+                    // 一綑訊息：取第一個子訊息的 Uuid
                     uuidForOutput = first.BundleMessage.Messages
                         ?.OrderBy(m => m.Id)
                         .Select(m => m.Uuid)
                         .FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))
                         ?? string.Empty;
                 }
-                else if (first.Message != null)
+                else
                 {
-                    // 如果是置頂訊息動作，需要找到置頂公告本身的 Uuid
-                    if (first.Action == MessageHistoryAction.PinMessage)
-                    {
-                        // 找到以被置頂訊息為 PinMessageId 的置頂公告 Message
-                        var pinAnnouncement = await _dbContext.Messages
-                            .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
-                            .OrderBy(m => m.Id)
-                            .FirstOrDefaultAsync();
-
-                        uuidForOutput = pinAnnouncement?.Uuid ?? string.Empty;
-                    }
-                    else
-                    {
-                        // 其他情況直接取 Message 的 Uuid
-                        uuidForOutput = first.Message.Uuid ?? string.Empty;
-                    }
+                    // 單一訊息：直接取 Message 的 Uuid
+                    uuidForOutput = first.Message?.Uuid ?? string.Empty;
                 }
 
                 result.Add(new MessageHistoryResponse
@@ -1082,7 +1026,7 @@ namespace Gesprach.Services.Room
                 {
                     UserId = userId,
                     RoomId = roomId,
-                    MessageId = pinMessageId, // 歷程記錄的是被置頂的原始訊息
+                    MessageId = announcementMessage.Id, // 歷程記錄的是置頂messageid
                     Action = MessageHistoryAction.PinMessage
                 };
                 await _dbContext.MessageHistories.AddAsync(history);
