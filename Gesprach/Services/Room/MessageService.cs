@@ -48,7 +48,7 @@ namespace Gesprach.Services.Room
         /// <param name="uuid"></param>
         /// <param name="replyMessageId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel?> SendMessageAsync(int userId, int roomId, string content, string uuid, int? replyMessageId = null)
+        public async Task<ResponseModel> SendMessageAsync(int userId, int roomId, string content, string uuid, int? replyMessageId = null)
         {
             // 驗證內容
             bool isValid = Regex.IsMatch(content ?? "", @"^(?![\r\n]+$)[\s\S]{0,100}$");
@@ -172,7 +172,7 @@ namespace Gesprach.Services.Room
                 await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, userUnreadCounts);
             }
 
-            return null;
+            return new(ResponseCode.SUCCESS);
         }
 
         /// <summary>
@@ -1006,7 +1006,7 @@ namespace Gesprach.Services.Room
         /// <param name="pinMessageId">被置頂的訊息ID</param>
         /// <param name="uuid"></param>
         /// <param name="content">置頂內容</param>
-        public async Task<ResponseModel?> SendPinnedAnnouncementAsync(int userId, int roomId, int pinMessageId, string uuid, string content = "")
+        public async Task<ResponseModel> SendPinnedAnnouncementAsync(int userId, int roomId, int pinMessageId, string uuid, string content = "")
         {
             // 檢查使用者是否在房間中
             var roomMember = await _dbContext.RoomMembers
@@ -1251,7 +1251,7 @@ namespace Gesprach.Services.Room
         /// <param name="userId"></param>
         /// <param name="messageId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel?> WithdrawMessageAsync(int userId, int messageId)
+        public async Task<ResponseModel> WithdrawMessageAsync(int userId, int messageId)
         {
             // 查找訊息
             var message = await _dbContext.Messages
@@ -1270,7 +1270,7 @@ namespace Gesprach.Services.Room
                 return new(ResponseCode.BAD_PARAMS, "訊息已被撤回或刪除");
             }
 
-            // 檢查時間限制（可選）：例如只能撤回24小時內的訊息
+            // 檢查時間限制：例如只能撤回24小時內的訊息
             // var timeLimit = TimeSpan.FromHours(24);
             // if (DateTime.UtcNow - message.Created > timeLimit)
             // {
@@ -1366,7 +1366,7 @@ namespace Gesprach.Services.Room
                 await _handler.ChatRoomUnreadUpdateNotifyAsync(roomId, userUnreadCounts);
             }
 
-            return null;
+            return new(ResponseCode.SUCCESS, "撤回成功");
         }
 
         /// <summary>
@@ -1375,7 +1375,7 @@ namespace Gesprach.Services.Room
         /// <param name="userId"></param>
         /// <param name="messageId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel?> DeleteMessageAsync(int userId, int messageId)
+        public async Task<ResponseModel> DeleteMessageAsync(int userId, int messageId)
         {
             // 查找訊息
             var message = await _dbContext.Messages
@@ -1441,7 +1441,7 @@ namespace Gesprach.Services.Room
                 DeleteTime = DateTimeHelper.PrunedUtcNow()
             });
 
-            return null;
+            return new(ResponseCode.SUCCESS, "刪除成功");
         }
 
         /// <summary>
