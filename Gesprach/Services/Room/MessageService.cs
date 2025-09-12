@@ -445,12 +445,25 @@ namespace Gesprach.Services.Room
                 }
 
                 string content = string.Empty;
+
                 if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
+                    // 如果是 bundle，抓 remark
                     content = first.BundleMessage.MessageRemark ?? string.Empty;
+                }
+                else if (first.Action == MessageHistoryAction.PinMessage && first.MessageId.HasValue)
+                {
+                    // 如果是置頂訊息，去抓置頂公告本身那筆訊息
+                    var pinAnnouncement = await _dbContext.Messages
+                        .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
+                        .OrderBy(m => m.Id)
+                        .FirstOrDefaultAsync();
+
+                    content = pinAnnouncement?.Content ?? string.Empty;
                 }
                 else
                 {
+                    // 否則就是一般訊息的內容
                     content = group
                         .Where(h => h.Message != null)
                         .Select(h => h.Message.Content)
@@ -820,12 +833,25 @@ namespace Gesprach.Services.Room
 
                 // 內容：BundleMessage -> MessageRemark，否則取單一訊息
                 string content = string.Empty;
+
                 if (first.BundleMessageId.HasValue && first.BundleMessage != null)
                 {
+                    // 如果是 bundle，抓 remark
                     content = first.BundleMessage.MessageRemark ?? string.Empty;
+                }
+                else if (first.Action == MessageHistoryAction.PinMessage && first.MessageId.HasValue)
+                {
+                    // 如果是置頂訊息，去抓置頂公告本身那筆訊息
+                    var pinAnnouncement = await _dbContext.Messages
+                        .Where(m => m.RoomId == first.RoomId && m.PinMessageId == first.MessageId)
+                        .OrderBy(m => m.Id)
+                        .FirstOrDefaultAsync();
+
+                    content = pinAnnouncement?.Content ?? string.Empty;
                 }
                 else
                 {
+                    // 否則就是一般訊息的內容
                     content = group
                         .Where(h => h.Message != null)
                         .Select(h => h.Message.Content)
