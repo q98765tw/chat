@@ -540,7 +540,7 @@ namespace Gesprach.Services.Room
         /// <param name="roomId"></param>
         /// <param name="messageId"></param>
         /// <returns></returns>
-        public async Task<ResponseModel?> MessageAnchorAsync(int userId, int roomId, int messageId)
+        public async Task<ResponseModel> MessageAnchorAsync(int userId, int roomId, int messageId)
         {
             var roomMember = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(rm => rm.RoomId == roomId && rm.UserId == userId);
@@ -561,7 +561,7 @@ namespace Gesprach.Services.Room
             if (roomMember.LastMessageAnchor >= messageId)
             {
                 // 已讀錨點沒有前進，不需要更新
-                return null;
+                return new(ResponseCode.MESSAGE_READ);
             }
 
             // 直接更新已讀錨點
@@ -911,7 +911,7 @@ namespace Gesprach.Services.Room
         /// <summary>
         /// 置頂或取消置頂訊息（不寫入歷程）
         /// </summary>
-        public async Task<ResponseModel?> SetPinnedMessageAsync(int userId, int roomId, int messageId, bool isPinned)
+        public async Task<ResponseModel> SetPinnedMessageAsync(int userId, int roomId, int messageId, bool isPinned)
         {
             // 檢查使用者是否在房間中
             var roomMember = await _dbContext.RoomMembers
@@ -1447,7 +1447,7 @@ namespace Gesprach.Services.Room
         /// <summary>
         /// 刪除聊天室紀錄（軟刪除）
         /// </summary>
-        public async Task<ResponseModel?> HideRoomForUserAsync(int userId, int roomId)
+        public async Task<ResponseModel> HideRoomForUserAsync(int userId, int roomId)
         {
             var rm = await _dbContext.RoomMembers
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.RoomId == roomId);

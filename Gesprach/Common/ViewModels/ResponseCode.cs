@@ -263,5 +263,10 @@
         /// 房間不存在
         /// </summary>
         ROOM_NOT_FOUND = -6002,
+
+        /// <summary>
+        /// 訊息已已讀
+        /// </summary>
+        MESSAGE_READ = -6003,
     }
 }

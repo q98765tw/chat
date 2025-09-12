@@ -139,7 +139,7 @@ namespace Gesprach.Controllers.Room
         /// <returns></returns>
         [Authorize]
         [HttpPost("deleteroom")]
-        public async Task<ResponseModel?> HideRoomForUserAsync([FromBody] DeleteRoomRequest request)
+        public async Task<ResponseModel> HideRoomForUserAsync([FromBody] DeleteRoomRequest request)
         {
             var userId = GetUserId();
             return await _messageService.HideRoomForUserAsync(userId.Value, request.RoomId);
@@ -151,7 +151,7 @@ namespace Gesprach.Controllers.Room
         /// <returns></returns>
         [Authorize]
         [HttpPost("messageanchor")]
-        public async Task<ResponseModel?> MessageAnchorAsync([FromBody] MessageAnchorRequest request)
+        public async Task<ResponseModel> MessageAnchorAsync([FromBody] MessageAnchorRequest request)
         {
             var userId = GetUserId();
             return await _messageService.MessageAnchorAsync(userId.Value, request.RoomId, request.MessageId);
@@ -163,7 +163,7 @@ namespace Gesprach.Controllers.Room
         /// <returns></returns>
         [Authorize]
         [HttpPost("setpinnedmessage")]
-        public async Task<ResponseModel?> SetPinnedMessageAsync([FromBody] SetPinnedMessageRequest request)
+        public async Task<ResponseModel> SetPinnedMessageAsync([FromBody] SetPinnedMessageRequest request)
         {
             var userId = GetUserId();
             return await _messageService.SetPinnedMessageAsync(userId.Value, request.RoomId, request.MessageId, request.IsPinned);
