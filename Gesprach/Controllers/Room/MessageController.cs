@@ -162,7 +162,7 @@ namespace Gesprach.Controllers.Room
         /// </summary>
         /// <returns></returns>
         [Authorize]
-        [HttpPost("serpinnedmessage")]
+        [HttpPost("setpinnedmessage")]
         public async Task<ResponseModel?> SetPinnedMessageAsync([FromBody] SetPinnedMessageRequest request)
         {
             var userId = GetUserId();
